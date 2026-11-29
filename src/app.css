@@ -1,5 +1,54 @@
 @import "tailwindcss";
 
+/* the interface uses the same bundled fonts as the drawing tools, including offline */
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-400-normal.woff') format('woff');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-700-normal.woff') format('woff');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-400-normal.woff') format('woff');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-400-normal.woff') format('woff');
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono-700-normal.woff') format('woff');
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('/fonts/instrument-serif-400-italic.woff') format('woff');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+
 :root {
   --bg-deep: #111113;
   --bg-surface: #19191c;
@@ -169,6 +218,31 @@ button {
   background: none;
   color: inherit;
   font-size: inherit;
+}
+
+@media (max-width: 900px) {
+  :root {
+    --toolbar-h: 44px;
+    --menubar-h: 44px;
+  }
+}
+
+@media (pointer: coarse) {
+  /* 16px fields prevent Safari's automatic focus zoom; drawing text keeps its actual size */
+  :root :is(input:not([type='range']):not([type='checkbox']):not([type='color']), select, textarea:not(.text-editor)) {
+    font-size: 16px;
+  }
+
+  /* these editors sit on the timeline's fixed-height canvas rows */
+  :root :is(input:not([type='range']):not([type='checkbox']):not([type='color']):not(.rename):not(.label-input), select, textarea:not(.text-editor)) {
+    min-height: 44px;
+  }
+
+  button,
+  a,
+  [role='spinbutton'] {
+    touch-action: manipulation;
+  }
 }
 
 kbd {

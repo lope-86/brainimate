@@ -59,8 +59,8 @@ svg-pathdata 9.0.0: reads the path data of imported svg files and turns arcs and
 MIT
 https://github.com/nfroidure/svg-pathdata
 
-The fonts of the interface are loaded at runtime from Google Fonts and are not redistributed here:
-Instrument Serif, JetBrains Mono and Inter, all under the SIL Open Font License 1.1.
+The interface uses the bundled Instrument Serif, JetBrains Mono and Inter files listed below,
+all under the SIL Open Font License 1.1. No Google Fonts request is required.
 
 The fonts text can be set in are bundled in static/fonts (latin subsets, copied out of the
 Fontsource packages by pnpm fonts). Each is under the SIL Open Font License 1.1, the full text
