@@ -217,7 +217,9 @@
           class:danger={item.danger}
           disabled={item.disabled}
           role="menuitem"
-          onmouseenter={() => {
+          onpointerenter={(e) => {
+            // touch opens the submenu on its tap, not on the emulated hover before that tap
+            if (e.pointerType === 'touch') return;
             activeIndex = i;
             openSubmenu = item.children?.length ? i : -1;
           }}
@@ -259,6 +261,7 @@
     max-width: 320px;
     /* a list longer than the window scrolls instead of running off it */
     max-height: calc(100vh - 8px);
+    max-height: calc(100dvh - 8px);
     overflow-y: auto;
     padding: 3px;
     background: var(--bg-elevated);
@@ -370,5 +373,11 @@
     height: 1px;
     margin: 3px 6px;
     background: var(--border);
+  }
+
+  @media (pointer: coarse) {
+    .menu-item {
+      min-height: 44px;
+    }
   }
 </style>

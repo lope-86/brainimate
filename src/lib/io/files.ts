@@ -1,4 +1,4 @@
-import { get } from 'svelte/store';
+import { get, writable } from 'svelte/store';
 import { fileOpen, fileSave } from 'browser-fs-access';
 import type { Doc } from '$lib/core/types';
 import { editor, makeDoc } from '$lib/editor/editor';
@@ -8,13 +8,16 @@ import { addToast, dialog, dirty } from '$lib/stores/app';
 import { preferences } from '$lib/stores/preferences';
 import { nameFromFile, parse, PROJECT_EXT, PROJECT_MIME, projectFileName, serialize } from './project';
 import { addRecent, loadRecent, removeRecent, type RecentFile } from './recent';
-import { autosaveOffer, clearAutosave, findAutosave, type Snapshot } from './autosave';
+import { autosaveOffer, beginRecoverySession, clearAutosave, findAutosave, recoveryPoint, type Snapshot } from './autosave';
 import { thumbnail } from './render';
 
 const OPEN_TYPES = { extensions: [PROJECT_EXT, '.json'], mimeTypes: [PROJECT_MIME, 'application/json'] };
 
 // the file the document was opened from or saved to, saves go straight back into it
 let handle: FileSystemFileHandle | null = null;
+// edits replace the document object too; this changes only when another document takes over
+let documentSession = 0;
+export const saving = writable(false);
 
 function aborted(e: unknown): boolean {
   return e instanceof DOMException && e.name === 'AbortError';
@@ -52,7 +55,9 @@ async function remember(doc: Doc, name: string, fileHandle: FileSystemFileHandle
 }
 
 // another document takes over the editor, typing into a text of the old one ends and the view fits
-function takeOver(doc: Doc, fileHandle: FileSystemFileHandle | null) {
+function takeOver(doc: Doc, fileHandle: FileSystemFileHandle | null, restored?: Snapshot) {
+  documentSession++;
+  beginRecoverySession(restored);
   textEditing.set(null);
   editor.loadDoc(doc);
   zoomForOpen();
@@ -61,15 +66,26 @@ function takeOver(doc: Doc, fileHandle: FileSystemFileHandle | null) {
 
 // ctrl+s writes into the file the document came from, the first time it asks where
 export function save(): Promise<boolean> {
-  return write(false);
+  return requestSave(false);
 }
 
 export function saveAs(): Promise<boolean> {
-  return write(true);
+  return requestSave(true);
+}
+
+function requestSave(ask: boolean): Promise<boolean> {
+  if (get(saving)) {
+    addToast('A save is already in progress. Save newer edits after it finishes.', 'info', 5000);
+    return Promise.resolve(false);
+  }
+  saving.set(true);
+  // start the picker synchronously inside this user gesture, never queue another picker
+  return write(ask).finally(() => saving.set(false));
 }
 
 async function write(ask: boolean): Promise<boolean> {
   const doc = editor.doc;
+  const session = documentSession;
   let blob: Blob;
   try {
     blob = serialize(doc);
@@ -95,15 +111,21 @@ async function write(ask: boolean): Promise<boolean> {
     addToast(`Could not save: ${message(e, 'the file could not be written')}`, 'error', 6000);
     return false;
   }
-  // without the file system access api the browser downloaded it, there is no file to go back to
-  handle = picked;
+  const sameDocument = session === documentSession;
   const changed = editor.doc !== doc;
-  if (picked) editor.setName(nameFromFile(picked.name));
-  // an edit made while the file was written keeps the document dirty
-  if (!changed) dirty.set(false);
-  await clearAutosave();
-  addToast(`Saved ${editor.doc.name}`, 'success', 2000);
-  await remember(editor.doc, picked?.name ?? projectFileName(editor.doc.name), picked);
+  const savedDoc = picked ? { ...doc, name: nameFromFile(picked.name) } : doc;
+  if (sameDocument) {
+    // without the file system access api the browser downloaded it, there is no file to go back to
+    handle = picked;
+    if (picked) editor.setName(savedDoc.name);
+    // an edit made while the file was written still needs its recovery copy and save
+    if (!changed) {
+      dirty.set(false);
+      await clearAutosave(recoveryPoint());
+    }
+  }
+  addToast(`Saved ${savedDoc.name}`, 'success', 2000);
+  await remember(savedDoc, picked?.name ?? projectFileName(savedDoc.name), picked);
   return true;
 }
 
@@ -223,7 +245,7 @@ export async function restoreAutosave(snap: Snapshot): Promise<boolean> {
     addToast(`Could not restore: ${message(e, 'the copy is damaged')}`, 'error', 6000);
     return false;
   }
-  takeOver(parsed.doc, null);
+  takeOver(parsed.doc, null, snap);
   dirty.set(true);
   autosaveOffer.set(null);
   if (get(dialog)?.kind === 'welcome') dialog.set(null);

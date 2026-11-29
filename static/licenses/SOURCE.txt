@@ -1,0 +1,13 @@
+Mediabunny 1.61.3, MPL-2.0
+
+The video exporter includes unmodified Mediabunny covered source. The complete matching
+TypeScript source, package metadata, README, and MPL-2.0 license accompany this build:
+mediabunny-1.61.3-source.zip
+SHA-256: f677e909ffe4c474c5a4b677cf66031194c0b718faed18bc325ff5b86faf8020
+
+Source may be used, modified and distributed under MPL-2.0; see LICENSE inside the archive
+and THIRD_PARTY_NOTICES.txt. These files are served locally with the app, without an
+account or charge. Separate brainIMATE application files retain their MIT license.
+Upstream: https://github.com/Vanilagy/mediabunny
+
+Generated offline by scripts/notices.js from the installed, locked package.

@@ -10,6 +10,9 @@
     firstFrame,
     fitTimeline,
     goToFrame,
+    insertBlankKeyframes,
+    insertFrames,
+    insertKeyframes,
     lastFrame,
     stepFrame,
     toggleOnion,
@@ -18,6 +21,21 @@
   import { formatTime } from '$lib/anim/playback';
   import { tip } from '$lib/editor/actions';
   import { MAX_FRAME_W, MIN_FRAME_W } from './metrics';
+
+  let { touchMode = 'scroll', onmode }: { touchMode?: 'scroll' | 'edit'; onmode?: () => void } = $props();
+
+  let touchedAt = -Infinity;
+  function modePointer(e: PointerEvent) {
+    if (e.pointerType !== 'touch' || !e.isPrimary || e.button !== 0) return;
+    // scrolling can suppress a synthesized click on the next tap; pointer activation remains reliable
+    e.preventDefault();
+    touchedAt = performance.now();
+    onmode?.();
+  }
+  function modeClick(e: MouseEvent) {
+    if (e.detail > 0 && performance.now() - touchedAt < 700) return;
+    onmode?.();
+  }
 
   // the readouts follow the playhead at most ten times a second, every text that changes paints the
   // page again and playing or scrubbing moves the frame on every animation frame. the ruler shows
@@ -86,7 +104,8 @@
 </script>
 
 <div class="bar">
-  <div class="group">
+  <button class="text-btn touch-mode" onpointerdown={modePointer} onclick={modeClick} aria-label="{touchMode === 'scroll' ? 'Enable frame editing' : 'Enable timeline scrolling'}" aria-pressed={touchMode === 'edit'} title="Touch mode: drag to scroll or edit frames">{touchMode === 'scroll' ? 'Pan' : 'Edit'}</button>
+  <div class="group onion">
     <button
       class="icon-btn"
       class:on={timeline.onion}
@@ -166,6 +185,20 @@
 
   <span class="sep"></span>
 
+  <div class="group frame-actions" role="group" aria-label="Create frames">
+    <button class="text-btn" onclick={insertFrames} title={tip('Insert frame', 'timeline.insert-frame', keys)} aria-label="Insert frame">
+      <Icon name="plus" size={12} /> Frame
+    </button>
+    <button class="text-btn" onclick={insertKeyframes} title={tip('Insert keyframe', 'timeline.keyframe', keys)} aria-label="Insert keyframe">
+      <Icon name="keyframe" size={12} /> Keyframe
+    </button>
+    <button class="text-btn" onclick={insertBlankKeyframes} title={tip('Insert blank keyframe', 'timeline.blank-keyframe', keys)} aria-label="Insert blank keyframe">
+      Blank keyframe
+    </button>
+  </div>
+
+  <span class="sep"></span>
+
   <div class="group readout">
     <div class="field" title="Current frame">
       <NumberField
@@ -203,6 +236,8 @@
 </div>
 
 <style>
+  .touch-mode { display: none; }
+
   .bar {
     height: 30px;
     display: flex;
@@ -289,6 +324,11 @@
   }
 
   .text-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
     height: 20px;
     padding: 0 7px;
     font-size: 11px;
@@ -343,5 +383,44 @@
 
   .range:hover::-moz-range-thumb {
     background: var(--accent);
+  }
+
+  @media (pointer: coarse) {
+    .touch-mode { display: flex; order: -3; }
+  }
+
+  @media (max-width: 900px), (pointer: coarse) {
+    .bar {
+      height: 48px;
+      gap: 8px;
+    }
+
+    .transport {
+      order: -2;
+    }
+
+    .onion {
+      order: -1;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .text-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+    }
+
+    .sep {
+      display: none;
+    }
+
+    .range {
+      height: 44px;
+    }
   }
 </style>

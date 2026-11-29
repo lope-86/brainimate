@@ -12,6 +12,7 @@
 
   // the frames of every row on one canvas, drawn again only when something it shows changes
   let {
+    rowHeight = ROW_H,
     rows,
     frameWidth,
     scrollX,
@@ -19,6 +20,7 @@
     width,
     height
   }: {
+    rowHeight?: number;
     rows: LayerRow[];
     frameWidth: number;
     scrollX: number;
@@ -45,6 +47,7 @@
     frame: number;
   }
 
+  let pointer: number | null = null;
   let press: {
     kind: 'move' | 'range';
     start: Cell;
@@ -96,11 +99,11 @@
     const layer = row.layer;
     if (!hasFrames(layer)) {
       ctx.fillStyle = c.folder;
-      ctx.fillRect(0, y, width, ROW_H);
+      ctx.fillRect(0, y, width, rowHeight);
       return;
     }
     const keys = layer.keyframes;
-    const cy = y + ROW_H / 2;
+    const cy = y + rowHeight / 2;
     const r = Math.max(1.5, Math.min(3.5, frameWidth / 2 - 1));
     for (let i = 0; i < keys.length; i++) {
       const k = keys[i];
@@ -114,14 +117,14 @@
       const rig = layer.type === 'rig';
       const tween = k.tween !== null;
       ctx.fillStyle = tween ? (rig ? c.pose : c.tween) : empty ? c.empty : c.hold;
-      ctx.fillRect(x0, y + 1, x1 - x0, ROW_H - 2);
+      ctx.fillRect(x0, y + 1, x1 - x0, rowHeight - 2);
       if (tween) {
         ctx.strokeStyle = rig ? c.poseEdge : c.tweenEdge;
-        ctx.strokeRect(x0 + 0.5, y + 1.5, x1 - x0 - 1, ROW_H - 3);
+        ctx.strokeRect(x0 + 0.5, y + 1.5, x1 - x0 - 1, rowHeight - 3);
         drawArrow(ctx, x0 + frameWidth, x1 - 2, cy, rig ? c.poseEdge : c.tweenEdge, !next);
       } else {
         ctx.fillStyle = c.holdEdge;
-        ctx.fillRect(Math.round(x1) - 1, y + 1, 1, ROW_H - 2);
+        ctx.fillRect(Math.round(x1) - 1, y + 1, 1, rowHeight - 2);
         // a hold ends in a small hollow box in its last frame
         if (to - from > 1 && frameWidth >= 6) {
           const bw = Math.min(5, frameWidth - 3);
@@ -130,11 +133,11 @@
         }
       }
       ctx.fillStyle = c.holdEdge;
-      ctx.fillRect(Math.round(x0), y + 1, 1, ROW_H - 2);
+      ctx.fillRect(Math.round(x0), y + 1, 1, rowHeight - 2);
       if (k.label && x1 - x0 > frameWidth + 8) {
         ctx.save();
         ctx.beginPath();
-        ctx.rect(x0 + frameWidth, y, x1 - x0 - frameWidth - 2, ROW_H);
+        ctx.rect(x0 + frameWidth, y, x1 - x0 - frameWidth - 2, rowHeight);
         ctx.clip();
         drawFlag(ctx, Math.round(x0 + frameWidth + 2), cy, c);
         ctx.fillStyle = c.text;
@@ -174,11 +177,11 @@
     const x0 = x(sel.from);
     const w = (sel.to - sel.from + 1) * frameWidth;
     ctx.fillStyle = c.accentDim;
-    for (const i of picked.rows) ctx.fillRect(x0, i * ROW_H - scrollY, w, ROW_H);
+    for (const i of picked.rows) ctx.fillRect(x0, i * rowHeight - scrollY, w, rowHeight);
     ctx.strokeStyle = c.accent;
     ctx.lineWidth = 1;
-    const top = picked.top * ROW_H - scrollY;
-    const h = (picked.bottom - picked.top + 1) * ROW_H;
+    const top = picked.top * rowHeight - scrollY;
+    const h = (picked.bottom - picked.top + 1) * rowHeight;
     ctx.strokeRect(Math.round(x0) + 0.5, top + 0.5, Math.round(w) - 1, h - 1);
     if (shift === 0) return;
     // where the dragged keyframes would land
@@ -191,7 +194,7 @@
       for (const k of layer.keyframes) {
         if (k.frame < sel.from || k.frame > sel.to) continue;
         ctx.beginPath();
-        ctx.arc(x(k.frame + shift) + frameWidth / 2, i * ROW_H - scrollY + ROW_H / 2, 3.5, 0, Math.PI * 2);
+        ctx.arc(x(k.frame + shift) + frameWidth / 2, i * rowHeight - scrollY + rowHeight / 2, 3.5, 0, Math.PI * 2);
         ctx.stroke();
       }
     }
@@ -206,7 +209,7 @@
     ctx.fillRect(0, 0, width, height);
     const first = Math.max(0, Math.floor(scrollX / frameWidth));
     const last = Math.ceil((scrollX + width) / frameWidth);
-    const bottom = Math.min(height, rows.length * ROW_H - scrollY);
+    const bottom = Math.min(height, rows.length * rowHeight - scrollY);
 
     // a darker cell every fifth frame, a faint line between frames
     ctx.fillStyle = c.fifth;
@@ -216,14 +219,14 @@
       for (let f = first; f <= last; f++) ctx.fillRect(Math.round(x(f + 1)) - 1, 0, 1, bottom);
     }
 
-    const r0 = Math.max(0, Math.floor(scrollY / ROW_H));
-    const r1 = Math.min(rows.length - 1, Math.floor((scrollY + height) / ROW_H));
+    const r0 = Math.max(0, Math.floor(scrollY / rowHeight));
+    const r1 = Math.min(rows.length - 1, Math.floor((scrollY + height) / rowHeight));
     ctx.lineWidth = 1;
     for (let r = r0; r <= r1; r++) {
-      const y = r * ROW_H - scrollY;
+      const y = r * rowHeight - scrollY;
       drawRow(ctx, rows[r], y, first, last, c);
       ctx.fillStyle = c.border;
-      ctx.fillRect(0, y + ROW_H - 1, width, 1);
+      ctx.fillRect(0, y + rowHeight - 1, width, 1);
     }
     const sel = $frameSelection;
     if (sel) drawSelection(ctx, sel, c);
@@ -242,13 +245,13 @@
   }
 
   $effect(() => {
-    void [rows, frameWidth, scrollX, scrollY, width, height, $docVersion, $frameSelection, shift];
+    void [rowHeight, rows, frameWidth, scrollX, scrollY, width, height, $docVersion, $frameSelection, shift];
     schedule();
   });
 
   function cellAt(e: MouseEvent): Cell | null {
     const rect = canvas!.getBoundingClientRect();
-    const row = Math.floor((e.clientY - rect.top + scrollY) / ROW_H);
+    const row = Math.floor((e.clientY - rect.top + scrollY) / rowHeight);
     if (row < 0 || row >= rows.length) return null;
     const f = Math.max(0, Math.floor((e.clientX - rect.left + scrollX) / frameWidth));
     return { row, layer: rows[row].layer, frame: f };
@@ -292,9 +295,10 @@
   let anchor: Cell | null = null;
 
   function onpointerdown(e: PointerEvent) {
-    if (e.button !== 0 || !canvas) return;
+    if (e.button !== 0 || !canvas || pointer !== null || !e.isPrimary) return;
     const cell = cellAt(e);
     if (!cell) return;
+    pointer = e.pointerId;
     pause();
     canvas.setPointerCapture(e.pointerId);
     if (e.shiftKey && anchor) {
@@ -314,7 +318,7 @@
   }
 
   function onpointermove(e: PointerEvent) {
-    if (!press) return;
+    if (!press || e.pointerId !== pointer) return;
     if (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) < DRAG) return;
     press.moved = true;
     const cell = cellAt(e);
@@ -329,6 +333,8 @@
   }
 
   function onpointerup(e: PointerEvent) {
+    if (e.pointerId !== pointer) return;
+    pointer = null;
     if (canvas?.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
     const p = press;
     press = null;
@@ -357,7 +363,7 @@
     const layer = editor.layerById(cell.layer.id);
     const key = layer?.keyframes.filter((k) => k.frame <= cell.frame).pop();
     labelText = key?.label ?? '';
-    label = { x: x(cell.frame), y: cell.row * ROW_H - scrollY };
+    label = { x: x(cell.frame), y: cell.row * rowHeight - scrollY };
     await tick();
     // the menu that opened this hands the focus back as it closes, so the field takes it a frame later
     requestAnimationFrame(() => {
@@ -413,7 +419,12 @@
     {onpointerdown}
     {onpointermove}
     {onpointerup}
-    onpointercancel={onpointerup}
+    onpointercancel={(e) => {
+      if (e.pointerId !== pointer) return;
+      pointer = null;
+      press = null;
+      shift = 0;
+    }}
     {ondblclick}
     {oncontextmenu}></canvas>
   {#if label}

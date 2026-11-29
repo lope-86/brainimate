@@ -66,9 +66,9 @@
 
     <h2>Third-Party Services</h2>
     <p>
-      <strong>Fonts.</strong> The interface loads its fonts from Google Fonts (fonts.googleapis.com and
-      fonts.gstatic.com) when the page loads. Google's privacy policy applies to that request. The font files
-      are kept in Cache Storage after the first visit. This request never carries your work.
+      <strong>Fonts.</strong> The interface and drawing tools use bundled font files served by this site.
+      No request to Google Fonts is needed. Loaded font files are kept in Cache Storage when available
+      so they can be used offline.
     </p>
     <p>
       <strong>Hosting.</strong> The site is served by GitHub Pages. Like any web server, GitHub receives the

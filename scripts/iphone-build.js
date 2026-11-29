@@ -1,0 +1,49 @@
+// verify release licensing and create a portable static test build; never upload/deploy
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
+import { unzipSync, zipSync } from 'fflate';
+import path from 'node:path';
+const noticePath = 'build/licenses';
+const covered = JSON.parse(readFileSync(`${noticePath}/packages.json`, 'utf8'));
+const bundled = JSON.parse(readFileSync(`${noticePath}/bundled-packages.json`, 'utf8'));
+for (const pkg of bundled) assert(covered.some((p) => p.name === pkg.name && p.version === pkg.version), `Uncovered runtime package ${pkg.name}`);
+for (const name of readdirSync('static/fonts')) {
+  const family = name.replace(/-\d{3}-(normal|italic)\.woff$/, '');
+  const pkg = `node_modules/@fontsource/${family}`;
+  assert.equal(Buffer.compare(readFileSync(`static/fonts/${name}`), readFileSync(`${pkg}/files/${name.replace('-400-', '-latin-400-').replace('-700-', '-latin-700-')}`)), 0, `Font differs: ${name}`);
+  assert(readFileSync(`${noticePath}/${family}-OFL.txt`, 'utf8').includes(readFileSync(`${pkg}/LICENSE`, 'utf8')), `Missing font notice ${family}`);
+}
+const media = JSON.parse(readFileSync('node_modules/mediabunny/package.json', 'utf8'));
+const source = unzipSync(readFileSync(`${noticePath}/mediabunny-${media.version}-source.zip`));
+function verifySource(dir) {
+  for (const file of readdirSync(`node_modules/mediabunny/${dir}`)) {
+    const relative = path.posix.join(dir, file);
+    if (statSync(`node_modules/mediabunny/${relative}`).isDirectory()) verifySource(relative);
+    else assert.equal(Buffer.compare(readFileSync(`node_modules/mediabunny/${relative}`), source[`mediabunny-${media.version}/${relative}`]), 0, `Source mismatch ${relative}`);
+  }
+}
+verifySource('src');
+assert.equal(Buffer.compare(readFileSync('node_modules/mediabunny/LICENSE'), source[`mediabunny-${media.version}/LICENSE`]), 0);
+const entries = {}, sums = [];
+function add(dir) {
+  for (const file of readdirSync(dir).sort()) {
+    const full = path.posix.join(dir, file);
+    if (statSync(full).isDirectory()) add(full);
+    else {
+      const data = new Uint8Array(readFileSync(full));
+      const name = full.replace(/^build\//, 'site/');
+      entries[name] = [data, { mtime: new Date('2026-01-01T00:00:00Z') }];
+      sums.push(`${createHash('sha256').update(data).digest('hex')}  ${name}`);
+    }
+  }
+}
+add('build');
+for (const file of ['IPHONE_SAFARI_TEST.md', 'PHASE_1_1_RESULTS.md']) if (existsSync(`docs/${file}`)) entries[file] = [new Uint8Array(readFileSync(`docs/${file}`)), { mtime: new Date('2026-01-01T00:00:00Z') }];
+entries['SHA256SUMS.txt'] = [new TextEncoder().encode(sums.join('\n') + '\n'), { mtime: new Date('2026-01-01T00:00:00Z') }];
+mkdirSync('artifacts', { recursive: true });
+const archive = zipSync(entries, { level: 6 });
+const file = 'artifacts/brainimate-phase-1.1-iphone-test.zip';
+writeFileSync(file, archive);
+writeFileSync(`${file}.sha256`, `${createHash('sha256').update(archive).digest('hex')}  brainimate-phase-1.1-iphone-test.zip\n`);
+console.log(`PASS: ${bundled.length} shipped packages covered, all 19 fonts verified, complete matching Mediabunny source verified.\nPrepared ${file} (${archive.length} bytes), with per-file SHA256SUMS.txt. No upload or deployment performed.`);

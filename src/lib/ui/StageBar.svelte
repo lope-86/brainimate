@@ -75,7 +75,7 @@
   ]);
 </script>
 
-<div class="stagebar">
+<div class="stagebar" class:editing={$editStack.length > 0}>
   <nav class="crumbs" aria-label="Editing">
     {#if $editStack.length === 0}
       <span class="crumb">
@@ -290,9 +290,101 @@
     background: var(--border);
   }
 
-  @media (max-width: 600px) {
-    .options {
+  @media (max-width: 900px) {
+    .stagebar {
+      height: auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+      padding: 0;
+    }
+
+    /* all tool settings remain reachable, including on a phone without keyboard shortcuts */
+    .crumbs {
       display: none;
+    }
+
+    .options {
+      height: 44px;
+      width: 100%;
+      border-left: none;
+      padding: 0 8px;
+    }
+
+    .controls {
+      height: 44px;
+      min-width: 0;
+      overflow-x: auto;
+      overflow-y: hidden;
+      border-top: 1px solid var(--border);
+    }
+
+    .controls > * {
+      flex-shrink: 0;
+    }
+
+    .icon-btn,
+    .icon-btn.small {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .zoom {
+      width: 116px;
+      flex-shrink: 0;
+    }
+
+    .options :global(button),
+    .options :global(input),
+    .options :global(select),
+    .zoom :global(.number),
+    .zoom :global(.number-input) {
+      min-height: 44px;
+    }
+
+    .options :global(button) {
+      min-width: 44px;
+    }
+
+    .stagebar.editing .crumbs {
+      display: flex;
+      min-width: 0;
+      min-height: 44px;
+      overflow-x: auto;
+      padding: 0 8px;
+    }
+
+    .crumb {
+      white-space: nowrap;
+    }
+
+    .crumb.link {
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 900px) and (orientation: landscape) and (max-height: 560px) {
+    .stagebar {
+      display: flex;
+      overflow-x: auto;
+      height: 44px;
+    }
+
+    .options {
+      width: auto;
+      flex: 0 0 auto;
+      max-width: 70%;
+    }
+
+    .controls {
+      overflow: visible;
+      border-top: none;
+    }
+
+    .stagebar.editing .crumbs {
+      flex-shrink: 0;
+      max-width: 40%;
     }
   }
 </style>

@@ -1,0 +1,115 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { getMany, update } from 'idb-keyval';
+import { get } from 'svelte/store';
+import { editor } from '$lib/editor/editor';
+import { dirty, toasts } from '$lib/stores/app';
+import { beginRecoverySession, clearAutosave, findAutosave, installAutosave, recoveryPoint, takeSnapshot } from './autosave';
+
+const memory = vi.hoisted(() => new Map<string, unknown>());
+vi.mock('./db', () => ({ db: () => ({}) }));
+vi.mock('idb-keyval', () => ({
+  getMany: vi.fn(async (keys: string[]) => keys.map((k) => memory.get(k))),
+  // the real update() holds an IDB read/write transaction over this synchronous callback
+  update: vi.fn(async (key: string, change: (old: unknown) => unknown) => {
+    memory.set(key, change(memory.get(key)));
+  })
+}));
+
+function edit() { editor.commit('Edit background', (d) => { d.bg = d.bg === '#fff' ? '#000' : '#fff'; }); }
+
+beforeEach(() => {
+  memory.clear();
+  vi.mocked(getMany).mockReset().mockImplementation(async (keys) => keys.map((key) => memory.get(String(key))));
+  editor.newDoc(320, 240, 12);
+  beginRecoverySession();
+});
+
+afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
+
+describe('revision-scoped recovery', () => {
+  it('keeps a newer edit when save cleanup and snapshot overlap in the same millisecond', async () => {
+    vi.spyOn(Date, 'now').mockReturnValue(1795900000000);
+    edit();
+    const saved = recoveryPoint();
+    await takeSnapshot();
+    const cleanup = clearAutosave(saved);
+    edit();
+    const newer = await takeSnapshot();
+    await cleanup;
+    expect((await findAutosave())?.id).toBe(newer?.id);
+    expect(get(dirty)).toBe(true);
+    vi.restoreAllMocks();
+  });
+
+  it('does not resurrect an older snapshot request that reaches storage after its save', async () => {
+    edit();
+    const point = recoveryPoint();
+    let resume!: (value: unknown[]) => void;
+    vi.mocked(getMany).mockImplementationOnce(() => new Promise((resolve) => { resume = resolve; }));
+    const older = takeSnapshot();
+    await clearAutosave(point);
+    resume([]);
+    await older;
+    expect(await findAutosave()).toBeNull();
+  });
+
+  it('does not replace a newer snapshot with a delayed older request', async () => {
+    edit();
+    let resume!: (value: unknown[]) => void;
+    vi.mocked(getMany).mockImplementationOnce(() => new Promise((resolve) => { resume = resolve; }));
+    const older = takeSnapshot();
+    edit();
+    const newer = await takeSnapshot();
+    resume([]);
+    await older;
+    expect((await findAutosave())?.id).toBe(newer?.id);
+  });
+
+  it('keeps another document or tab session when an earlier save finishes', async () => {
+    edit();
+    const old = recoveryPoint();
+    await takeSnapshot();
+    beginRecoverySession();
+    edit();
+    const another = await takeSnapshot();
+    await clearAutosave(old);
+    expect((await findAutosave())?.id).toBe(another?.id);
+  });
+
+  it('retires the restored revision after saving, preserving later unsaved revisions', async () => {
+    edit();
+    const restored = (await takeSnapshot())!;
+    beginRecoverySession(restored);
+    await clearAutosave();
+    expect(await findAutosave()).toBeNull();
+    edit();
+    expect(await takeSnapshot()).not.toBeNull();
+    expect(await findAutosave()).not.toBeNull();
+  });
+
+  it('migrates legacy recovery once and does not bring it back after a save', async () => {
+    const snap = { time: 20, name: 'Legacy', blob: new Blob(['legacy']) };
+    memory.set('saved-at', 10);
+    memory.set('autosave-0', { ...snap, time: 15, name: 'Older' });
+    memory.set('autosave-4', snap);
+    const recovered = (await findAutosave())!;
+    expect(recovered.name).toBe('Legacy');
+    beginRecoverySession(recovered);
+    await clearAutosave();
+    expect(await findAutosave()).toBeNull();
+  });
+  it('warns when browser storage fails instead of silently promising recovery', async () => {
+    vi.useFakeTimers();
+    const document = new EventTarget();
+    Object.defineProperty(document, 'visibilityState', { value: 'visible' });
+    vi.stubGlobal('document', document);
+    toasts.set([]);
+    vi.mocked(update).mockRejectedValueOnce(new Error('Quota exceeded'));
+    const stop = installAutosave();
+    edit();
+    await vi.advanceTimersByTimeAsync(2500);
+    expect(get(toasts).some((t) => t.type === 'warning' && t.message.includes('Download your project'))).toBe(true);
+    stop();
+  });
+
+});

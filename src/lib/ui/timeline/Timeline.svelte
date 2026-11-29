@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import Icon from '$lib/icons/Icon.svelte';
   import Ruler from './Ruler.svelte';
   import LayerList from './LayerList.svelte';
@@ -8,8 +8,9 @@
   import { docVersion, editor } from '$lib/editor/editor';
   import { addFolder, addLayer, addRigLayer, deleteActiveLayer, goToFrame } from '$lib/editor/commands';
   import { layerRows } from '$lib/anim/timeline';
-  import { collapsedFolders, frame, timelineView } from '$lib/stores/app';
+  import { activeLayer, collapsedFolders, frame, frameSelection, timelineView } from '$lib/stores/app';
   import { preferences, setGroup } from '$lib/stores/preferences';
+  import { pause } from '$lib/anim/playback';
   import { EXTRA_FRAMES, MAX_FRAME_W, MIN_FRAME_W, ROW_H, prepareCanvas, timelineColors } from './metrics';
 
   let body = $state<HTMLDivElement | null>(null);
@@ -17,6 +18,17 @@
   let headCanvas = $state<HTMLCanvasElement | null>(null);
   let gridW = $state(0);
   let gridH = $state(0);
+
+  let touch = $state(false);
+  let touchMode = $state<'scroll' | 'edit'>('scroll');
+  const rowHeight = $derived(touch ? 44 : ROW_H);
+  onMount(() => {
+    const query = matchMedia('(pointer: coarse)');
+    const sync = () => { touch = query.matches; };
+    sync();
+    query.addEventListener('change', sync);
+    return () => query.removeEventListener('change', sync);
+  });
 
   const fw = $derived($preferences.timeline.frameWidth);
   const rows = $derived.by(() => {
@@ -46,7 +58,7 @@
   }
 
   function maxY(): number {
-    return Math.max(0, rows.length * ROW_H - gridH);
+    return Math.max(0, rows.length * rowHeight - gridH);
   }
 
   function scrollTo(x: number, y: number, width = fw) {
@@ -74,7 +86,7 @@
 
   // fewer rows or a taller panel can leave the list scrolled past its end
   $effect(() => {
-    void [rows.length, gridH];
+    void [rows.length, gridH, rowHeight];
     untrack(() => scrollTo(scrollX, scrollY));
   });
 
@@ -113,6 +125,56 @@
     scrollTo(scrollX + dx, scrollY + dy);
   }
 
+  // navigation is the safe default on touch; editing frames is an explicit mode
+  $effect(() => {
+    const el = body;
+    if (!el) return;
+    let drag: { id: number; x: number; y: number; sx: number; sy: number; moved: boolean } | null = null;
+    function down(e: PointerEvent) {
+      if (e.pointerType !== 'touch' || touchMode !== 'scroll' || (e.target as Element).closest('button,input')) return;
+      e.stopPropagation();
+      if (drag || !e.isPrimary) return;
+      pause();
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, sx: scrollX, sy: scrollY, moved: false };
+      el!.setPointerCapture(e.pointerId);
+    }
+    function move(e: PointerEvent) {
+      if (!drag || e.pointerId !== drag.id) return;
+      e.stopPropagation();
+      const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 6) return;
+      drag.moved = true;
+      scrollTo(drag.sx - dx, drag.sy - dy);
+    }
+    function end(e: PointerEvent) {
+      if (!drag || e.pointerId !== drag.id) return;
+      e.stopPropagation();
+      const start = drag;
+      drag = null;
+      if (el!.hasPointerCapture(e.pointerId)) el!.releasePointerCapture(e.pointerId);
+      if (e.type !== 'pointerup' || start.moved) return;
+      const rect = gridEl!.getBoundingClientRect();
+      const row = rows[Math.floor((e.clientY - rect.top + scrollY) / rowHeight)];
+      if (!row) return;
+      activeLayer.set(row.layer.id);
+      if (e.clientX < rect.left) return;
+      const at = Math.max(0, Math.floor((e.clientX - rect.left + scrollX) / fw));
+      goToFrame(at);
+      frameSelection.set({ layers: [row.layer.id], from: at, to: at });
+    }
+    el.addEventListener('pointerdown', down, true);
+    el.addEventListener('pointermove', move, true);
+    el.addEventListener('pointerup', end, true);
+    el.addEventListener('pointercancel', end, true);
+    return () => {
+      if (drag && el.hasPointerCapture(drag.id)) el.releasePointerCapture(drag.id);
+      el.removeEventListener('pointerdown', down, true);
+      el.removeEventListener('pointermove', move, true);
+      el.removeEventListener('pointerup', end, true);
+      el.removeEventListener('pointercancel', end, true);
+    };
+  });
+
   $effect(() => {
     const el = body;
     if (!el) return;
@@ -121,7 +183,7 @@
   });
 </script>
 
-<section class="timeline">
+<section class="timeline" style="--layer-row-h: {rowHeight}px">
   <div class="head">
     <div class="layer-head">
       <button class="mini-btn" onclick={addLayer} title="New layer" aria-label="New layer">
@@ -140,6 +202,7 @@
     </div>
     <div class="ruler-area">
       <Ruler
+        height={touch ? 44 : 28}
         frame={$frame}
         frameWidth={fw}
         {scrollX}
@@ -153,15 +216,15 @@
 
   <div class="body" bind:this={body}>
     <div class="layers">
-      <LayerList {rows} {scrollY} />
+      <LayerList {rows} {scrollY} {rowHeight} />
     </div>
     <div class="grid" bind:this={gridEl} bind:clientWidth={gridW} bind:clientHeight={gridH}>
-      <FrameGrid {rows} frameWidth={fw} {scrollX} {scrollY} width={gridW} height={gridH} />
+      <FrameGrid {rowHeight} {rows} frameWidth={fw} {scrollX} {scrollY} width={gridW} height={gridH} />
       <canvas class="playhead" bind:this={headCanvas} style="width: {gridW}px; height: {gridH}px"></canvas>
     </div>
   </div>
 
-  <TimelineBar />
+  <TimelineBar {touchMode} onmode={() => (touchMode = touchMode === 'scroll' ? 'edit' : 'scroll')} />
 </section>
 
 <style>
@@ -216,6 +279,7 @@
   }
 
   .body {
+    touch-action: none;
     flex: 1;
     min-height: 0;
     display: flex;
@@ -244,5 +308,30 @@
     left: 0;
     pointer-events: none;
     z-index: 4;
+  }
+
+  @media (max-width: 900px), (pointer: coarse) {
+    .timeline {
+      --layer-header-w: 188px;
+    }
+
+    .head {
+      height: 44px;
+    }
+
+    .layer-head {
+      padding: 0 4px;
+    }
+
+    .mini-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .ruler-area {
+      display: flex;
+      align-items: flex-end;
+    }
   }
 </style>

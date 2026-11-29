@@ -26,6 +26,7 @@
     zoomAround,
     zoomForOpen
   } from '$lib/editor/view';
+  import { pinchView, touchPair } from '$lib/editor/gestures';
   import { editor, hover } from '$lib/editor/editor';
   import { invalidateStageCache, renderStage, setImageLoaded, type DimLevel } from '$lib/render/renderer';
   import { onionFrames } from '$lib/render/onion';
@@ -64,6 +65,14 @@
   let height = 0;
   let dpr = 1;
   let panStart: { x: number; y: number; panX: number; panY: number } | null = null;
+  // tools hold one gesture at a time; another finger must not replace its starting point
+  let activePointer: number | null = null;
+  const touches = new Map<number, { x: number; y: number }>();
+  let navigating = false;
+  let pinch: { view: View; pair: ReturnType<typeof touchPair> } | null = null;
+  // tools that can commit on down are replayed at release; a second finger cannot paint or add anchors
+  let deferredTouch: { first: ToolEvent; last: ToolEvent } | null = null;
+  const DEFER_TOUCH = ['bucket', 'eyedropper', 'bone', 'bind', 'pen', 'curvature'];
   let sized = false;
   // css pixels on the stage, the rulers mark where it is with two thin lines over the canvas
   let pointerAt = $state<{ x: number; y: number } | null>(null);
@@ -116,6 +125,7 @@
 
   function resize() {
     if (!host || !content || !overlay) return;
+    cancelTouches();
     const rect = host.getBoundingClientRect();
     width = rect.width;
     height = rect.height;
@@ -341,7 +351,55 @@
     editor.markOverlay();
   }
 
+  function rebasePinch() {
+    const [a, b] = [...touches.values()];
+    pinch = a && b ? { view: get(view), pair: touchPair(a, b) } : null;
+  }
+
+  function localTouch(e: PointerEvent) {
+    const rect = overlay!.getBoundingClientRect();
+    return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+  }
+
+  function finishTouch(e: PointerEvent): boolean {
+    touches.delete(e.pointerId);
+    if (!navigating) return false;
+    if (overlay?.hasPointerCapture(e.pointerId)) overlay.releasePointerCapture(e.pointerId);
+    rebasePinch();
+    // a remaining finger stays in navigation mode until every finger has lifted
+    if (touches.size === 0) { navigating = false; panning = false; }
+    return true;
+  }
+
+  function cancelTouches() {
+    cancelPointer();
+    navigating = false;
+    pinch = null;
+    panning = false;
+    for (const id of touches.keys()) if (overlay?.hasPointerCapture(id)) overlay.releasePointerCapture(id);
+    touches.clear();
+  }
+
   function onpointerdown(e: PointerEvent) {
+    if (e.pointerType === 'touch') {
+      if (activePointer !== null && touches.size === 0) return;
+      if (!e.isPrimary && touches.size === 0) return;
+      touches.set(e.pointerId, localTouch(e));
+      if (touches.size >= 2 || navigating) {
+        e.preventDefault();
+        cancelPointer();
+        navigating = true;
+        panning = true;
+        pause();
+        setAutoFit(false);
+        for (const id of touches.keys()) overlay?.setPointerCapture(id);
+        rebasePinch();
+        return;
+      }
+    }
+    if (activePointer !== null || (e.pointerType === 'touch' && !e.isPrimary)) return;
+    if (e.button !== 0 && e.button !== 1) return;
+    activePointer = e.pointerId;
     overlay?.setPointerCapture(e.pointerId);
     // working on the stage stops playback and lets go of the frames picked in the timeline
     pause();
@@ -369,17 +427,30 @@
       startGuide(guide.axis, guide.index, at);
       return;
     }
-    pointerDown(ev);
+    if (e.pointerType === 'touch' && DEFER_TOUCH.includes(get(activeTool))) {
+      deferredTouch = { first: ev, last: ev };
+    } else pointerDown(ev);
     editor.markOverlay();
   }
 
   function onpointermove(e: PointerEvent) {
+    if (e.pointerType === 'touch' && touches.has(e.pointerId)) {
+      touches.set(e.pointerId, localTouch(e));
+      if (navigating) {
+        const [a, b] = [...touches.values()];
+        if (pinch && a && b) view.set(pinchView(pinch.view, pinch.pair, touchPair(a, b)));
+        return;
+      }
+    }
+    if (activePointer !== null && e.pointerId !== activePointer) return;
+    if (activePointer === null && e.pointerType === 'touch') return;
     if (panStart) {
       const start = panStart;
       view.update((v) => ({ ...v, panX: start.panX + e.clientX - start.x, panY: start.panY + e.clientY - start.y }));
       return;
     }
     const ev = toolEvent(e);
+    if (deferredTouch) { deferredTouch.last = ev; return; }
     pointerAt = { x: ev.sx, y: ev.sy };
     if (guideState.drag) {
       dragGuide(docEvent(e));
@@ -399,6 +470,9 @@
   }
 
   function onpointerup(e: PointerEvent) {
+    if (e.pointerType === 'touch' && finishTouch(e)) return;
+    if (e.pointerId !== activePointer) return;
+    activePointer = null;
     if (overlay?.hasPointerCapture(e.pointerId)) overlay.releasePointerCapture(e.pointerId);
     if (panStart) {
       panStart = null;
@@ -413,7 +487,32 @@
       return;
     }
     if (e.button !== 0) return;
+    if (deferredTouch) {
+      const pending = deferredTouch;
+      deferredTouch = null;
+      pointerDown(pending.first);
+      pointerMove(pending.last);
+    }
     pointerUp(toolEvent(e));
+    editor.markOverlay();
+  }
+
+  function cancelPointer() {
+    deferredTouch = null;
+    if (activePointer === null) return;
+    const id = activePointer;
+    activePointer = null;
+    if (overlay?.hasPointerCapture(id)) overlay.releasePointerCapture(id);
+    panStart = null;
+    panning = false;
+    guideState.drag = null;
+    guideCursor = null;
+    clearSnap();
+    // use the same cleanup as switching tools, never commit a cancelled stroke as a pointerup
+    const tool = currentTool();
+    tool?.deactivate?.();
+    tool?.activate?.();
+    pointerAt = null;
     editor.markOverlay();
   }
 
@@ -430,6 +529,7 @@
   }
 
   function ondblclick(e: MouseEvent) {
+    if (navigating || touches.size > 0) return;
     doubleClick(toolEvent(e));
     editor.markOverlay();
   }
@@ -562,7 +662,10 @@
   });
 </script>
 
-<svelte:window {onkeydown} {onkeyup} onblur={() => (spaceHeld = false)} />
+<svelte:window {onkeydown} {onkeyup} onblur={() => {
+  spaceHeld = false;
+  cancelTouches();
+}} />
 
 <div
   class="stage"
@@ -583,7 +686,13 @@
     {onpointerdown}
     {onpointermove}
     {onpointerup}
-    onpointercancel={onpointerup}
+    onpointercancel={(e) => {
+      if (e.pointerType === 'touch' && finishTouch(e)) return;
+      if (e.pointerId === activePointer) cancelPointer();
+    }}
+    onlostpointercapture={(e) => {
+      if (e.pointerId === activePointer) cancelPointer();
+    }}
     onpointerleave={() => {
       if (!panStart) hover.set(null);
       pointerAt = null;
