@@ -1,12 +1,23 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { fileSave } from 'browser-fs-access';
 import { get } from 'svelte/store';
 import { editor, makeDoc } from '$lib/editor/editor';
 import { makePathItem } from '$lib/core/items';
 import { rectPath } from '$lib/core/shapes';
 import { defaultStyle } from '$lib/core/style';
 import { dialog, dirty, toasts } from '$lib/stores/app';
-import { closeDocument, confirmDiscard, createDocument, isProjectFile, openFile, restoreAutosave } from './files';
-import { serialize } from './project';
+import { closeDocument, confirmDiscard, createDocument, isProjectFile, openFile, restoreAutosave, save } from './files';
+import { parse, serialize } from './project';
+import * as autosave from './autosave';
+
+vi.mock('browser-fs-access', () => ({ fileOpen: vi.fn(), fileSave: vi.fn() }));
+
+function pendingSave() {
+  let finish!: (handle: FileSystemFileHandle | null) => void;
+  vi.mocked(fileSave).mockImplementationOnce(() => new Promise((resolve) => (finish = resolve)));
+  const result = save();
+  return { result, finish };
+}
 
 function edit() {
   editor.insertItem(editor.activeLayer()!.id, makePathItem('Rect', rectPath(0, 0, 10, 10), defaultStyle()));
@@ -21,9 +32,55 @@ function confirmNow() {
 
 describe('document files', () => {
   beforeEach(() => {
-    editor.newDoc(800, 600, 24);
+    createDocument(800, 600, 24);
     dialog.set(null);
     toasts.set([]);
+    vi.mocked(fileSave).mockReset();
+    vi.spyOn(autosave, 'clearAutosave').mockResolvedValue();
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('keeps new edits dirty and recoverable while an earlier version finishes saving', async () => {
+    edit();
+    const saving = pendingSave();
+    edit();
+    const handle = { name: 'Saved.brainimate' } as FileSystemFileHandle;
+    saving.finish(handle);
+
+    expect(await saving.result).toBe(true);
+    const written = await parse(vi.mocked(fileSave).mock.calls[0][0] as Blob);
+    expect(written.doc.layers[0].keyframes[0].items).toHaveLength(1);
+    expect(editor.layerItems(editor.doc.layers[0])).toHaveLength(2);
+    expect(editor.doc.name).toBe('Saved');
+    expect(get(dirty)).toBe(true);
+    expect(autosave.clearAutosave).not.toHaveBeenCalled();
+
+    vi.mocked(fileSave).mockResolvedValueOnce(handle);
+    expect(await save()).toBe(true);
+    expect(vi.mocked(fileSave).mock.calls[1][2]).toBe(handle);
+    expect(get(dirty)).toBe(false);
+    expect(autosave.clearAutosave).toHaveBeenCalledOnce();
+  });
+
+  it('does not rename another document, replace its file handle or clear its recovery copy', async () => {
+    edit();
+    const saving = pendingSave();
+    createDocument(320, 240, 12);
+    editor.setName('Another scene');
+    edit();
+    saving.finish({ name: 'First scene.brainimate' } as FileSystemFileHandle);
+
+    expect(await saving.result).toBe(true);
+    expect(editor.doc.name).toBe('Another scene');
+    expect(editor.doc.width).toBe(320);
+    expect(get(dirty)).toBe(true);
+    expect(autosave.clearAutosave).not.toHaveBeenCalled();
+    expect(get(toasts).at(-1)?.message).toBe('Saved First scene');
+
+    vi.mocked(fileSave).mockResolvedValueOnce(null);
+    expect(await save()).toBe(true);
+    expect(vi.mocked(fileSave).mock.calls[1][2]).toBeNull();
   });
 
   it('tells project files by their extension', () => {

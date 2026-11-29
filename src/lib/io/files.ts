@@ -15,6 +15,8 @@ const OPEN_TYPES = { extensions: [PROJECT_EXT, '.json'], mimeTypes: [PROJECT_MIM
 
 // the file the document was opened from or saved to, saves go straight back into it
 let handle: FileSystemFileHandle | null = null;
+// edits replace the document object too; this changes only when another document takes over
+let documentSession = 0;
 
 function aborted(e: unknown): boolean {
   return e instanceof DOMException && e.name === 'AbortError';
@@ -53,6 +55,7 @@ async function remember(doc: Doc, name: string, fileHandle: FileSystemFileHandle
 
 // another document takes over the editor, typing into a text of the old one ends and the view fits
 function takeOver(doc: Doc, fileHandle: FileSystemFileHandle | null) {
+  documentSession++;
   textEditing.set(null);
   editor.loadDoc(doc);
   zoomForOpen();
@@ -70,6 +73,7 @@ export function saveAs(): Promise<boolean> {
 
 async function write(ask: boolean): Promise<boolean> {
   const doc = editor.doc;
+  const session = documentSession;
   let blob: Blob;
   try {
     blob = serialize(doc);
@@ -95,15 +99,21 @@ async function write(ask: boolean): Promise<boolean> {
     addToast(`Could not save: ${message(e, 'the file could not be written')}`, 'error', 6000);
     return false;
   }
-  // without the file system access api the browser downloaded it, there is no file to go back to
-  handle = picked;
+  const sameDocument = session === documentSession;
   const changed = editor.doc !== doc;
-  if (picked) editor.setName(nameFromFile(picked.name));
-  // an edit made while the file was written keeps the document dirty
-  if (!changed) dirty.set(false);
-  await clearAutosave();
-  addToast(`Saved ${editor.doc.name}`, 'success', 2000);
-  await remember(editor.doc, picked?.name ?? projectFileName(editor.doc.name), picked);
+  const savedDoc = picked ? { ...doc, name: nameFromFile(picked.name) } : doc;
+  if (sameDocument) {
+    // without the file system access api the browser downloaded it, there is no file to go back to
+    handle = picked;
+    if (picked) editor.setName(savedDoc.name);
+    // an edit made while the file was written still needs its recovery copy and save
+    if (!changed) {
+      dirty.set(false);
+      await clearAutosave();
+    }
+  }
+  addToast(`Saved ${savedDoc.name}`, 'success', 2000);
+  await remember(savedDoc, picked?.name ?? projectFileName(savedDoc.name), picked);
   return true;
 }
 

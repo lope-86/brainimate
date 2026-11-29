@@ -40,7 +40,6 @@
 </script>
 
 <script lang="ts">
-  import { onMount } from 'svelte';
   import Dialog from '../Dialog.svelte';
   import Field from '../Field.svelte';
   import NumberField from '../NumberField.svelte';
@@ -70,25 +69,35 @@
   let from = $state(1);
   let to = $state(length);
   let videoOk = $state({ webm: false, mp4: false });
+  let videoState = $state<'checking' | 'ready' | 'error'>('checking');
+  let checkedVideoSize = $state('');
   let busy = $state(false);
   let progress = $state(0);
   let controller: AbortController | null = null;
   let preview = $state<HTMLCanvasElement | null>(null);
 
   const ANIMATED: ExportFormat[] = ['sequence', 'gif', 'webm', 'mp4', 'sprite'];
+  const videoSize = $derived(scaledSize(doc, s.scale, true));
+  const videoSizeKey = $derived(`${videoSize.width}x${videoSize.height}`);
+  const videoPending = $derived(videoState === 'checking' || checkedVideoSize !== videoSizeKey);
+  const videoLabel = (name: string, ok: boolean) =>
+    `${name}${videoPending ? ' (checking...)' : ok ? '' : ' (unavailable)'}`;
   const formats = $derived(
     [
       { value: 'png', label: 'PNG picture' },
       { value: 'svg', label: 'SVG drawing' },
       { value: 'sequence', label: 'PNG sequence' },
       { value: 'gif', label: 'GIF animation' },
-      { value: 'webm', label: 'WebM video' },
-      { value: 'mp4', label: 'MP4 video' },
+      { value: 'webm', label: videoLabel('WebM video', videoOk.webm) },
+      { value: 'mp4', label: videoLabel('MP4 video', videoOk.mp4) },
       { value: 'sprite', label: 'Sprite sheet' }
-    ].filter((f) => (f.value !== 'webm' || videoOk.webm) && (f.value !== 'mp4' || videoOk.mp4))
+    ]
   );
   const animated = $derived(ANIMATED.includes(s.format));
   const video = $derived(s.format === 'webm' || s.format === 'mp4');
+  const selectedVideoOk = $derived(
+    !video || (!videoPending && videoState === 'ready' && (s.format === 'mp4' ? videoOk.mp4 : videoOk.webm))
+  );
   const range = $derived(s.allFrames ? exportRange(length, null) : exportRange(length, { from: from - 1, to: to - 1 }));
   const frames = $derived(range.to - range.from + 1);
   const size = $derived(scaledSize(doc, s.scale, video));
@@ -140,13 +149,29 @@
   // mediabunny is large, it only loads with this dialog
   const videoModule = () => import('$lib/io/video');
 
-  onMount(() => {
-    const { width, height } = scaledSize(doc, 1, true);
-    void videoModule().then(async ({ canExport }) => {
-      videoOk = { webm: await canExport('webm', width, height), mp4: await canExport('mp4', width, height) };
-      // a video format this browser cannot write falls back to a picture
-      if ((s.format === 'webm' && !videoOk.webm) || (s.format === 'mp4' && !videoOk.mp4)) s.format = 'png';
-    });
+  $effect(() => {
+    const { width, height } = videoSize;
+    const key = videoSizeKey;
+    let active = true;
+    videoState = 'checking';
+    videoOk = { webm: false, mp4: false };
+    void videoModule()
+      .then(async ({ canExport }) => {
+        const [webm, mp4] = await Promise.all([canExport('webm', width, height), canExport('mp4', width, height)]);
+        if (!active) return;
+        videoOk = { webm, mp4 };
+        checkedVideoSize = key;
+        videoState = 'ready';
+      })
+      .catch(() => {
+        if (!active) return;
+        checkedVideoSize = key;
+        videoState = 'error';
+      });
+    // a size change or closed dialog must not apply an older probe's result
+    return () => {
+      active = false;
+    };
   });
 
   function setProgress(p: number) {
@@ -201,7 +226,7 @@
   }
 
   async function run() {
-    if (busy) return;
+    if (busy || !selectedVideoOk) return;
     remember(s);
     controller = new AbortController();
     const signal = controller.signal;
@@ -248,6 +273,18 @@
           label="Format"
           onchange={(v) => (s.format = v as ExportFormat)} />
       </Field>
+      <p class="codec-note" role="status" aria-live="polite">
+        {#if videoPending}
+          Checking MP4 and WebM support at {videoSize.width} &times; {videoSize.height} px...
+        {:else if videoState === 'error'}
+          Video support could not be checked. Use GIF animation or PNG sequence, or reopen Export to try again.
+        {:else if !videoOk.mp4 || !videoOk.webm}
+          {videoOk.mp4 ? 'WebM is' : videoOk.webm ? 'MP4 is' : 'MP4 and WebM are'} unavailable at
+          {videoSize.width} &times; {videoSize.height} px in this browser. Try a smaller scale, GIF animation or PNG sequence.
+        {:else}
+          MP4 and WebM encoding are available at {videoSize.width} &times; {videoSize.height} px.
+        {/if}
+      </p>
       {#if animated}
         <Field label="Frames">
           <SelectField
@@ -379,7 +416,7 @@
     {:else}
       <button class="dialog-btn" onclick={close}>Close</button>
     {/if}
-    <button class="dialog-btn primary" onclick={run} disabled={busy}>{busy ? 'Exporting...' : 'Export'}</button>
+    <button class="dialog-btn primary" onclick={run} disabled={busy || !selectedVideoOk}>{busy ? 'Exporting...' : 'Export'}</button>
   {/snippet}
 </Dialog>
 
@@ -392,6 +429,12 @@
 
   .options {
     min-width: 0;
+  }
+
+  .codec-note {
+    margin: 6px 0 12px;
+    font-size: 11px;
+    color: var(--text-secondary);
   }
 
   .value {
