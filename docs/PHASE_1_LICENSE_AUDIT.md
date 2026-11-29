@@ -1,5 +1,8 @@
 # Phase 1 cost and license audit
 
+Phase 1.1 now packages the full notices, font licenses and matching Mediabunny source.
+See the Phase 1.1 update at the end; the release blockers below record the baseline.
+
 Audit date: 2026-11-29. Source baseline: `73937e0` on `phase-1-mobile`.
 This audit records the existing locked dependency graph and bundled assets. It
 does not add dependencies, change licenses, package release notices, or authorize
@@ -174,3 +177,36 @@ distributing a new release:
 
 No merge, deployment, paid service activation, or new dependency is authorized
 by completion of this document.
+
+## Phase 1.1 packaging update (2026-11-29)
+
+The blockers above describe the original Phase 1 baseline. Phase 1.1 now includes
+`static/licenses/index.html`, the application's full MIT text, a full combined
+third-party notice, all six complete font OFL/copyright/Reserved Font Name notices,
+and a version-specific source-availability notice. The complete matching, unmodified
+Mediabunny 1.61.3 TypeScript source, LICENSE, package metadata and README accompany
+the static build in `mediabunny-1.61.3-source.zip`. Its SHA-256 is recorded in SOURCE.txt.
+About links to these resources on the same origin. Existing copyright notices remain.
+
+`pnpm build` generates this package offline from installed locked packages using
+`scripts/notices.js`. A Vite build check examines actual shipped client chunk modules
+and fails if a package name/version lacks a packaged notice. The baseline client
+bundle contains 17 third-party packages; the notice set covers 26 packages including
+framework helpers, Tailwind attribution and six Fontsource families. Build-only tools
+and native platform binaries are not distributed as application code. The temporary
+SSR build is not part of adapter-static's distributed client site.
+
+bezier-js 6.1.4's npm package and version tag declare MIT but omit a full license file.
+The retained full upstream MIT text (Copyright 2023 Pomax) was obtained from its
+LICENSE.md at commit `4e767299184ab4079dc8d7c970020103db14f431`, with the source URL
+recorded in the generated notices; it is vendored under `scripts/licenses/` so builds
+make no network request. No license terms or copyright text were rewritten.
+
+`pnpm package:iphone` verifies bundled package coverage, all 19 WOFF files against
+installed Fontsource bytes, all six full font licenses, and every covered Mediabunny
+source file against the matching installed package, before preparing the static test
+archive. Dependency changes require regenerated notices and a passing coverage check.
+These packaging steps resolve the previously missing static notice/source artifacts;
+they do not establish physical Safari acceptance or authorize deployment. The existing
+upstream asset provenance limitations and any future modified/outside assets still
+need review. No new dependencies or copyleft code were introduced by Phase 1.1.

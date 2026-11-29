@@ -1,5 +1,9 @@
 # Phase 1: mobile foundation
 
+Historical first-slice record. Phase 1.1 follow-up: [results](PHASE_1_1_RESULTS.md) and
+[physical Safari checklist](IPHONE_SAFARI_TEST.md). Limits below are dated to this slice;
+Phase 1.1 supersedes the autosave race, gesture, timeline and license-packaging gaps.
+
 This is the first development slice, not a declaration that iPhone Safari acceptance is complete.
 Work is on `phase-1-mobile`, based on `73937e0`. `main` is unchanged. No merge, deployment,
 required account, paid service, AI integration, or application dependency was added.
