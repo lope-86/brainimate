@@ -11,7 +11,7 @@
     const key = shortcutOf(id, $preferences.shortcuts);
     return key ? `${name} (${keyLabel(key)})` : name;
   }
-  import { openDocument, save } from '$lib/io/files';
+  import { openDocument, save, saving } from '$lib/io/files';
   import { dialog, dirty, docName } from '$lib/stores/app';
   import { allWorkspaces, setWorkspace, workspace } from '$lib/stores/workspace';
   import { historyState } from '$lib/editor/editor';
@@ -43,9 +43,9 @@
       <Icon name="open" size={14} />
       <span>Open</span>
     </button>
-    <button class="action-btn file-save" onclick={() => save()} title={tip('Save', 'file.save')} aria-label="Save project">
+    <button class="action-btn file-save" disabled={$saving} onclick={() => save()} title={tip('Save', 'file.save')} aria-label="Save project">
       <Icon name="save" size={14} />
-      <span>Save</span>
+      <span>{$saving ? 'Saving…' : 'Save'}</span>
     </button>
     <span class="separator"></span>
     <button

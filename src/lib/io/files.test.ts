@@ -6,7 +6,7 @@ import { makePathItem } from '$lib/core/items';
 import { rectPath } from '$lib/core/shapes';
 import { defaultStyle } from '$lib/core/style';
 import { dialog, dirty, toasts } from '$lib/stores/app';
-import { closeDocument, confirmDiscard, createDocument, isProjectFile, openFile, restoreAutosave, save } from './files';
+import { closeDocument, confirmDiscard, createDocument, isProjectFile, openFile, restoreAutosave, save, saveAs } from './files';
 import { parse, serialize } from './project';
 import * as autosave from './autosave';
 
@@ -81,6 +81,34 @@ describe('document files', () => {
     vi.mocked(fileSave).mockResolvedValueOnce(null);
     expect(await save()).toBe(true);
     expect(vi.mocked(fileSave).mock.calls[1][2]).toBeNull();
+  });
+
+  it('rejects overlapping Save and Save As without queuing a stale overwrite', async () => {
+    edit();
+    const first = pendingSave();
+    edit();
+    expect(await save()).toBe(false);
+    expect(await saveAs()).toBe(false);
+    expect(vi.mocked(fileSave)).toHaveBeenCalledOnce();
+    first.finish(null);
+    expect(await first.result).toBe(true);
+    expect(get(dirty)).toBe(true);
+    vi.mocked(fileSave).mockResolvedValueOnce(null);
+    expect(await save()).toBe(true);
+    expect(get(dirty)).toBe(false);
+  });
+
+  it('unlocks saving after a cancelled or failed picker without clearing edits', async () => {
+    edit();
+    vi.mocked(fileSave).mockRejectedValueOnce(new DOMException('Cancelled', 'AbortError'));
+    expect(await save()).toBe(false);
+    expect(get(dirty)).toBe(true);
+    vi.mocked(fileSave).mockRejectedValueOnce(new Error('Disk full'));
+    expect(await save()).toBe(false);
+    expect(get(dirty)).toBe(true);
+    vi.mocked(fileSave).mockResolvedValueOnce(null);
+    expect(await save()).toBe(true);
+    expect(get(dirty)).toBe(false);
   });
 
   it('tells project files by their extension', () => {
