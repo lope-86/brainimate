@@ -64,6 +64,8 @@
   let height = 0;
   let dpr = 1;
   let panStart: { x: number; y: number; panX: number; panY: number } | null = null;
+  // tools hold one gesture at a time; another finger must not replace its starting point
+  let activePointer: number | null = null;
   let sized = false;
   // css pixels on the stage, the rulers mark where it is with two thin lines over the canvas
   let pointerAt = $state<{ x: number; y: number } | null>(null);
@@ -342,6 +344,9 @@
   }
 
   function onpointerdown(e: PointerEvent) {
+    if (activePointer !== null || (e.pointerType === 'touch' && !e.isPrimary)) return;
+    if (e.button !== 0 && e.button !== 1) return;
+    activePointer = e.pointerId;
     overlay?.setPointerCapture(e.pointerId);
     // working on the stage stops playback and lets go of the frames picked in the timeline
     pause();
@@ -374,6 +379,8 @@
   }
 
   function onpointermove(e: PointerEvent) {
+    if (activePointer !== null && e.pointerId !== activePointer) return;
+    if (activePointer === null && e.pointerType === 'touch') return;
     if (panStart) {
       const start = panStart;
       view.update((v) => ({ ...v, panX: start.panX + e.clientX - start.x, panY: start.panY + e.clientY - start.y }));
@@ -399,6 +406,8 @@
   }
 
   function onpointerup(e: PointerEvent) {
+    if (e.pointerId !== activePointer) return;
+    activePointer = null;
     if (overlay?.hasPointerCapture(e.pointerId)) overlay.releasePointerCapture(e.pointerId);
     if (panStart) {
       panStart = null;
@@ -414,6 +423,24 @@
     }
     if (e.button !== 0) return;
     pointerUp(toolEvent(e));
+    editor.markOverlay();
+  }
+
+  function cancelPointer() {
+    if (activePointer === null) return;
+    const id = activePointer;
+    activePointer = null;
+    if (overlay?.hasPointerCapture(id)) overlay.releasePointerCapture(id);
+    panStart = null;
+    panning = false;
+    guideState.drag = null;
+    guideCursor = null;
+    clearSnap();
+    // use the same cleanup as switching tools, never commit a cancelled stroke as a pointerup
+    const tool = currentTool();
+    tool?.deactivate?.();
+    tool?.activate?.();
+    pointerAt = null;
     editor.markOverlay();
   }
 
@@ -562,7 +589,10 @@
   });
 </script>
 
-<svelte:window {onkeydown} {onkeyup} onblur={() => (spaceHeld = false)} />
+<svelte:window {onkeydown} {onkeyup} onblur={() => {
+  spaceHeld = false;
+  cancelPointer();
+}} />
 
 <div
   class="stage"
@@ -583,7 +613,12 @@
     {onpointerdown}
     {onpointermove}
     {onpointerup}
-    onpointercancel={onpointerup}
+    onpointercancel={(e) => {
+      if (e.pointerId === activePointer) cancelPointer();
+    }}
+    onlostpointercapture={(e) => {
+      if (e.pointerId === activePointer) cancelPointer();
+    }}
     onpointerleave={() => {
       if (!panStart) hover.set(null);
       pointerAt = null;

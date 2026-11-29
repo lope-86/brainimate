@@ -71,7 +71,7 @@
   }
 
   function onpointerdown(e: PointerEvent) {
-    if (disabled || editing || e.button !== 0) return;
+    if (disabled || editing || e.button !== 0 || !e.isPrimary) return;
     const el = e.currentTarget as HTMLElement;
     const startX = e.clientX;
     const startValue = value;
@@ -79,6 +79,7 @@
     el.setPointerCapture(e.pointerId);
 
     function move(ev: PointerEvent) {
+      if (ev.pointerId !== e.pointerId) return;
       const dx = ev.clientX - startX;
       if (!moved && Math.abs(dx) < 3) return;
       moved = true;
@@ -90,11 +91,9 @@
     }
 
     function up(ev: PointerEvent) {
-      el.releasePointerCapture(ev.pointerId);
-      el.removeEventListener('pointermove', move);
-      el.removeEventListener('pointerup', up);
+      if (ev.pointerId !== e.pointerId) return;
+      cleanup();
       if (moved) {
-        dragging = false;
         const dx = ev.clientX - startX;
         const scale = ev.shiftKey ? 0.1 : 1;
         commit(startValue + dx * step * scale);
@@ -103,8 +102,23 @@
       }
     }
 
+    function cleanup() {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', cancel);
+      el.removeEventListener('lostpointercapture', cancel);
+      if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+      dragging = false;
+    }
+
+    function cancel(ev: PointerEvent) {
+      if (ev.pointerId === e.pointerId) cleanup();
+    }
+
     el.addEventListener('pointermove', move);
     el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', cancel);
+    el.addEventListener('lostpointercapture', cancel);
   }
 
   function onkeydown(e: KeyboardEvent) {
@@ -137,6 +151,7 @@
 {#if editing}
   <input
     class="number-input"
+    inputmode="decimal"
     bind:this={input}
     bind:value={draft}
     onkeydown={oneditkeydown}
@@ -195,5 +210,14 @@
     cursor: text;
     color: var(--text-primary);
     border-color: var(--accent);
+  }
+
+  @media (pointer: coarse) {
+    .number {
+      min-height: 44px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+      touch-action: pan-y;
+    }
   }
 </style>
