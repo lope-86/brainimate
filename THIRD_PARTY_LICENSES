@@ -1,5 +1,9 @@
-brainIMATE bundles the following libraries. Each keeps its own license; the texts are in
-node_modules/<package>/LICENSE after an install. Versions are the ones this repository
+brainIMATE bundles the following libraries. Each keeps its own license; full texts accompany the static app in
+static/licenses/THIRD_PARTY_NOTICES.txt, the six *-OFL.txt files, and /licenses/.
+Mediabunny matching source and MPL-2.0 accompany the build in
+static/licenses/mediabunny-1.61.3-source.zip; see static/licenses/SOURCE.txt.
+The build checks shipped package names/versions against packaged notices. Original texts
+are also in node_modules/<package>/LICENSE after an install. Versions are the ones this repository
 installs from package.json, checked against the installed packages.
 
 immer 11.1.21: undo and redo as patches of the document
@@ -89,3 +93,13 @@ https://github.com/itfoundry/Poppins
 Bebas Neue, from @fontsource/bebas-neue 5.3.0
 OFL-1.1, Copyright 2019 The Bebas Neue Project Authors
 https://github.com/dharmatype/Bebas-Neue
+
+Phase 1.1 packaging note
+The runtime framework/helper notices (Svelte, SvelteKit, esm-env, devalue, clsx) and
+Tailwind attribution accompany the full notice file. scripts/notices.js regenerates
+the notices and the complete matching Mediabunny covered source without network access.
+bezier-js 6.1.4 declares MIT but omits a license file in its package and tag. Its full
+MIT text is retained from upstream LICENSE.md at commit
+4e767299184ab4079dc8d7c970020103db14f431 (Copyright 2023 Pomax), with provenance in
+scripts/licenses/bezier-js-6.1.4-LICENSE.txt and the generated notice.
+The Safari five-second fixture is derived from the upstream MIT bounce example.

@@ -7,3 +7,5 @@ build/
 *.local
 *.log
 *.tgz
+
+artifacts/

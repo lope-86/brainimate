@@ -47,6 +47,7 @@
       </a>
       <a href="https://github.com/swimmingbrain/brainimate/blob/main/LICENSE" target="_blank" rel="noopener">MIT license</a>
     </div>
+    <p><a href="/licenses/" target="_blank" rel="noopener">Third-party and font licenses, and matching video exporter source</a></p>
     <h3 class="section">Stands on</h3>
     <ul class="libs">
       {#each libraries as lib (lib.name)}

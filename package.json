@@ -5,11 +5,13 @@
   "private": true,
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "node scripts/safari-fixture.js && node scripts/notices.js && vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
-    "fonts": "node scripts/fonts.js"
+    "fonts": "node scripts/fonts.js",
+    "notices": "node scripts/notices.js",
+    "package:iphone": "node scripts/iphone-build.js"
   },
   "engines": {
     "node": ">=20"
