@@ -25,8 +25,12 @@
 
   let mainWidth = $state(0);
   let mainHeight = $state(0);
+  let mobile = $state(false);
+  let mobileTimeline = $state(true);
+  let mobileDock = $state(false);
 
   const panels = $derived({ ...$preferences.panels, right: $preferences.toolbar.side === 'right' });
+  const showTimeline = $derived(mobile ? mobileTimeline : panels.timeline);
   // the toolbar column sits left or right of the stage, the timeline row goes away when it is hidden
   const grid = $derived.by(() => {
     const tools = $preferences.toolbar.buttons === 'small' ? '28px' : 'var(--toolbar-h)';
@@ -50,6 +54,22 @@
   let importInput = $state<HTMLInputElement | null>(null);
 
   onMount(() => {
+    const narrow = window.matchMedia('(max-width: 900px)');
+    const shortLandscape = window.matchMedia('(max-width: 900px) and (orientation: landscape) and (max-height: 560px)');
+    let wasLandscape = shortLandscape.matches;
+    function updateLayout() {
+      mobile = narrow.matches;
+      // a phone turned sideways starts with room to draw; the switches can reopen either panel
+      if (shortLandscape.matches !== wasLandscape) {
+        mobileTimeline = !shortLandscape.matches;
+        mobileDock = false;
+      }
+      wasLandscape = shortLandscape.matches;
+    }
+    mobileTimeline = !shortLandscape.matches;
+    updateLayout();
+    narrow.addEventListener('change', updateLayout);
+    shortLandscape.addEventListener('change', updateLayout);
     setImportInput(importInput);
     const off = installShortcuts();
     const offAutosave = installAutosave();
@@ -58,6 +78,8 @@
     const offTips = installTooltips();
     void startup();
     return () => {
+      narrow.removeEventListener('change', updateLayout);
+      shortLandscape.removeEventListener('change', updateLayout);
       off();
       offSettings();
       offTips();
@@ -97,12 +119,23 @@
   <main
     class="main-area"
     class:right={panels.right}
-    class:no-timeline={!panels.timeline}
+    class:no-timeline={!showTimeline}
+    class:mobile-dock-open={mobileDock}
     bind:clientWidth={mainWidth}
     bind:clientHeight={mainHeight}
     style={grid}>
     <div class="toolbar-area">
       <Toolbar />
+      <div class="mobile-panel-switches" role="group" aria-label="Editor panels">
+        <button
+          aria-expanded={mobileTimeline}
+          aria-controls="editor-timeline"
+          onclick={() => (mobileTimeline = !mobileTimeline)}>Timeline</button>
+        <button
+          aria-expanded={mobileDock}
+          aria-controls="editor-dock"
+          onclick={() => (mobileDock = !mobileDock)}>Panels</button>
+      </div>
     </div>
 
     <section class="stage-area" data-panel="stage">
@@ -114,19 +147,22 @@
       <Resizer onresize={resizeDock} />
     </div>
 
-    <div class="dock-area" data-panel="dock">
+    <div class="dock-area" id="editor-dock" data-panel="dock">
+      <div class="mobile-dock-head">
+        <span>Properties and panels</span>
+        <button aria-label="Close panels" onclick={() => (mobileDock = false)}>Close</button>
+      </div>
       <Dock />
     </div>
 
-    {#if panels.timeline}
+    {#if showTimeline}
       <div class="rz rz-h">
         <Resizer direction="horizontal" onresize={resizeTimeline} />
       </div>
-
-      <div class="timeline-area" data-panel="timeline">
-        <Timeline />
-      </div>
     {/if}
+    <div class="timeline-area" id="editor-timeline" data-panel="timeline" hidden={!showTimeline}>
+      {#if showTimeline}<Timeline />{/if}
+    </div>
   </main>
 
   <StatusBar />
@@ -150,13 +186,21 @@
 
   .editor-app {
     height: 100vh;
+    height: 100dvh;
+    padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
     display: flex;
     flex-direction: column;
     background: var(--bg-deep);
     overflow: hidden;
   }
 
+  .mobile-panel-switches,
+  .mobile-dock-head {
+    display: none;
+  }
+
   .main-area {
+    position: relative;
     flex: 1;
     min-height: 0;
     display: grid;
@@ -228,17 +272,15 @@
     grid-row: 1;
   }
 
-  /* one column on a narrow window: tools, stage, timeline, then the panels. nothing is dropped and
-     the side of the toolbar does not matter here */
+  /* mobile panel visibility stays local, so returning to desktop restores its workspace */
   @media (max-width: 900px) {
     .main-area {
       grid-template-columns: minmax(0, 1fr) !important;
-      grid-template-rows: var(--toolbar-h) minmax(300px, 1fr) 220px 360px !important;
-      overflow-y: auto;
+      grid-template-rows: var(--toolbar-h) minmax(0, 1fr) min(190px, 30%) !important;
     }
 
     .main-area.no-timeline {
-      grid-template-rows: var(--toolbar-h) minmax(300px, 1fr) 360px !important;
+      grid-template-rows: var(--toolbar-h) minmax(0, 1fr) !important;
     }
 
     .rz {
@@ -248,6 +290,33 @@
     .main-area .toolbar-area {
       grid-column: 1;
       grid-row: 1;
+      display: flex;
+      min-width: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar-area :global(.toolbar) {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .mobile-panel-switches {
+      display: flex;
+      flex-shrink: 0;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+    }
+
+    .mobile-panel-switches button {
+      min-width: 58px;
+      min-height: 44px;
+      padding: 0 6px;
+      font-size: 11px;
+    }
+
+    .mobile-panel-switches button[aria-expanded="true"] {
+      color: var(--accent);
+      background: var(--accent-dim);
     }
 
     .main-area .stage-area {
@@ -262,17 +331,60 @@
     }
 
     .main-area .dock-area {
-      grid-column: 1;
-      grid-row: 4;
-      border-top: 1px solid var(--border);
+      display: none;
+      position: absolute;
+      z-index: 30;
+      top: var(--toolbar-h);
+      right: 0;
+      bottom: 0;
+      width: min(320px, 100%);
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      box-shadow: -8px 0 24px rgba(0, 0, 0, 0.3);
     }
 
-    .main-area.no-timeline .dock-area {
-      grid-row: 3;
+    .main-area.mobile-dock-open .dock-area {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-dock-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-left: 12px;
+      flex-shrink: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-dock-head button {
+      min-width: 60px;
+      min-height: 44px;
+      color: var(--accent);
+    }
+
+    .dock-area :global(.dock) {
+      flex: 1;
+      min-height: 0;
     }
 
     .main-area.right .toolbar-area {
       grid-column: 1;
+    }
+  }
+  @media (max-width: 900px) and (orientation: landscape) and (max-height: 560px) {
+    .main-area {
+      grid-template-rows: var(--toolbar-h) minmax(0, 1fr) !important;
+    }
+
+    .main-area .timeline-area {
+      position: absolute;
+      z-index: 20;
+      top: var(--toolbar-h);
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-surface);
     }
   }
 </style>

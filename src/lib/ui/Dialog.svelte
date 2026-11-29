@@ -99,13 +99,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+      max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     background: rgba(0, 0, 0, 0.5);
   }
 
   .dialog {
     max-width: 100%;
     max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
     display: flex;
     flex-direction: column;
     padding: 20px;
@@ -165,5 +167,20 @@
     justify-content: flex-end;
     gap: 6px;
     margin-top: 16px;
+  }
+
+  @media (pointer: coarse) {
+    .dialog {
+      padding: 12px;
+    }
+
+    .dialog-close {
+      width: 44px;
+      height: 44px;
+    }
+
+    .dialog-footer :global(button) {
+      min-height: 44px;
+    }
   }
 </style>

@@ -10,6 +10,9 @@
     firstFrame,
     fitTimeline,
     goToFrame,
+    insertBlankKeyframes,
+    insertFrames,
+    insertKeyframes,
     lastFrame,
     stepFrame,
     toggleOnion,
@@ -86,7 +89,7 @@
 </script>
 
 <div class="bar">
-  <div class="group">
+  <div class="group onion">
     <button
       class="icon-btn"
       class:on={timeline.onion}
@@ -161,6 +164,20 @@
     </button>
     <button class="icon-btn" title={tip('Last frame', 'timeline.last', keys)} aria-label="Last frame" onclick={lastFrame}>
       <Icon name="last" size={13} />
+    </button>
+  </div>
+
+  <span class="sep"></span>
+
+  <div class="group frame-actions" role="group" aria-label="Create frames">
+    <button class="text-btn" onclick={insertFrames} title={tip('Insert frame', 'timeline.insert-frame', keys)} aria-label="Insert frame">
+      <Icon name="plus" size={12} /> Frame
+    </button>
+    <button class="text-btn" onclick={insertKeyframes} title={tip('Insert keyframe', 'timeline.keyframe', keys)} aria-label="Insert keyframe">
+      <Icon name="keyframe" size={12} /> Keyframe
+    </button>
+    <button class="text-btn" onclick={insertBlankKeyframes} title={tip('Insert blank keyframe', 'timeline.blank-keyframe', keys)} aria-label="Insert blank keyframe">
+      Blank keyframe
     </button>
   </div>
 
@@ -289,6 +306,11 @@
   }
 
   .text-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
     height: 20px;
     padding: 0 7px;
     font-size: 11px;
@@ -343,5 +365,40 @@
 
   .range:hover::-moz-range-thumb {
     background: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .bar {
+      height: 48px;
+      gap: 8px;
+    }
+
+    .transport {
+      order: -2;
+    }
+
+    .onion {
+      order: -1;
+    }
+
+    .icon-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .text-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+    }
+
+    .sep {
+      display: none;
+    }
+
+    .range {
+      height: 44px;
+    }
   }
 </style>

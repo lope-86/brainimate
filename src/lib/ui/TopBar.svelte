@@ -39,11 +39,11 @@
   </div>
 
   <div class="topbar-actions">
-    <button class="action-btn" onclick={openDocument} title={tip('Open a file', 'file.open')}>
+    <button class="action-btn file-open" onclick={openDocument} title={tip('Open a file', 'file.open')} aria-label="Open a file">
       <Icon name="open" size={14} />
       <span>Open</span>
     </button>
-    <button class="action-btn" onclick={() => save()} title={tip('Save', 'file.save')}>
+    <button class="action-btn file-save" onclick={() => save()} title={tip('Save', 'file.save')} aria-label="Save project">
       <Icon name="save" size={14} />
       <span>Save</span>
     </button>
@@ -88,7 +88,7 @@
       aria-label="GitHub">
       <Icon name="github" size={14} />
     </a>
-    <button class="action-btn accent" onclick={() => dialog.set({ kind: 'export' })} title={tip('Export', 'file.export')}>
+    <button class="action-btn accent" onclick={() => dialog.set({ kind: 'export' })} title={tip('Export', 'file.export')} aria-label="Export">
       <Icon name="export" size={14} />
       <span>Export</span>
     </button>
@@ -271,6 +271,66 @@
     .logo-text,
     .file-info,
     .topbar-left .separator {
+      display: none;
+    }
+  }
+  @media (max-width: 900px) {
+    .topbar {
+      height: 44px;
+      gap: 4px;
+      padding: 0 4px;
+      min-width: 0;
+    }
+
+    .topbar-left {
+      flex: 0 1 auto;
+    }
+
+    .topbar-actions {
+      flex: 1;
+      min-width: 0;
+      justify-content: flex-start;
+      overflow-x: auto;
+      overflow-y: hidden;
+    }
+
+    .action-btn,
+    .action-btn.icon-only {
+      flex-shrink: 0;
+      min-width: 44px;
+      min-height: 44px;
+      justify-content: center;
+      padding: 0 8px;
+    }
+
+    .action-btn span {
+      display: inline;
+    }
+
+    .topbar-actions .separator {
+      display: none;
+    }
+
+    .topbar-actions > * {
+      order: 3;
+    }
+
+    .action-btn.file-open {
+      order: 0;
+    }
+
+    .action-btn.file-save {
+      order: 1;
+    }
+
+    .action-btn.accent {
+      order: 2;
+      margin-left: 0;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .topbar-left {
       display: none;
     }
   }

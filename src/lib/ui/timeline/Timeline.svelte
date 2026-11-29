@@ -245,4 +245,29 @@
     pointer-events: none;
     z-index: 4;
   }
+
+  @media (max-width: 900px) {
+    .timeline {
+      --layer-header-w: 188px;
+    }
+
+    .head {
+      height: 44px;
+    }
+
+    .layer-head {
+      padding: 0 4px;
+    }
+
+    .mini-btn {
+      width: 44px;
+      height: 44px;
+      flex-shrink: 0;
+    }
+
+    .ruler-area {
+      display: flex;
+      align-items: flex-end;
+    }
+  }
 </style>

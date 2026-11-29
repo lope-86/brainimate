@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Icon from '$lib/icons/Icon.svelte';
   import ColorPopover from './ColorPopover.svelte';
   import { TOOL_INFO, selectTool } from '$lib/tools';
@@ -21,6 +22,14 @@
   const tools = $derived(visibleTools($preferences).map((id) => TOOL_INFO[id]));
   const right = $derived($preferences.toolbar.side === 'right');
   const small = $derived($preferences.toolbar.buttons === 'small');
+  let horizontal = $state(false);
+  onMount(() => {
+    const narrow = window.matchMedia('(max-width: 900px)');
+    function updateOrientation() { horizontal = narrow.matches; }
+    updateOrientation();
+    narrow.addEventListener('change', updateOrientation);
+    return () => narrow.removeEventListener('change', updateOrientation);
+  });
   // the chips show the selection like the color panel, or the colors new shapes get
   const paints = $derived.by(() => {
     void $docVersion;
@@ -55,7 +64,7 @@
   }
 </script>
 
-<div class="toolbar" class:right class:small role="toolbar" aria-label="Tools" aria-orientation="vertical">
+<div class="toolbar" class:right class:small role="toolbar" aria-label="Tools" aria-orientation={horizontal ? 'horizontal' : 'vertical'}>
   <div class="tools">
     {#each tools as tool, i (tool.id)}
       {#if i > 0 && tools[i - 1].group !== tool.group}
@@ -338,10 +347,16 @@
     }
 
     .tools {
+      flex: 0 0 auto;
       flex-direction: row;
       padding: 0 4px;
-      overflow-x: auto;
-      overflow-y: hidden;
+      overflow: visible;
+    }
+
+    .tool-btn,
+    .toolbar.small .tool-btn {
+      width: 44px;
+      height: 44px;
     }
 
     .sep {
@@ -357,14 +372,27 @@
       border-left: 1px solid var(--border);
     }
 
-    .chips {
-      width: 24px;
-      height: 24px;
+    .chips,
+    .toolbar.small .chips {
+      display: flex;
+      gap: 4px;
+      width: auto;
+      height: 44px;
     }
 
-    .chip {
-      width: 15px;
-      height: 15px;
+    .chip,
+    .toolbar.small .chip {
+      position: relative;
+      inset: auto;
+      width: 44px;
+      height: 44px;
+      border: 6px solid var(--bg-surface);
+      outline: none;
+    }
+
+    .mini {
+      width: 44px;
+      height: 44px;
     }
   }
 </style>
