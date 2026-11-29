@@ -22,6 +22,21 @@
   import { tip } from '$lib/editor/actions';
   import { MAX_FRAME_W, MIN_FRAME_W } from './metrics';
 
+  let { touchMode = 'scroll', onmode }: { touchMode?: 'scroll' | 'edit'; onmode?: () => void } = $props();
+
+  let touchedAt = -Infinity;
+  function modePointer(e: PointerEvent) {
+    if (e.pointerType !== 'touch' || !e.isPrimary || e.button !== 0) return;
+    // scrolling can suppress a synthesized click on the next tap; pointer activation remains reliable
+    e.preventDefault();
+    touchedAt = performance.now();
+    onmode?.();
+  }
+  function modeClick(e: MouseEvent) {
+    if (e.detail > 0 && performance.now() - touchedAt < 700) return;
+    onmode?.();
+  }
+
   // the readouts follow the playhead at most ten times a second, every text that changes paints the
   // page again and playing or scrubbing moves the frame on every animation frame. the ruler shows
   // the exact place in between and the last frame always lands
@@ -89,6 +104,7 @@
 </script>
 
 <div class="bar">
+  <button class="text-btn touch-mode" onpointerdown={modePointer} onclick={modeClick} aria-label="{touchMode === 'scroll' ? 'Enable frame editing' : 'Enable timeline scrolling'}" aria-pressed={touchMode === 'edit'} title="Touch mode: drag to scroll or edit frames">{touchMode === 'scroll' ? 'Pan' : 'Edit'}</button>
   <div class="group onion">
     <button
       class="icon-btn"
@@ -220,6 +236,8 @@
 </div>
 
 <style>
+  .touch-mode { display: none; }
+
   .bar {
     height: 30px;
     display: flex;
@@ -367,7 +385,11 @@
     background: var(--accent);
   }
 
-  @media (max-width: 900px) {
+  @media (pointer: coarse) {
+    .touch-mode { display: flex; order: -3; }
+  }
+
+  @media (max-width: 900px), (pointer: coarse) {
     .bar {
       height: 48px;
       gap: 8px;

@@ -24,7 +24,7 @@
   import { ROW_H } from './metrics';
 
   // the layer headers, one row per grid row and scrolled with it
-  let { rows, scrollY }: { rows: LayerRow[]; scrollY: number } = $props();
+  let { rows, scrollY, rowHeight = ROW_H }: { rows: LayerRow[]; scrollY: number; rowHeight?: number } = $props();
 
   const INDENT = 12;
   const COLOR_NAMES = ['Blue', 'Teal', 'Rose', 'Yellow', 'Purple', 'Green', 'Orange', 'Magenta'];
@@ -62,8 +62,8 @@
   function dropAt(clientY: number): { row: number; where: 'above' | 'below' | 'into' } | null {
     if (!list || rows.length === 0) return null;
     const y = clientY - list.getBoundingClientRect().top + scrollY;
-    const row = Math.max(0, Math.min(rows.length - 1, Math.floor(y / ROW_H)));
-    const part = Math.max(0, Math.min(1, y / ROW_H - row));
+    const row = Math.max(0, Math.min(rows.length - 1, Math.floor(y / rowHeight)));
+    const part = Math.max(0, Math.min(1, y / rowHeight - row));
     const target = rows[row].layer;
     if (target.type === 'folder') {
       if (part > 0.25 && part < 0.75) return { row, where: 'into' };
@@ -74,7 +74,7 @@
   }
 
   function onrowdown(e: PointerEvent, layer: Layer) {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || !e.isPrimary || drag) return;
     const el = e.target as HTMLElement;
     if (el.closest('button, input')) return;
     setActiveLayer(layer.id);
@@ -82,7 +82,7 @@
   }
 
   function onpointermove(e: PointerEvent) {
-    if (!drag || e.buttons === 0) return;
+    if (!drag || !e.isPrimary || e.buttons === 0) return;
     if (!drag.moved && Math.abs(e.clientY - drag.y) < 4) return;
     // captured only once it moves, a capture on the press would take the double click from the name
     if (!drag.moved) list?.setPointerCapture(e.pointerId);
@@ -137,9 +137,9 @@
   const marker = $derived.by(() => {
     if (!drop) return null;
     const depth = rows[drop.row].depth;
-    const top = drop.row * ROW_H - scrollY;
+    const top = drop.row * rowHeight - scrollY;
     if (drop.where === 'into') return { kind: 'into', top, left: 0 };
-    return { kind: 'line', top: drop.where === 'above' ? top : top + ROW_H, left: 6 + depth * INDENT };
+    return { kind: 'line', top: drop.where === 'above' ? top : top + rowHeight, left: 6 + depth * INDENT };
   });
 </script>
 
@@ -151,7 +151,7 @@
   tabindex="-1"
   {onpointermove}
   {onpointerup}
-  onpointercancel={onpointerup}>
+  onpointercancel={() => { drag = null; drop = null; }}>
   <div class="rows" style="transform: translateY({-scrollY}px)">
     {#each rows as row (row.layer.id)}
       {@const layer = row.layer}
@@ -164,7 +164,7 @@
         role="treeitem"
         aria-selected={$activeLayer === layer.id}
         tabindex="-1"
-        style="height: {ROW_H}px"
+        style="height: {rowHeight}px"
         onpointerdown={(e) => onrowdown(e, layer)}
         oncontextmenu={(e) => oncontextmenu(e, layer)}>
         <span class="indent" style="width: {row.depth * INDENT}px"></span>
@@ -222,7 +222,7 @@
   {#if marker?.kind === 'line'}
     <div class="drop-line" style="top: {marker.top - 1}px; left: {marker.left}px"></div>
   {:else if marker}
-    <div class="drop-into" style="top: {marker.top}px; height: {ROW_H}px"></div>
+    <div class="drop-into" style="top: {marker.top}px; height: {rowHeight}px"></div>
   {/if}
 </div>
 

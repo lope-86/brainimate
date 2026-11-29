@@ -4,6 +4,7 @@
   // frame numbers every 5 frames (1 based), a tick on every frame, the onion range and the playhead, all on
   // one canvas. moving elements over it cost more per frame than drawing the few ticks again
   let {
+    height = RULER_H,
     frame,
     frameWidth,
     scrollX,
@@ -13,6 +14,7 @@
     onscrub,
     onrange
   }: {
+    height?: number;
     frame: number;
     frameWidth: number;
     scrollX: number;
@@ -28,6 +30,7 @@
   const MAX_ONION = 10;
 
   let canvas = $state<HTMLCanvasElement | null>(null);
+  let pointer: number | null = null;
   let drag: 'scrub' | 'before' | 'after' | null = null;
   let hoverBracket = $state(false);
 
@@ -42,10 +45,10 @@
 
   function draw() {
     if (!canvas || width <= 0) return;
-    const ctx = prepareCanvas(canvas, width, RULER_H);
+    const ctx = prepareCanvas(canvas, width, height);
     if (!ctx) return;
     const c = timelineColors();
-    const h = RULER_H;
+    const h = height;
     ctx.fillStyle = c.surface;
     ctx.fillRect(0, 0, width, h);
 
@@ -143,13 +146,15 @@
   }
 
   function onpointerdown(e: PointerEvent) {
-    if (e.button !== 0 || !canvas) return;
+    if (e.button !== 0 || !canvas || pointer !== null || !e.isPrimary) return;
+    pointer = e.pointerId;
     canvas.setPointerCapture(e.pointerId);
     drag = bracketAt(e) ?? 'scrub';
     if (drag === 'scrub') onscrub(frameAt(local(e)));
   }
 
   function onpointermove(e: PointerEvent) {
+    if (pointer !== null && e.pointerId !== pointer) return;
     if (!drag) {
       hoverBracket = bracketAt(e) !== null;
       return;
@@ -159,22 +164,24 @@
   }
 
   function onpointerup(e: PointerEvent) {
+    if (e.pointerId !== pointer) return;
+    pointer = null;
     drag = null;
     if (canvas?.hasPointerCapture(e.pointerId)) canvas.releasePointerCapture(e.pointerId);
   }
 
   $effect(() => {
-    void [frame, frameWidth, scrollX, width, length, onion];
+    void [frame, frameWidth, scrollX, width, length, onion, height];
     draw();
   });
 </script>
 
-<div class="ruler-wrap" style="width: {width}px; height: {RULER_H}px">
+<div class="ruler-wrap" style="width: {width}px; height: {height}px">
   <canvas
     class="ruler"
     class:bracket={hoverBracket}
     bind:this={canvas}
-    style="width: {width}px; height: {RULER_H}px"
+    style="width: {width}px; height: {height}px"
     aria-label="Frame ruler"
     {onpointerdown}
     {onpointermove}
