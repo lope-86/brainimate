@@ -4,7 +4,7 @@
   import Dialog from '../Dialog.svelte';
   import SelectField from '../SelectField.svelte';
   import NumberField from '../NumberField.svelte';
-  import { activeLayer, frame, playing } from '$lib/stores/app';
+  import { activeLayer, dialog, frame, playing } from '$lib/stores/app';
   import { preferences, setGroup } from '$lib/stores/preferences';
   import { docVersion, editor, historyState } from '$lib/editor/editor';
   import { documentSessionToken } from '$lib/io/files';
@@ -114,6 +114,7 @@
   <div class="sequence">
     <div class="actions">
       <button class="btn primary" onclick={choose} disabled={busy}>Choose images</button>
+      <button class="btn" onclick={()=>{pause();dialog.set({kind:'interpolation',layerId:layer?.id});}} disabled={busy}>Local in-betweens…</button>
       {#if busy}<button class="btn" onclick={() => controller?.abort()}>Cancel loading</button>{/if}
       <button class="btn" onclick={undo} disabled={!$historyState.canUndo || busy}>Undo</button>
       <button class="btn" onclick={redo} disabled={!$historyState.canRedo || busy}>Redo</button>

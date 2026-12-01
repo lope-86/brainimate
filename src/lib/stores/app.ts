@@ -34,6 +34,7 @@ export type Dialog =
   | { kind: 'about' }
   | { kind: 'export' }
   | { kind: 'image-animation' }
+  | { kind: 'interpolation'; layerId?: string }
   | { kind: 'welcome' }
   | { kind: 'new-doc' }
   | { kind: 'doc-settings' }

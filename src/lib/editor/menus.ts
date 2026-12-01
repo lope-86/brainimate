@@ -98,6 +98,7 @@ export function buildMenus(p: Preferences, outline: boolean, workspace: string, 
             c('file.import-svg', { label: 'SVG...' }),
             c('file.import-image', { label: 'Image...' }),
             c('file.image-animation', { label: 'Image sequence animation...' }),
+            c('file.interpolation', { label: 'Local in-betweens prototype...' }),
             c('file.import-font', { label: 'Font...' })
           ]
         },
