@@ -12,6 +12,7 @@
   import Dialogs from './Dialogs.svelte';
   import Timeline from './timeline/Timeline.svelte';
   import { MAX_DOCK, MAX_TIMELINE, MIN_DOCK, MIN_TIMELINE, preferences, setGroup } from '$lib/stores/preferences';
+  import { toggleOnion } from '$lib/editor/commands';
   import { installShortcuts } from '$lib/editor/shortcuts';
   import { filesPicked, importFiles, setImportInput } from '$lib/editor/importer';
   import { installUnloadGuard, startup } from '$lib/io/files';
@@ -126,7 +127,9 @@
     style={grid}>
     <div class="toolbar-area">
       <Toolbar />
-      <div class="mobile-panel-switches" role="group" aria-label="Editor panels">
+      <div class="mobile-panel-switches" role="group" aria-label="Mobile editor controls">
+        <button class="mobile-onion" aria-label="Onion Skin" aria-pressed={$preferences.timeline.onion}
+          title="Show adjacent frames while paused" onclick={toggleOnion}>Onion Skin</button>
         <button
           aria-expanded={mobileTimeline}
           aria-controls="editor-timeline"
@@ -314,7 +317,15 @@
       font-size: 11px;
     }
 
-    .mobile-panel-switches button[aria-expanded="true"] {
+    .mobile-panel-switches .mobile-onion {
+      min-width: 94px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+    }
+
+    .mobile-panel-switches button[aria-expanded="true"],
+    .mobile-panel-switches button[aria-pressed="true"] {
       color: var(--accent);
       background: var(--accent-dim);
     }

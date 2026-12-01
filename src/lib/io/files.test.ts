@@ -1,16 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { fileSave } from 'browser-fs-access';
+import { fileOpen, fileSave } from 'browser-fs-access';
 import { get } from 'svelte/store';
 import { editor, makeDoc } from '$lib/editor/editor';
 import { makePathItem } from '$lib/core/items';
 import { rectPath } from '$lib/core/shapes';
 import { defaultStyle } from '$lib/core/style';
 import { dialog, dirty, toasts } from '$lib/stores/app';
-import { closeDocument, confirmDiscard, createDocument, isProjectFile, openFile, restoreAutosave, save, saveAs } from './files';
-import { parse, serialize } from './project';
+import { closeDocument, confirmDiscard, createDocument, isProjectFile, openDocument, openFile, restoreAutosave, save, saveAs } from './files';
+import { bytesDataUrl, packDoc, parse, serialize } from './project';
+import { makeAsset } from '$lib/core/assets';
+import { makeImageItem } from '$lib/core/items';
+import { zipSync, strToU8 } from 'fflate';
 import * as autosave from './autosave';
+import { pickProjectFile } from './picker';
+vi.mock('./picker',()=>({pickProjectFile:vi.fn()}));
 
-vi.mock('browser-fs-access', () => ({ fileOpen: vi.fn(), fileSave: vi.fn() }));
+const fsCapability = vi.hoisted(() => ({ native: false }));
+vi.mock('browser-fs-access', () => ({ fileOpen: vi.fn(), fileSave: vi.fn(), get supported() { return fsCapability.native; } }));
 
 function pendingSave() {
   let finish!: (handle: FileSystemFileHandle | null) => void;
@@ -36,6 +42,9 @@ describe('document files', () => {
     dialog.set(null);
     toasts.set([]);
     vi.mocked(fileSave).mockReset();
+    vi.mocked(fileOpen).mockReset();
+    fsCapability.native = false;
+    vi.mocked(pickProjectFile).mockReset();
     vi.spyOn(autosave, 'clearAutosave').mockResolvedValue();
   });
 
@@ -55,6 +64,7 @@ describe('document files', () => {
     expect(editor.doc.name).toBe('Saved');
     expect(get(dirty)).toBe(true);
     expect(autosave.clearAutosave).not.toHaveBeenCalled();
+    expect(get(toasts).at(-1)?.message).toContain('Newer edits still need saving.');
 
     vi.mocked(fileSave).mockResolvedValueOnce(handle);
     expect(await save()).toBe(true);
@@ -76,7 +86,7 @@ describe('document files', () => {
     expect(editor.doc.width).toBe(320);
     expect(get(dirty)).toBe(true);
     expect(autosave.clearAutosave).not.toHaveBeenCalled();
-    expect(get(toasts).at(-1)?.message).toBe('Saved First scene');
+    expect(get(toasts).at(-1)?.message).toBe('Saved First scene.brainimate.');
 
     vi.mocked(fileSave).mockResolvedValueOnce(null);
     expect(await save()).toBe(true);
@@ -111,9 +121,12 @@ describe('document files', () => {
     expect(get(dirty)).toBe(false);
   });
 
-  it('tells project files by their extension', () => {
+  it('recognizes project archive candidates without trusting their contents', () => {
     expect(isProjectFile({ name: 'walk.BRAINIMATE' })).toBe(true);
     expect(isProjectFile({ name: 'walk.json' })).toBe(false);
+    expect(isProjectFile({ name: 'walk.ZIP' })).toBe(true);
+    expect(isProjectFile({ name: 'walk', type: 'application/zip' })).toBe(true);
+    expect(isProjectFile({ name: 'walk.png', type: 'image/png' })).toBe(false);
   });
 
   it('runs at once on a clean document and asks first on a dirty one', () => {
@@ -169,6 +182,86 @@ describe('document files', () => {
     expect(await openFile(new File(['not a drawing'], 'notes.json'))).toBe(false);
     expect(editor.doc).toBe(before);
     expect(get(toasts).some((t) => t.type === 'error')).toBe(true);
+  });
+
+  it('uses an unrestricted legacy picker so custom project extensions are selectable', async () => {
+    vi.mocked(pickProjectFile).mockRejectedValueOnce(new DOMException('Cancelled', 'AbortError'));
+    openDocument();
+    await vi.waitFor(() => expect(get(toasts).at(-1)?.message).toContain('Open cancelled'));
+    expect(pickProjectFile).toHaveBeenCalledOnce();
+    expect(fileOpen).not.toHaveBeenCalled();
+    expect(editor.doc.layers).toHaveLength(1);
+  });
+
+  it('retains native desktop filtering including ZIP and a usable all-files option', async () => {
+    fsCapability.native = true;
+    vi.mocked(fileOpen).mockRejectedValueOnce(new DOMException('Cancelled', 'AbortError'));
+    openDocument();
+    await vi.waitFor(() => expect(get(toasts).at(-1)?.message).toContain('Open cancelled'));
+    expect(vi.mocked(fileOpen).mock.calls[0][0]).toMatchObject({extensions:['.brainimate','.zip','.json']});
+    expect(vi.mocked(fileOpen).mock.calls[0][0]).not.toMatchObject({excludeAcceptAllOption:true});
+  });
+
+  it('opens a valid ZIP unchanged, preserving images, geometry, key timing, holds and layers', async () => {
+    const doc = makeDoc(640,360,30);
+    const data = bytesDataUrl(new Uint8Array([137,80,78,71,13,10,26,10]),'image/png');
+    const asset = makeAsset('image','Original.png',data);
+    doc.assets[asset.id] = asset;
+    doc.layers[0].imageSequence = {version:1,artworkFps:12};
+    const key = doc.layers[0].keyframes[0];
+    key.items.push(makeImageItem(asset.id,'Original.png',1920,1080));
+    doc.layers[0].keyframes.push({...key,frame:7,label:'Hold'});
+    doc.layers[0].length=12;
+    const expected = structuredClone(doc);
+    expect(await openFile(new File([packDoc(doc) as Uint8Array<ArrayBuffer>],'Walk.brainimate.zip'),{name:'Walk.brainimate.zip'} as FileSystemFileHandle)).toBe(true);
+    expect(editor.doc.layers).toEqual(expected.layers);
+    expect(editor.doc.assets).toEqual(expected.assets);
+    expect(editor.doc.fps).toBe(30);
+    expect(editor.doc.name).toBe('Walk');
+    // Saving does not overwrite the generic ZIP handle: it offers a canonical project copy.
+    vi.mocked(fileSave).mockResolvedValueOnce(null);
+    await save();
+    expect(vi.mocked(fileSave).mock.calls[0][2]).toBeNull();
+    expect(vi.mocked(fileSave).mock.calls[0][1]).toMatchObject({fileName:'Walk.brainimate'});
+    expect((await parse(vi.mocked(fileSave).mock.calls[0][0] as Blob)).doc.assets).toEqual(expected.assets);
+  });
+
+  it('rejects a non-project ZIP or missing project assets without replacing current edits', async () => {
+    edit();
+    const before = editor.doc;
+    const asset = makeAsset('image','Missing.png','assets/missing.png');
+    const broken = {...makeDoc(640,360,24),assets:{[asset.id]:asset}};
+    for(const bytes of [zipSync({'photo.txt':strToU8('not a project')}),zipSync({'document.json':strToU8(JSON.stringify(broken))})]){
+      expect(await openFile(new File([bytes as Uint8Array<ArrayBuffer>],'Project.zip'))).toBe(false);
+      expect(editor.doc).toBe(before);
+      expect(get(dirty)).toBe(true);
+      expect(get(toasts).at(-1)?.type).toBe('error');
+    }
+  });
+
+  it('distinguishes a browser download handoff from a completed native save and retains recovery', async () => {
+    edit();
+    editor.setName('My scene');
+    vi.mocked(fileSave).mockResolvedValueOnce(null);
+    expect(await save()).toBe(true);
+    expect(get(toasts).at(-1)).toMatchObject({type:'info',message:'Download started: My scene.brainimate. Check Downloads or Files to confirm it finished.'});
+    expect(autosave.clearAutosave).not.toHaveBeenCalled();
+    vi.mocked(fileSave).mockResolvedValueOnce({name:'My scene.brainimate'} as FileSystemFileHandle);
+    expect(await save()).toBe(true);
+    expect(get(toasts).at(-1)?.message).toBe('Saved My scene.brainimate.');
+    expect(autosave.clearAutosave).toHaveBeenCalledOnce();
+  });
+
+  it('reports cancelled/failed saves without announcing a successful save or download', async () => {
+    edit();
+    vi.mocked(fileSave).mockRejectedValueOnce(new DOMException('Cancelled','AbortError'));
+    expect(await save()).toBe(false);
+    expect(get(toasts).at(-1)?.message).toBe('Save cancelled. Your edits are still here.');
+    vi.mocked(fileSave).mockRejectedValueOnce(new Error('Disk full'));
+    expect(await save()).toBe(false);
+    expect(get(toasts).at(-1)?.message).toContain('Could not save: Disk full');
+    expect(get(dirty)).toBe(true);
+    expect(autosave.clearAutosave).not.toHaveBeenCalled();
   });
 
   it('restores an autosave as a document that still needs a save', async () => {

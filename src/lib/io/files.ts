@@ -1,5 +1,5 @@
 import { get, writable } from 'svelte/store';
-import { fileOpen, fileSave } from 'browser-fs-access';
+import { fileOpen, fileSave, supported as nativeFilePicker, type FileWithHandle } from 'browser-fs-access';
 import type { Doc } from '$lib/core/types';
 import { editor, makeDoc } from '$lib/editor/editor';
 import { zoomForOpen } from '$lib/editor/view';
@@ -10,8 +10,10 @@ import { nameFromFile, parse, PROJECT_EXT, PROJECT_MIME, projectFileName, serial
 import { addRecent, loadRecent, removeRecent, type RecentFile } from './recent';
 import { autosaveOffer, beginRecoverySession, clearAutosave, findAutosave, recoveryPoint, type Snapshot } from './autosave';
 import { thumbnail } from './render';
+import { deliveryMessage } from './save';
+import { pickProjectFile } from './picker';
 
-const OPEN_TYPES = { extensions: [PROJECT_EXT, '.json'], mimeTypes: [PROJECT_MIME, 'application/json'] };
+const OPEN_TYPES = { extensions: [PROJECT_EXT, '.zip', '.json'], mimeTypes: [PROJECT_MIME, 'application/json'] };
 
 // the file the document was opened from or saved to, saves go straight back into it
 let handle: FileSystemFileHandle | null = null;
@@ -28,8 +30,9 @@ function message(e: unknown, fallback: string): string {
   return e instanceof Error && e.message ? e.message : fallback;
 }
 
-export function isProjectFile(file: { name: string }): boolean {
-  return file.name.toLowerCase().endsWith(PROJECT_EXT);
+// Only a candidate: openFile validates the archive contents before replacing any document.
+export function isProjectFile(file: { name: string; type?: string }): boolean {
+  return /\.(brainimate|zip)$/i.test(file.name) || ['application/zip', 'application/x-zip-compressed'].includes(file.type ?? '');
 }
 
 // runs action right away, or after a yes when the document has changes that are not saved
@@ -108,7 +111,10 @@ async function write(ask: boolean): Promise<boolean> {
       ask ? null : handle
     );
   } catch (e) {
-    if (aborted(e)) return false;
+    if (aborted(e)) {
+      addToast('Save cancelled. Your edits are still here.', 'info', 5000);
+      return false;
+    }
     addToast(`Could not save: ${message(e, 'the file could not be written')}`, 'error', 6000);
     return false;
   }
@@ -122,10 +128,13 @@ async function write(ask: boolean): Promise<boolean> {
     // an edit made while the file was written still needs its recovery copy and save
     if (!changed) {
       dirty.set(false);
-      await clearAutosave(recoveryPoint());
+      // A browser download cannot confirm durable storage; retain any recovery copy.
+      if (picked) await clearAutosave(recoveryPoint());
     }
   }
-  addToast(`Saved ${savedDoc.name}`, 'success', 2000);
+  const fileName = picked?.name ?? projectFileName(savedDoc.name);
+  const newerEdits = sameDocument && changed ? ' Newer edits still need saving.' : '';
+  addToast(deliveryMessage(fileName, picked ? 'saved' : 'download') + newerEdits, picked ? 'success' : 'info', picked ? 6000 : 12000);
   await remember(savedDoc, picked?.name ?? projectFileName(savedDoc.name), picked);
   return true;
 }
@@ -141,8 +150,8 @@ export async function openFile(file: File, fileHandle: FileSystemFileHandle | nu
   }
   const doc = parsed.doc;
   if (doc.name === 'Untitled') doc.name = nameFromFile(file.name);
-  // a json file is written back as a zip only after a save as
-  takeOver(doc, isProjectFile(file) ? fileHandle : null);
+  // Generic ZIP/JSON files reopen normally; only a canonical project is saved in place.
+  takeOver(doc, file.name.toLowerCase().endsWith(PROJECT_EXT) ? fileHandle : null);
   if (get(dialog)?.kind === 'welcome') dialog.set(null);
   if (parsed.newer) addToast('A newer version of brainIMATE made this file, some parts may not show', 'warning', 6000);
   else addToast(`Opened ${doc.name}`, 'success', 2000);
@@ -152,10 +161,15 @@ export async function openFile(file: File, fileHandle: FileSystemFileHandle | nu
 
 async function pickAndOpen() {
   try {
-    const file = await fileOpen({ ...OPEN_TYPES, description: 'brainIMATE document', id: 'brainimate-project' });
-    await openFile(file, file.handle ?? null);
+    // Safari's Files picker can disable unknown custom extensions when accept is set.
+    // Leave legacy inputs unfiltered; project contents, never MIME/extension alone, decide validity.
+    const file: FileWithHandle = nativeFilePicker
+      ? await fileOpen({ ...OPEN_TYPES, description: 'brainIMATE project (.brainimate, .zip or .json)', id: 'brainimate-project' })
+      : await pickProjectFile();
+    if (file) await openFile(file, file.handle ?? null);
   } catch (e) {
-    if (!aborted(e)) addToast(`Could not open the file: ${message(e, 'it could not be read')}`, 'error', 6000);
+    if (aborted(e)) addToast('Open cancelled. Your current project is unchanged.', 'info', 5000);
+    else addToast(`Could not open the file: ${message(e, 'it could not be read')}`, 'error', 6000);
   }
 }
 
