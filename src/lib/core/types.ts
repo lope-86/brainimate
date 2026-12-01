@@ -156,6 +156,8 @@ export interface Keyframe {
 }
 
 export interface Layer {
+  // optional UI metadata; image artwork remains ordinary keyframes and assets in v1 projects
+  imageSequence?: { version: 1; artworkFps: number };
   id: string;
   name: string;
   type: 'normal' | 'rig' | 'guide' | 'folder';

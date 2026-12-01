@@ -7,6 +7,7 @@
   import Welcome from './dialogs/Welcome.svelte';
   import NewDoc from './dialogs/NewDoc.svelte';
   import DocSettings from './dialogs/DocSettings.svelte';
+  import ImageAnimation from './dialogs/ImageAnimation.svelte';
   import Export from './dialogs/Export.svelte';
   import CommandPalette from './CommandPalette.svelte';
   import GettingStarted from './dialogs/GettingStarted.svelte';
@@ -45,6 +46,8 @@
       <NewDoc onclose={close} />
     {:else if $dialog.kind === 'doc-settings'}
       <DocSettings onclose={close} />
+    {:else if $dialog.kind === 'image-animation'}
+      <ImageAnimation onclose={close} />
     {:else if $dialog.kind === 'export'}
       <Export onclose={close} />
     {/if}

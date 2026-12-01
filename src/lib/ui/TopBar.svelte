@@ -47,6 +47,9 @@
       <Icon name="save" size={14} />
       <span>{$saving ? 'Saving…' : 'Save'}</span>
     </button>
+    <button class="action-btn image-animation" onclick={() => dialog.set({ kind: 'image-animation' })} aria-label="Image sequence animation" title="Image sequence animation">
+      <Icon name="image" size={14} /><span>Images</span>
+    </button>
     <span class="separator"></span>
     <button
       class="action-btn icon-only"
@@ -312,7 +315,7 @@
     }
 
     .topbar-actions > * {
-      order: 3;
+      order: 4;
     }
 
     .action-btn.file-open {
@@ -323,8 +326,10 @@
       order: 1;
     }
 
+    .action-btn.image-animation { order: 2; }
+
     .action-btn.accent {
-      order: 2;
+      order: 3;
       margin-left: 0;
     }
   }

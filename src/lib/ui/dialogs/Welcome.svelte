@@ -6,6 +6,7 @@
   import { recentFiles, removeRecent } from '$lib/io/recent';
   import { autosaveOffer } from '$lib/io/autosave';
   import { confirmDiscard, createDocument, openDocument, openExample, openRecent, restoreAutosave } from '$lib/io/files';
+  import { dialog } from '$lib/stores/app';
   import { preferences, setGroup } from '$lib/stores/preferences';
 
   let { onclose }: { onclose: () => void } = $props();
@@ -38,6 +39,7 @@
     <section class="col">
       <h3 class="section">New document</h3>
       <NewDocForm oncreate={create} />
+      <button class="open" style="min-height:44px; text-align:left" onclick={() => dialog.set({ kind: 'image-animation' })}><Icon name="image" size={14} /> Animate image sequence…</button>
     </section>
     <section class="col">
       {#if $autosaveOffer}

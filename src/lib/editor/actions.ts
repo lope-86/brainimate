@@ -165,6 +165,7 @@ function build(): Command[] {
     { id: 'file.import', label: 'Import', group: 'File', keys: ['Ctrl+I'], run: () => openImport(), global: true },
     { id: 'file.import-svg', label: 'Import SVG', group: 'File', keys: [], run: () => openImport(SVG_ACCEPT) },
     { id: 'file.import-image', label: 'Import image', group: 'File', keys: [], run: () => openImport(IMAGE_ACCEPT) },
+    { id: 'file.image-animation', label: 'Image sequence animation', group: 'File', keys: [], run: () => dialog.set({ kind: 'image-animation' }) },
     { id: 'file.import-font', label: 'Import font', group: 'File', keys: [], run: () => openImport(FONT_ACCEPT) },
     {
       id: 'file.export',

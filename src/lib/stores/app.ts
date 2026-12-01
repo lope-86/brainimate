@@ -33,6 +33,7 @@ export type Dialog =
   | { kind: 'getting-started' }
   | { kind: 'about' }
   | { kind: 'export' }
+  | { kind: 'image-animation' }
   | { kind: 'welcome' }
   | { kind: 'new-doc' }
   | { kind: 'doc-settings' }

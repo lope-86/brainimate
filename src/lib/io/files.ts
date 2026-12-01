@@ -17,6 +17,7 @@ const OPEN_TYPES = { extensions: [PROJECT_EXT, '.json'], mimeTypes: [PROJECT_MIM
 let handle: FileSystemFileHandle | null = null;
 // edits replace the document object too; this changes only when another document takes over
 let documentSession = 0;
+export function documentSessionToken(): number { return documentSession; }
 export const saving = writable(false);
 
 function aborted(e: unknown): boolean {
