@@ -11,6 +11,11 @@ It does not identify which version number or whether this means iOS or the app.
 No individual checklist row is marked passed on that basis; no Phase 2A feature
 has been reported tested on a physical iPhone. Earlier dated records are retained.
 
+Follow-up, 2026-12-01: the Phase 2B request reports mobile onion-control, Safari
+project-file selection, ZIP naming and download-feedback issues. See the
+[Phase 2B fixes and physical retest checklist](PHASE_2B_RESULTS.md). This does not
+promote any of the historical unnamed checks to an individual PASS.
+
 ## Prepare and open
 
 Use Node 20+ and pnpm 10 with the committed lockfile. Run `pnpm test`, `pnpm check`,

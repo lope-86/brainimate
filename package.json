@@ -12,7 +12,8 @@
     "fonts": "node scripts/fonts.js",
     "notices": "node scripts/notices.js",
     "package:iphone": "node scripts/iphone-build.js",
-    "package:image-animation": "node scripts/iphone-build.js --phase-2a"
+    "package:image-animation": "node scripts/iphone-build.js --phase-2a",
+    "package:mobile-fixes": "node scripts/iphone-build.js --phase-2b"
   },
   "engines": {
     "node": ">=20"
