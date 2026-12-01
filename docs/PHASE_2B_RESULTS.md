@@ -12,7 +12,14 @@ feedback as issues to fix. Exact device, iOS/Safari version, tested build and re
 steps were not provided. These are **user-reported issues**, not independently observed
 physical test failures. The earlier five unnamed user-reported passes remain an aggregate
 record in [the Phase 2A checklist](PHASE_2A_IPHONE_TEST.md). No other feature is marked
-passed from that report. **Physical Safari retesting of these fixes is NOT TESTED.**
+passed from that report. **At implementation completion, physical Safari retesting had not been performed.**
+
+At the Phase 3 kickoff the user reports Phase 2B retest passes as a group. The
+individual checks, number of passes, tested build, device and exact iOS/Safari
+version were not supplied. This is **USER-REPORTED PASS (unspecified group)**, not
+an independently observed run. The historical per-check statuses below have not
+been promoted to PASS without that mapping. Phase 3 physical testing remains
+NOT TESTED.
 
 ## Fixes
 
