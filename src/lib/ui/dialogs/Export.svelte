@@ -50,7 +50,7 @@
   import { docLength } from '$lib/anim/timeline';
   import { addToast } from '$lib/stores/app';
   import { exportRange, frameCanvas, isAbort, prepareExport, scaledSize } from '$lib/io/render';
-  import { downloadBlob, exportName, KINDS, saveBlob, type FileKind } from '$lib/io/save';
+  import { deliveryMessage, downloadBlob, exportName, KINDS, saveBlob, type FileKind } from '$lib/io/save';
   import { exportPng } from '$lib/io/png';
   import { exportSvg } from '$lib/io/svgout';
   import { exportSequence } from '$lib/io/sequence';
@@ -234,18 +234,21 @@
     progress = 0;
     try {
       if (s.format === 'sprite' && !s.zip) {
-        addToast(`Exported ${await spriteFiles(signal)}`, 'success');
+        addToast(deliveryMessage(await spriteFiles(signal), 'download'), 'info', 12000);
         onclose();
         return;
       }
       const work = job(signal);
       // a closed save dialog never reads the blob, its failure is handled here
       work.blob.catch(() => {});
-      if (await saveBlob(work.blob, work.name, work.kind)) {
-        addToast(`Exported ${work.name}`, 'success');
+      const receipt = await saveBlob(work.blob, work.name, work.kind);
+      if (receipt) {
+        const { delivery, fileName } = receipt;
+        addToast(deliveryMessage(fileName, delivery), delivery === 'saved' ? 'success' : 'info', delivery === 'saved' ? 6000 : 12000);
         onclose();
       } else {
         controller.abort();
+        addToast('Export cancelled. Your project is unchanged.', 'info', 5000);
       }
     } catch (e) {
       const why = e instanceof Error ? e.message : 'something went wrong';

@@ -1,7 +1,14 @@
 # Physical iPhone Safari acceptance test
 
-**Status: NOT TESTED on physical iPhone or iPad.** The prepared build and Chromium
-emulation results are not evidence of Safari/device acceptance. Keep PR #1 draft.
+**Original implementation status: NOT TESTED on physical iPhone or iPad.**
+
+Update, 2026-12-01: the user reports five core iPhone tests passed as a group.
+The tests were not named. The device model and exact iOS/app version are unknown;
+the user describes the version as “second latest.” None of the individual rows
+below is promoted to PASS without that mapping. Phase 2A remains untested on a
+physical device; see [the Phase 2A checklist](PHASE_2A_IPHONE_TEST.md).
+The prepared build and Chromium emulation do not establish Safari/device acceptance.
+Keep PR #1 draft.
 
 ## Prepare the exact build
 

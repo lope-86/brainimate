@@ -97,6 +97,7 @@ export function buildMenus(p: Preferences, outline: boolean, workspace: string, 
           children: [
             c('file.import-svg', { label: 'SVG...' }),
             c('file.import-image', { label: 'Image...' }),
+            c('file.image-animation', { label: 'Image sequence animation...' }),
             c('file.import-font', { label: 'Font...' })
           ]
         },

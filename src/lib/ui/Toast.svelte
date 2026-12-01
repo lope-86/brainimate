@@ -12,7 +12,7 @@
 {#if $toasts.length > 0}
   <div class="toast-container">
     {#each $toasts as toast (toast.id)}
-      <div class="toast" style="border-left-color: {typeColors[toast.type]}">
+      <div class="toast" role={toast.type === 'error' ? 'alert' : 'status'} aria-atomic="true" style="border-left-color: {typeColors[toast.type]}">
         <span>{toast.message}</span>
         <button class="close-btn" onclick={() => dismiss(toast.id)} aria-label="Close">&#xd7;</button>
       </div>
@@ -50,6 +50,8 @@
 
   .toast span {
     flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .close-btn {
@@ -62,6 +64,12 @@
     color: var(--text-muted);
     font-size: 14px;
     line-height: 1;
+  }
+
+  @media (pointer: coarse), (max-width: 600px) {
+    .toast-container { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); right: max(8px, env(safe-area-inset-right)); left: max(8px, env(safe-area-inset-left)); max-height: 40dvh; overflow-y: auto; }
+    .toast { min-width: 0; max-width: 100%; font-size: 14px; }
+    .close-btn { width: 44px; height: 44px; font-size: 22px; }
   }
 
   .close-btn:hover {

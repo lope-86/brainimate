@@ -16,20 +16,28 @@ export const KINDS = {
   json: { ext: '.json', mime: 'application/json', description: 'JSON data' }
 } satisfies Record<string, FileKind>;
 
-// the save dialog opens while the click still counts, the blob may still be on its way. false when
-// the dialog was closed
-export async function saveBlob(blob: Blob | Promise<Blob>, fileName: string, kind: FileKind): Promise<boolean> {
+export type FileDelivery = 'saved' | 'download';
+export interface FileReceipt { delivery: FileDelivery; fileName: string }
+
+// Legacy download dispatch has no durable-write/completion signal.
+export function deliveryMessage(fileName: string, delivery: FileDelivery): string {
+  return delivery === 'saved' ? `Saved ${fileName}.` : `Download started: ${fileName}. Check Downloads or Files to confirm it finished.`;
+}
+
+// The save dialog opens while the click still counts; the blob may still be on its way.
+// A null result means the dialog was cancelled.
+export async function saveBlob(blob: Blob | Promise<Blob>, fileName: string, kind: FileKind): Promise<FileReceipt | null> {
   try {
-    await fileSave(blob, {
+    const handle = await fileSave(blob, {
       fileName,
       extensions: [kind.ext],
       mimeTypes: [kind.mime],
       description: kind.description,
       id: 'brainimate-export'
     });
-    return true;
+    return { delivery: handle ? 'saved' : 'download', fileName: handle?.name ?? fileName };
   } catch (e) {
-    if (e instanceof DOMException && e.name === 'AbortError') return false;
+    if (e instanceof DOMException && e.name === 'AbortError') return null;
     throw e;
   }
 }

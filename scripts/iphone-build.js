@@ -4,6 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { unzipSync, zipSync } from 'fflate';
 import path from 'node:path';
+const phase2b = process.argv.includes('--phase-2b');
+const phase2 = phase2b || process.argv.includes('--phase-2a');
 const noticePath = 'build/licenses';
 const covered = JSON.parse(readFileSync(`${noticePath}/packages.json`, 'utf8'));
 const bundled = JSON.parse(readFileSync(`${noticePath}/bundled-packages.json`, 'utf8'));
@@ -39,11 +41,12 @@ function add(dir) {
   }
 }
 add('build');
-for (const file of ['IPHONE_SAFARI_TEST.md', 'PHASE_1_1_RESULTS.md']) if (existsSync(`docs/${file}`)) entries[file] = [new Uint8Array(readFileSync(`docs/${file}`)), { mtime: new Date('2026-01-01T00:00:00Z') }];
+for (const file of (phase2 ? ['IPHONE_SAFARI_TEST.md', 'PHASE_2A_RESULTS.md', 'PHASE_2A_IPHONE_TEST.md', 'LOCAL_INTERPOLATION_RESEARCH.md', ...(phase2b ? ['PHASE_2B_RESULTS.md'] : [])] : ['IPHONE_SAFARI_TEST.md', 'PHASE_1_1_RESULTS.md'])) if (existsSync(`docs/${file}`)) entries[file] = [new Uint8Array(readFileSync(`docs/${file}`)), { mtime: new Date('2026-01-01T00:00:00Z') }];
 entries['SHA256SUMS.txt'] = [new TextEncoder().encode(sums.join('\n') + '\n'), { mtime: new Date('2026-01-01T00:00:00Z') }];
 mkdirSync('artifacts', { recursive: true });
 const archive = zipSync(entries, { level: 6 });
-const file = 'artifacts/brainimate-phase-1.1-iphone-test.zip';
+const basename = phase2b ? 'brainimate-phase-2b-iphone-test.zip' : phase2 ? 'brainimate-phase-2a-iphone-test.zip' : 'brainimate-phase-1.1-iphone-test.zip';
+const file = `artifacts/${basename}`;
 writeFileSync(file, archive);
-writeFileSync(`${file}.sha256`, `${createHash('sha256').update(archive).digest('hex')}  brainimate-phase-1.1-iphone-test.zip\n`);
+writeFileSync(`${file}.sha256`, `${createHash('sha256').update(archive).digest('hex')}  ${basename}\n`);
 console.log(`PASS: ${bundled.length} shipped packages covered, all 19 fonts verified, complete matching Mediabunny source verified.\nPrepared ${file} (${archive.length} bytes), with per-file SHA256SUMS.txt. No upload or deployment performed.`);

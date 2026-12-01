@@ -1,7 +1,7 @@
 <script lang="ts">
   import Logo from './Logo.svelte';
   import Icon from '$lib/icons/Icon.svelte';
-  import { redo, showDocumentSettings, undo } from '$lib/editor/commands';
+  import { redo, showDocumentSettings, toggleOnion, undo } from '$lib/editor/commands';
   import { openPalette, openPreferences, shortcutOf } from '$lib/editor/actions';
   import { keyLabel } from '$lib/editor/keys';
   import { preferences } from '$lib/stores/preferences';
@@ -26,7 +26,7 @@
     <span class="separator"></span>
     <div class="file-info">
       <button class="filename" title="{$docName}, document settings" onclick={showDocumentSettings}>{$docName}</button>
-      <span class="save-dot" class:dirty={$dirty} title={$dirty ? 'Unsaved changes' : 'Saved'}></span>
+      <span class="save-dot" class:dirty={$dirty} title={$dirty ? 'Unsaved changes' : 'No new edits'}></span>
     </div>
   </div>
 
@@ -46,6 +46,9 @@
     <button class="action-btn file-save" disabled={$saving} onclick={() => save()} title={tip('Save', 'file.save')} aria-label="Save project">
       <Icon name="save" size={14} />
       <span>{$saving ? 'Saving…' : 'Save'}</span>
+    </button>
+    <button class="action-btn image-animation" onclick={() => dialog.set({ kind: 'image-animation' })} aria-label="Image sequence animation" title="Image sequence animation">
+      <Icon name="image" size={14} /><span>Images</span>
     </button>
     <span class="separator"></span>
     <button
@@ -93,6 +96,8 @@
       <span>Export</span>
     </button>
   </div>
+  <button class="wide-touch-onion" aria-label="Onion Skin" aria-pressed={$preferences.timeline.onion}
+    title="Show adjacent frames while paused" onclick={toggleOnion}>Onion Skin</button>
 </div>
 
 <style>
@@ -274,7 +279,7 @@
       display: none;
     }
   }
-  @media (max-width: 900px) {
+  @media (max-width: 900px), (pointer: coarse) {
     .topbar {
       height: 44px;
       gap: 4px;
@@ -312,7 +317,7 @@
     }
 
     .topbar-actions > * {
-      order: 3;
+      order: 4;
     }
 
     .action-btn.file-open {
@@ -323,10 +328,20 @@
       order: 1;
     }
 
+    .action-btn.image-animation { order: 2; }
+
     .action-btn.accent {
-      order: 2;
+      order: 3;
       margin-left: 0;
     }
+  }
+
+  .wide-touch-onion { display: none; }
+  @media (min-width: 901px) and (pointer: coarse) {
+    .topbar { min-height: 45px; }
+    .wide-touch-onion { display: block; flex-shrink: 0; min-width: 94px; min-height: 44px; padding: 0 6px; font-size: 14px; font-weight: 600; border: 1px solid var(--border); }
+    .wide-touch-onion[aria-pressed="true"] { color: var(--accent); background: var(--accent-dim); }
+    .workspaces { display: none; }
   }
 
   @media (max-width: 600px) {

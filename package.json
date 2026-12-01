@@ -5,13 +5,15 @@
   "private": true,
   "scripts": {
     "dev": "vite dev",
-    "build": "node scripts/safari-fixture.js && node scripts/notices.js && vite build",
+    "build": "node scripts/safari-fixture.js && node scripts/sequence-fixture.js && node scripts/notices.js && vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "fonts": "node scripts/fonts.js",
     "notices": "node scripts/notices.js",
-    "package:iphone": "node scripts/iphone-build.js"
+    "package:iphone": "node scripts/iphone-build.js",
+    "package:image-animation": "node scripts/iphone-build.js --phase-2a",
+    "package:mobile-fixes": "node scripts/iphone-build.js --phase-2b"
   },
   "engines": {
     "node": ">=20"

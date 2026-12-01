@@ -6,6 +6,11 @@ Safari/iPad acceptance remains **NOT TESTED**. No merge or deployment was perfor
 The prior implementation, upstream project format, animation engine, documentation,
 license/copyright notices and test records are retained.
 
+Update, 2026-12-01: five unnamed core iPhone checks are now user-reported as passed.
+This dated report preserves the original verification results; the scope and missing
+device/version details are recorded in [the Phase 2A test record](PHASE_2A_IPHONE_TEST.md).
+No individual untested feature is promoted to PASS.
+
 ## Implemented
 
 **Save/recovery safety.** Recovery now uses atomic IndexedDB read/modify/write

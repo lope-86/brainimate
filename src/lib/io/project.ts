@@ -149,8 +149,10 @@ export function parseBytes(bytes: Uint8Array): Parsed {
   if (isObject(raw.assets)) {
     for (const asset of Object.values(raw.assets)) {
       if (!isObject(asset) || typeof asset.data !== 'string') continue;
+      if (asset.data.startsWith('data:')) continue;
       const file = files[asset.data];
-      if (file) asset.data = bytesDataUrl(file, mimeOf(asset.data));
+      if (!file) throw new ProjectError(`A project image or font is missing: ${asset.data}`);
+      asset.data = bytesDataUrl(file, mimeOf(asset.data));
     }
   }
   return toDoc(raw);
@@ -171,5 +173,5 @@ export function projectFileName(name: string, ext = PROJECT_EXT): string {
 
 // the document name a file brings, without the extension
 export function nameFromFile(file: string): string {
-  return file.replace(/\.(brainimate|json)$/i, '').trim() || 'Untitled';
+  return file.replace(/\.zip$/i, '').replace(/\.(brainimate|json)$/i, '').trim() || 'Untitled';
 }
