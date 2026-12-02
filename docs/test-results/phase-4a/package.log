@@ -1,0 +1,6 @@
+
+> brainimate@1.0.0 package:characters /workspace/brainimate
+> node scripts/iphone-build.js --phase-4a
+
+PASS: 17 shipped packages covered, all 19 fonts verified, complete matching Mediabunny source verified.
+Prepared artifacts/brainimate-phase-4a-iphone-test.zip (2251354 bytes), with per-file SHA256SUMS.txt. No upload or deployment performed.

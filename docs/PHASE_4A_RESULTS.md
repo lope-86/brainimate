@@ -129,3 +129,37 @@ failure logs, final logs and suite receipts are retained in
 Cloud Chromium with an emulated mobile viewport is **not iPhone Safari testing**.
 No physical Phase 4 pass has been recorded. The consolidated physical protocol is
 [PHASE_4_PRE_RELEASE_VALIDATION.md](PHASE_4_PRE_RELEASE_VALIDATION.md).
+
+## Separate published test preview
+
+[Open Phase 4A studio](https://brainimate-phase-4.gwolajuh863.chatgpt.site/editor).
+From **Images → Character studio…**, add the original character study, save a profile
+and generate a native take. No login/payment/account is required. This is the
+user-approved public test copy: anyone with the link can load its code/assets;
+user projects/rendering remain in their own browser.
+
+Published app code: `8bc6554917f306d250f1f5c73e347deea319f3cc`, new Sites version 1,
+hosting source `77d08679fc115be07d3f718750570e48715a16a4`. All **134 anonymous
+canonical routes/assets** return HTTP 200, without redirect, cookies or credentials,
+and match the frozen local build byte-for-byte. Live Cloud Chrome opens directly
+into the editor, loads Character studio on demand, saves a profile, generates
+25 native walk keys /48 ticks /2s, and plays/pauses the preview. This verifies
+publication and browser behavior, not physical Safari performance or visual quality.
+Full receipt: [PHASE_4A_PREVIEW_VERIFICATION.json](PHASE_4A_PREVIEW_VERIFICATION.json).
+
+Phase 3C preview remains available at its existing URL; anonymous `/editor` bytes
+still match its preserved static checkout. Original Phase 3C and 3B test archives
+retain SHA-256 `eecebaab089a2d454e24c94091b1223f692dce6d01d7469e0887fb8ce5ddca75`
+and `406df22bd82788218409dcd1c1d142afdc31df613d161104740dfdb4477abe18`.
+No main or completed-phase branch was changed.
+
+Portable static package: `artifacts/brainimate-phase-4a-iphone-test.zip`; authoritative
+checksum is its `.sha256` sidecar and internal `SHA256SUMS.txt`. Packaging readback
+verifies all **135 static build files**, 17 bundled package notices, all 19 font
+files/OFL notices and the complete matching Mediabunny MPL source archive.
+Physical testing remains deferred; the package is prepared for consolidated use.
+
+Development is committed and pushed on `phase-4-anime-production`. Draft review:
+[PR #5](https://github.com/lope-86/brainimate/pull/5), based on completed Phase 3C.
+The last delivery commit adds only publication/test documentation; hosted application
+code remains the verified commit above. No merge was performed.
