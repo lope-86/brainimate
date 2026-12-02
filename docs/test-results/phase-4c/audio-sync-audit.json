@@ -1,0 +1,22 @@
+{
+  "mp4": {
+    "decoded_audio_seconds": 18.005333333333333,
+    "impact_alignment_lag_seconds": [
+      0.0,
+      0.0
+    ],
+    "within_one_24fps_frame": true,
+    "rms": 0.05584051073386644,
+    "non_silent": true
+  },
+  "webm": {
+    "decoded_audio_seconds": 18.01675,
+    "impact_alignment_lag_seconds": [
+      0.00325,
+      0.00325
+    ],
+    "within_one_24fps_frame": true,
+    "rms": 0.05577059476279727,
+    "non_silent": true
+  }
+}

@@ -1,0 +1,3 @@
+PASS isolated 18s example, cancellation, three continuous scenes, retained 38 bones/288 keys, original WAV assets, actual sound-clock playback and four touch layouts
+PASS real audio import/trim/gain and byte preservation; scene switching/reorder, native Undo/Redo, independent reusable insertion, editable lip cues and 24/30fps episode mapping
+PASS direct episode ZIP reopen, original media and cues, combined/individual audiovisual export and WAV fallback {"format":"webm","combined":"/tmp/brainimate-episode-smoke/combined-episode.webm","individual":"/tmp/brainimate-episode-smoke/individual-scene.webm","seconds":18,"scenes":3,"physicalTests":"deferred","dialogueDemo":"nonverbal guide; recorded dialogue import supported"}

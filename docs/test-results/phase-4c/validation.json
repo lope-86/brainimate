@@ -1,0 +1,17 @@
+{
+  "tests": 667,
+  "files": 97,
+  "type_errors": 0,
+  "type_warnings": 0,
+  "build_passed": true,
+  "browser_suites_passed": 20,
+  "initial_browser_passed": 19,
+  "initial_browser_total": 20,
+  "affected_recheck_passed": true,
+  "new_dependencies": 0,
+  "physical_tests": "DEFERRED",
+  "browser_mp4_aac": "UNAVAILABLE; explicit error verified",
+  "webm_opus": "PASS",
+  "explicit_silent_mp4": "PASS",
+  "demo_mp4": "browser H264 plus matching WAV muxed by local FFmpeg; not runtime AAC proof"
+}

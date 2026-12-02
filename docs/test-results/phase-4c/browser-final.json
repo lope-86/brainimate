@@ -1,0 +1,123 @@
+[
+  {
+    "case": "mobile-files-regression",
+    "exit": 0,
+    "seconds": 17.7,
+    "log": "/tmp/brainimate-4c-final-mobile-files-regression.log"
+  },
+  {
+    "case": "mobile-regression",
+    "exit": 0,
+    "seconds": 10.7,
+    "log": "/tmp/brainimate-4c-final-mobile-regression.log"
+  },
+  {
+    "case": "image-sequence-regression",
+    "exit": 0,
+    "seconds": 11.9,
+    "log": "/tmp/brainimate-4c-final-image-sequence-regression.log"
+  },
+  {
+    "case": "interpolation-regression",
+    "exit": 0,
+    "seconds": 16.3,
+    "log": "/tmp/brainimate-4c-final-interpolation-regression.log"
+  },
+  {
+    "case": "advanced-motion-regression",
+    "exit": 0,
+    "seconds": 18.6,
+    "log": "/tmp/brainimate-4c-final-advanced-motion-regression.log"
+  },
+  {
+    "case": "border-regression",
+    "exit": 0,
+    "seconds": 6.9,
+    "log": "/tmp/brainimate-4c-final-border-regression.log"
+  },
+  {
+    "case": "recovery-regression",
+    "exit": 0,
+    "seconds": 17.3,
+    "log": "/tmp/brainimate-4c-final-recovery-regression.log"
+  },
+  {
+    "case": "scene-regression",
+    "exit": 0,
+    "seconds": 20.9,
+    "log": "/tmp/brainimate-4c-final-scene-regression.log"
+  },
+  {
+    "case": "settings-regression",
+    "exit": 0,
+    "seconds": 13.2,
+    "log": "/tmp/brainimate-4c-final-settings-regression.log"
+  },
+  {
+    "case": "character-regression",
+    "exit": 0,
+    "seconds": 20.9,
+    "log": "/tmp/brainimate-4c-final-character-regression.log"
+  },
+  {
+    "case": "production-sequence-smoke",
+    "exit": 0,
+    "seconds": 4.6,
+    "log": "/tmp/brainimate-4c-final-production-sequence-smoke.log"
+  },
+  {
+    "case": "production-interpolation-smoke",
+    "exit": 0,
+    "seconds": 4.6,
+    "log": "/tmp/brainimate-4c-final-production-interpolation-smoke.log"
+  },
+  {
+    "case": "production-advanced-smoke",
+    "exit": 0,
+    "seconds": 5.7,
+    "log": "/tmp/brainimate-4c-final-production-advanced-smoke.log"
+  },
+  {
+    "case": "production-scene-smoke",
+    "exit": 0,
+    "seconds": 9.7,
+    "log": "/tmp/brainimate-4c-final-production-scene-smoke.log"
+  },
+  {
+    "case": "production-character-smoke",
+    "exit": 0,
+    "seconds": 5.3,
+    "log": "/tmp/brainimate-4c-final-production-character-smoke.log"
+  },
+  {
+    "case": "pro-regression",
+    "exit": 0,
+    "seconds": 10.0,
+    "log": "/tmp/brainimate-4c-final-pro-regression.log"
+  },
+  {
+    "case": "production-pro-smoke",
+    "exit": 0,
+    "seconds": 6.0,
+    "log": "/tmp/brainimate-4c-final-production-pro-smoke.log"
+  },
+  {
+    "case": "director-regression",
+    "exit": 0,
+    "seconds": 7.3,
+    "log": "/tmp/brainimate-4c-final-director-regression.log"
+  },
+  {
+    "case": "production-director-smoke",
+    "exit": 0,
+    "seconds": 10.6,
+    "log": "/tmp/brainimate-4c-final-production-director-smoke.log"
+  },
+  {
+    "case": "production-episode-smoke",
+    "exit": 0,
+    "seconds": 50.6,
+    "log": "episode-recheck.txt",
+    "note": "Cleanup selector corrected; no app code/build change. Targeted compiled rerun passed."
+  }
+]

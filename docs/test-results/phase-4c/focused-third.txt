@@ -1,0 +1,12 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/episode src/lib/io/project.test.ts src/lib/io/video.test.ts src/lib/core/assets.test.ts --testTimeout=30000 --maxWorkers=2
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+
+ Test Files  6 passed (6)
+      Tests  25 passed (25)
+   Start at  21:42:44
+   Duration  9.87s (transform 5.61s, setup 0ms, import 10.45s, tests 3.24s, environment 14ms)

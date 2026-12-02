@@ -1,0 +1,17 @@
+
+> brainimate@1.0.0 check /workspace/brainimate
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /workspace/brainimate
+Getting Svelte diagnostics...
+
+/workspace/brainimate/src/lib/ui/dialogs/EpisodeStudio.svelte:47:350
+Error: Argument of type '{ ext: string; mime: string; }' is not assignable to parameter of type 'FileKind'.
+  Property 'description' is missing in type '{ ext: string; mime: string; }' but required in type 'FileKind'. (ts)
+ async function downloadMovie(){const snapshot=doc,request=captureDirector();void task(async signal=>{const blob=await exportEpisode(snapshot,format,scope==='scene'?active?.id:undefined,signal,p=>progress=`Encoding ${Math.round(p*100)}%`);if(signal.aborted)return;const r=await saveBlob(blob,`${snapshot.name}${scope==='scene'?' · '+active?.name:''}.${format}`,{ext:'.'+format,mime:blob.type,description:'Episode video with soundtrack'});status=r?deliveryMessage(r.fileName,r.delivery)+(demo||currentDirector(request)?'':' Newer project edits remain open; this export is a snapshot.'):'Video save cancelled; project retained.';});}
+ async function soundtrack(){const snapshot=doc;void task(async signal=>{const audio=await episodeAudio(snapshot,scope==='scene'?active?.id:undefined,signal);if(!audio)throw new Error('No audible clips in this range.');const bytes=wavBytes(audio),r=await saveBlob(new Blob([bytes as Uint8Array<ArrayBuffer>],{type:'audio/wav'}),snapshot.name+'.wav',{ext:'.wav',mime:'audio/wav'});status=r?deliveryMessage(r.fileName,r.delivery):'Soundtrack download cancelled.';});}
+ function close(){controller?.abort();monitorController?.abort();stop();onclose();}
+
+====================================
+svelte-check found 1 error and 0 warnings in 1 file
+ ELIFECYCLE  Command failed with exit code 1.

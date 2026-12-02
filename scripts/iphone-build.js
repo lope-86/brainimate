@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { unzipSync, zipSync } from 'fflate';
 import path from 'node:path';
-const director = process.argv.includes('--phase-4b');
+const episode = process.argv.includes('--phase-4c');
+const director = episode || process.argv.includes('--phase-4b');
 const pro = director || process.argv.includes('--phase-4a-pro');
 const phase4a = pro || process.argv.includes('--phase-4a');
 const phase3c = phase4a || process.argv.includes('--phase-3c');
@@ -65,10 +66,11 @@ if(phase4a){
 }
 if(pro){for(const file of ['PHASE_4A_PRO_TASK.md','PHASE_4A_PRO_RESULTS.md','PHASE_4A_PRO_RESEARCH.md','phase-4a-pro-contact-sheet.png']){assert(existsSync(`docs/${file}`),`Missing Pro record ${file}`);entries[file]=[new Uint8Array(readFileSync(`docs/${file}`)),{mtime:new Date('2026-01-01T00:00:00Z')}];}if(existsSync('docs/PHASE_4A_PRO_PREVIEW_VERIFICATION.json'))entries['PHASE_4A_PRO_PREVIEW_VERIFICATION.json']=[new Uint8Array(readFileSync('docs/PHASE_4A_PRO_PREVIEW_VERIFICATION.json')),{mtime:new Date('2026-01-01T00:00:00Z')}];}
 if(director){for(const file of ['PHASE_4B_RESULTS.md','PRODUCTION_ROADMAP.md','phase-4b-visual-comparison.png']){assert(existsSync(`docs/${file}`),`Missing Director record ${file}`);entries[file]=[new Uint8Array(readFileSync(`docs/${file}`)),{mtime:new Date('2026-01-01T00:00:00Z')}];}if(existsSync('docs/PHASE_4B_PREVIEW_VERIFICATION.json'))entries['PHASE_4B_PREVIEW_VERIFICATION.json']=[new Uint8Array(readFileSync('docs/PHASE_4B_PREVIEW_VERIFICATION.json')),{mtime:new Date('2026-01-01T00:00:00Z')}];}
+if(episode){for(const file of ['PHASE_4C_RESULTS.md','phase-4c-visual-review.png']){assert(existsSync(`docs/${file}`),`Missing episode record ${file}`);entries[file]=[new Uint8Array(readFileSync(`docs/${file}`)),{mtime:new Date('2026-01-01T00:00:00Z')}];}if(existsSync('docs/PHASE_4C_PREVIEW_VERIFICATION.json'))entries['PHASE_4C_PREVIEW_VERIFICATION.json']=[new Uint8Array(readFileSync('docs/PHASE_4C_PREVIEW_VERIFICATION.json')),{mtime:new Date('2026-01-01T00:00:00Z')}];}
 entries['SHA256SUMS.txt'] = [new TextEncoder().encode(sums.join('\n') + '\n'), { mtime: new Date('2026-01-01T00:00:00Z') }];
 mkdirSync('artifacts', { recursive: true });
 const archive = zipSync(entries, { level: 6 });
-const basename = director ? 'brainimate-phase-4b-iphone-test.zip' : pro ? 'brainimate-phase-4a-pro-iphone-test.zip' : phase4a ? 'brainimate-phase-4a-iphone-test.zip' : phase3c ? 'brainimate-phase-3c-iphone-test.zip' : phase3b ? 'brainimate-phase-3b-iphone-test.zip' : phase3 ? 'brainimate-phase-3-iphone-test.zip' : phase2b ? 'brainimate-phase-2b-iphone-test.zip' : phase2 ? 'brainimate-phase-2a-iphone-test.zip' : 'brainimate-phase-1.1-iphone-test.zip';
+const basename = episode ? 'brainimate-phase-4c-iphone-test.zip' : director ? 'brainimate-phase-4b-iphone-test.zip' : pro ? 'brainimate-phase-4a-pro-iphone-test.zip' : phase4a ? 'brainimate-phase-4a-iphone-test.zip' : phase3c ? 'brainimate-phase-3c-iphone-test.zip' : phase3b ? 'brainimate-phase-3b-iphone-test.zip' : phase3 ? 'brainimate-phase-3-iphone-test.zip' : phase2b ? 'brainimate-phase-2b-iphone-test.zip' : phase2 ? 'brainimate-phase-2a-iphone-test.zip' : 'brainimate-phase-1.1-iphone-test.zip';
 const file = `artifacts/${basename}`;
 writeFileSync(file, archive);
 writeFileSync(`${file}.sha256`, `${createHash('sha256').update(archive).digest('hex')}  ${basename}\n`);

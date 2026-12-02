@@ -1,8 +1,9 @@
-import { BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, WebMOutputFormat } from 'mediabunny';
+import { AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, WebMOutputFormat, canEncodeAudio } from 'mediabunny';
 import { canEncodeVideo } from 'mediabunny';
+import {abortable} from './interpolation';
 import type { Doc } from '$lib/core/types';
 import { abortError, breath, checkAbort, frameCanvas, prepareExport, scaledSize } from './render';
-import type { ExportRange, Progress } from './render';
+import type { ExportRange, Progress, FrameCanvas } from './render';
 
 export type VideoFormat = 'webm' | 'mp4';
 
@@ -40,28 +41,43 @@ export async function exportVideo(doc: Doc, o: VideoOptions, signal?: AbortSigna
   const { width, height } = scaledSize(doc, o.scale, true);
   const alpha = o.format === 'webm' && o.transparent;
   const out = frameCanvas(doc, width, height, alpha);
+  return exportRenderedVideo(out,doc.fps,o.range.to-o.range.from+1,o,undefined,signal,progress,o.range.from);
+}
+
+// Existing encoder loop, shared by single-scene and episode output.
+export async function exportRenderedVideo(out:FrameCanvas,fps:number,count:number,o:VideoOptions,audio?:AudioBuffer,signal?:AbortSignal,progress?:Progress,from=0):Promise<Blob>{
+  checkAbort(signal);
+  const wait=<T>(work:Promise<T>)=>signal?abortable(work,signal):work;
+  const {width,height}=out,alpha=o.format==='webm'&&o.transparent;
   const target = new BufferTarget();
   const format = o.format === 'mp4' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : new WebMOutputFormat();
   const output = new Output({ format, target });
   const source = new CanvasSource(out.canvas, {
     codec: CODECS[o.format],
-    quality: new Quality({ bitrate: videoBitrate(width, height, doc.fps, o.quality) }),
+    quality: new Quality({ bitrate: videoBitrate(width, height, fps, o.quality) }),
     alpha: alpha ? 'keep' : 'discard',
     latencyMode: 'quality'
   });
-  output.addVideoTrack(source, { frameRate: doc.fps });
-  const count = o.range.to - o.range.from + 1;
+  output.addVideoTrack(source, { frameRate: fps });
+  const audioCodec=o.format==='mp4'?'aac':'opus';
+  if(audio&&!await canEncodeAudio(audioCodec,{numberOfChannels:audio.numberOfChannels,sampleRate:audio.sampleRate}))throw new Error(`${o.format.toUpperCase()} audio encoding is unavailable in this browser. Try the other format or download the WAV soundtrack; audio was not silently omitted.`);
+  const sound=audio?new AudioBufferSource({codec:audioCodec,bitrate:96000}):null;
+  if(sound)output.addAudioTrack(sound);
   try {
-    await output.start();
+    await wait(output.start());
+    let audioError:unknown;
+    const audioTask=sound&&audio?sound.add(audio).then(()=>sound.close()).catch(e=>{audioError=e;}):Promise.resolve();
     for (let i = 0; i < count; i++) {
       checkAbort(signal);
-      out.draw(o.range.from + i);
-      await source.add(i / doc.fps, 1 / doc.fps);
+      if(audioError)throw audioError;
+      out.draw(from + i);
+      await wait(source.add(i / fps, 1 / fps));
       progress?.((i + 1) / count);
       if (i % 2 === 1) await breath();
     }
     source.close();
-    await output.finalize();
+    await wait(audioTask);if(audioError)throw audioError;checkAbort(signal);
+    await wait(output.finalize());
   } catch (e) {
     await output.cancel().catch(() => {});
     throw signal?.aborted ? abortError() : e;

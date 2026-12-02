@@ -1,4 +1,5 @@
 import type { DirectorTrack } from '$lib/director/camera';
+import type { Episode } from '$lib/episode/model';
 
 export type Vec = { x: number; y: number };
 // a b c d e f, the order canvas setTransform takes
@@ -204,7 +205,7 @@ export interface Symbol {
 // data is a data url
 export interface Asset {
   id: string;
-  type: 'image' | 'font';
+  type: 'image' | 'font' | 'audio';
   name: string;
   data: string;
 }
@@ -225,6 +226,8 @@ export interface Doc {
   guides: Guides;
   // Optional output-only camera; the drawing canvas remains in scene space.
   director?: DirectorTrack;
+  // Optional episode wrapper. The root stays the active native scene for existing tools.
+  episode?: Episode;
 }
 
 export interface Guides {

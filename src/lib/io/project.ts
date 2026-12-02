@@ -3,6 +3,7 @@ import type { Asset, Doc } from '$lib/core/types';
 import { pruneAssets } from '$lib/core/assets';
 import { migrateDoc } from '$lib/core/migrate';
 import { sanitizeDirectorTrack } from '$lib/director/camera';
+import { sanitizeEpisode } from '$lib/episode/model';
 
 // a .brainimate file is a zip of document.json and the assets as files next to it
 export const PROJECT_EXT = '.brainimate';
@@ -23,7 +24,8 @@ const MIME: Record<string, string> = {
   ttf: 'font/ttf',
   otf: 'font/otf',
   woff: 'font/woff',
-  woff2: 'font/woff2'
+  woff2: 'font/woff2',
+  wav: 'audio/wav', mp3: 'audio/mpeg', m4a: 'audio/mp4', ogg: 'audio/ogg', flac: 'audio/flac', webm: 'audio/webm', aac: 'audio/aac'
 };
 
 // browsers name font files in more than one way
@@ -133,6 +135,7 @@ function toDoc(raw: Record<string, unknown>): Parsed {
     if (!isObject(asset) || typeof asset.data !== 'string' || !asset.data.startsWith('data:')) delete doc.assets[id];
   }
   const migrated = migrateDoc(doc);
+  if (migrated.episode !== undefined) migrated.episode = sanitizeEpisode(migrated.episode, migrated);
   if (migrated.director !== undefined) {
     const director = sanitizeDirectorTrack(migrated.director, migrated);
     if (director) migrated.director = director;

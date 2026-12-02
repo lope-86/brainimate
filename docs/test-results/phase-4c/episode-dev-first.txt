@@ -1,0 +1,16 @@
+PASS isolated 18s example, cancellation, three continuous scenes, retained 38 bones/288 keys, original WAV assets, actual sound-clock playback and four touch layouts
+PASS real audio import/trim/gain and byte preservation; scene switching/reorder, native Undo/Redo, independent reusable insertion, editable lip cues and 24/30fps episode mapping
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+=========================== logs ===========================
+waiting for event "filechooser"
+============================================================
+    at /workspace/brainimate/scripts/production-episode-smoke.mjs:34:130 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3
