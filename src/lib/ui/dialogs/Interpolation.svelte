@@ -10,7 +10,7 @@
   import { docVersion, editor, historyState } from '$lib/editor/editor';
   import { pause } from '$lib/anim/playback';
   import { redo, undo } from '$lib/editor/commands';
-  import { applyInterpolation, captureInterpolation, currentInterpolation, type InterpolationOptions, type InterpolationPreview } from '$lib/editor/interpolation';
+  import { applyInterpolation, captureInterpolation, currentInterpolation, interpolationTimeline, type InterpolationOptions, type InterpolationPreview } from '$lib/editor/interpolation';
   import { generateInterpolation } from '$lib/io/interpolation';
   import { checkpointCommitted } from '$lib/io/autosave';
   import RecoveryStatus from '../RecoveryStatus.svelte';
@@ -25,26 +25,21 @@
   let busy = $state(false), progress = $state(''), error = $state(''), notice = $state(''), reviewed = $state(false);
   let preview = $state.raw<InterpolationPreview | null>(null);
   let selectedPair = $state(0), tick = $state(0), playing = $state(false);
-  let previewTiming = $state('scene');
+  let previewTiming = $state('scene'),previewScope=$state('pair'),sceneBatch=$state(false);
   let controller: AbortController | null = null;
   let generation = 0;
   const layers = $derived.by(() => { void $docVersion; return editor.doc.layers.filter(l => l.type === 'normal' && l.imageSequence?.version === 1); });
   const source = $derived(layers.find(l => target ? l.id === target : l.id === (layerId || $activeLayer) && l.visible) ?? layers.find(l => l.visible) ?? layers[0]);
-  const options: InterpolationOptions = $derived({ start, pairs, count, side, mode, timing, range, flowQuality, background, poseModel, overlap, detailLock });
+  const options: InterpolationOptions = $derived({ start, pairs, count, side, mode, timing, range, flowQuality, background, poseModel, overlap, detailLock, sceneBatch });
   const stale = $derived.by(() => {
     void $docVersion;
     return !!preview && (!currentInterpolation(preview.request) || preview.request.layerId !== source?.id || JSON.stringify(options) !== JSON.stringify(preview.request.options));
   });
   const pair = $derived(preview?.pairs[selectedPair]);
-  const frames = $derived(pair ? [pair.fromPreview, ...pair.frames, pair.toPreview] : []);
-  const image = $derived(frames[Math.min(tick, Math.max(0, frames.length - 1))]);
-  const previewHolds = $derived.by(() => {
-    if (!preview || !pair) return [];
-    const r = preview.request, layer = r.doc.layers.find(l=>l.id===r.layerId)!;
-    const a = layer.keyframes[pair.index], b = layer.keyframes[pair.index+1], span = b.frame-a.frame;
-    const positions = [0, ...pair.frames.map((_,j)=>r.options.timing==='keep' ? Math.round((j+1)*span/(r.options.count+1)) : span+j), r.options.timing==='keep' ? span : span+r.options.count];
-    return positions.map((at,i)=>i+1<positions.length ? positions[i+1]-at : (layer.keyframes[pair.index+2]?.frame ?? layer.length)-b.frame);
-  });
+  const steps=$derived(preview?interpolationTimeline(preview,previewScope==='all'?undefined:selectedPair):[]);
+  const frames=$derived(steps.map(s=>s.data));
+  const image=$derived(frames[Math.min(tick,Math.max(0,frames.length-1))]);
+  const previewHolds=$derived(steps.map(s=>s.hold));
   $effect(() => {
     if (!playing || !frames.length || !preview) return;
     const delay = previewTiming==='scene' ? 1000*(previewHolds[tick] ?? 1)/preview.request.doc.fps : 125;
@@ -63,7 +58,7 @@
       await checkpointCommitted();
       if(signal.aborted||id!==generation)return;
       const result = await generateInterpolation(request, signal, text => { if (id === generation) progress = text; });
-      if (!signal.aborted && id === generation) { preview = result; selectedPair = 0; tick = 0; }
+      if (!signal.aborted && id === generation) { preview = result; selectedPair = 0; previewScope=result.pairs.length>1?'all':'pair';tick = 0; }
     } catch (e) { if (!signal.aborted && id === generation) error = e instanceof Error ? e.message : 'Could not generate a local preview.'; }
     finally { if (id === generation) { busy = false; controller = null; progress = ''; } }
   }
@@ -101,6 +96,7 @@
     </div>
     {#if layers.length}
       <div class="field"><span>Source sequence</span><SelectField label="Interpolation source" value={source?.id ?? ''} disabled={busy} options={layers.map(l=>({value:l.id,label:l.name + (!l.visible ? ' (hidden)' : '')}))} onchange={value=>{target=value;start=0;playing=false;}} /></div>
+      <div class="field"><span>Batch budget</span><SelectField label="Batch budget" disabled={busy} value={sceneBatch?'phone':'standard'} options={[{value:'standard',label:'Standard · up to 24 generated frames'},{value:'phone',label:'Phone scene · 3–5 sources, Fast 256px, up to 32 generated'}]} onchange={v=>(sceneBatch=v==='phone')} /></div>
       <div class="settings">
         <div class="field"><span>Start artwork</span><SelectField label="Start artwork" disabled={busy} value={String(start)} options={(source?.keyframes.slice(0,-1) ?? []).map((k,i)=>({value:String(i),label:`${i+1}. ${k.label || k.items[0]?.name || 'Frame'}`}))} onchange={v=>(start=Number(v))} /></div>
         <div class="field"><span>Adjacent pairs</span><NumberField label="Adjacent pairs" disabled={busy} value={pairs} min={1} max={8} precision={0} onchange={v=>(pairs=v)} /></div>
@@ -125,7 +121,7 @@
       {/if}
       <div class="field"><span>Result timing</span><SelectField label="Result timing" disabled={busy} value={timing} options={[{value:'keep',label:'Keep source endpoint times and total duration'},{value:'extend',label:'Extend result · add new ticks after source holds'}]} onchange={v=>(timing=v as typeof timing)} /></div>
       <p class="hint">Keep duration uses held scene ticks; each gap needs at least {count+1} ticks. Extend retains each source hold and adds {count} ticks per pair to the result only. Other layers and scene FPS keep their timing.</p>
-      <p class="hint">Up to 8 pairs / 24 generated frames per preview. PNG/JPEG, single-image frames only; no tweens, extra drawings or rig bindings. Originals retain full quality. Generated images are limited to {side}px on the long side.</p>
+      <p class="hint">Standard: up to 8 pairs / 24 generated frames; phone scene batch: 2–4 pairs / 32 generated frames at Fast 256px. Up to 8 in-betweens per pair. Existing source decode and generated-byte limits still apply. Single scene preview covers selected pairs only. PNG/JPEG, single-image frames only; no tweens, extra drawings or rig bindings. Originals retain full quality. Generated images are limited to {side}px on the long side.</p>
     {:else}
       <p>Import at least two drawings in Images, then return here to generate in-betweens.</p>
     {/if}
@@ -137,7 +133,9 @@
         <h3>Preview ready · {preview.pairs.reduce((n,p)=>n+p.frames.length,0)} generated frames · {preview.request.width} × {preview.request.height}</h3>
         <p class="hint">Generated in {(preview.elapsed/1000).toFixed(2)} seconds on this device.</p>
         {#if stale}<p class="warning" role="status">Document or settings changed. Generate again before applying.</p>{/if}
-        <div class="field"><span>Review pair</span><SelectField label="Review pair" value={String(selectedPair)} options={preview.pairs.map((p,i)=>({value:String(i),label:`Artwork ${p.index+1} → ${p.index+2}`}))} onchange={v=>{selectedPair=Number(v);tick=0;playing=false;reviewed=false;}} /></div>
+        {#if preview.pairs.length>1}<div class="field"><span>Preview scope</span><SelectField label="Preview scope" value={previewScope} options={[{value:'all',label:'All selected pairs · continuous sequence'},{value:'pair',label:'Selected pair only'}]} onchange={v=>{previewScope=v;tick=0;playing=false;}} /></div>{/if}
+        <p class="hint">This preview: {steps.length} artwork frames, {(previewHolds.reduce((a,b)=>a+b,0)/preview.request.doc.fps).toFixed(3)} seconds at saved timing. Other layers are shown after Apply in the studio.</p>
+        <div class="field"><span>Review pair</span><SelectField label="Review pair" value={String(selectedPair)} options={preview.pairs.map((p,i)=>({value:String(i),label:`Artwork ${p.index+1} → ${p.index+2}`}))} onchange={v=>{selectedPair=Number(v);previewScope='pair';tick=0;playing=false;reviewed=false;}} /></div>
         <div class="field"><span>Preview timing</span><SelectField label="Preview timing" value={previewTiming} options={[{value:'scene',label:`Scene rate · ${preview.request.doc.fps} FPS and result holds`},{value:'inspect',label:'Inspect slowly · 8 steps/sec'}]} onchange={v=>{playing=false;previewTiming=v;}} /></div>
         <PlaybackSpeed />
         <p class="hint">Speed changes preview playback only. Saved frame timing and export FPS stay unchanged.</p>
@@ -148,7 +146,7 @@
           <button class="btn" onclick={()=>{playing=false;tick=Math.min(frames.length-1,tick+1);}} disabled={tick>=frames.length-1}>Next preview frame</button>
         </div>
         <input class="scrub" aria-label="Preview frame" type="range" min={0} max={frames.length-1} step={1} bind:value={tick} oninput={()=>{playing=false;}} />
-        <p>{tick===0?'Source A':tick===frames.length-1?'Source B':`Generated ${tick}/${pair.frames.length}`} · selected-pair loop{previewTiming==='scene' ? ' at scene rate with result holds' : ' at 8 steps/sec for inspection'}.</p>
+        <p>{steps[tick]?.label} · {previewScope==='all'?'selected-sequence':'selected-pair'} loop{previewTiming==='scene' ? ' at scene rate with result holds' : ' at 8 steps/sec for inspection'}.</p>
         <p class="hint">Pixel match: {pair.match.reliable?'accepted':'uncertain'} · inspect eyes, mouth, outlines, background edges and motion. A pixel match cannot verify identity, anatomy or natural movement.</p>
         {#if pair.flow}<p class="hint">Local flow: {pair.flow.tracks}/{pair.flow.candidates} tracks accepted · {pair.flow.regions ?? 0} matched regions · {(100*pair.flow.coverage).toFixed(1)}% foreground supported. Inspect every frame for gaps, overlap and midpoint switches; these numbers do not certify anatomy.</p>{/if}
         {#if preview.request.options.mode==='dissolve'}<p class="warning">Dissolve blends poses and can create duplicate eyes, mouths or limbs. This comparison does not estimate motion.</p>{/if}

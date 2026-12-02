@@ -124,7 +124,7 @@ async function generateRun(r: InterpolationRequest, signal: AbortSignal, onprogr
     onprogress(prefix + 'Preparing source images…');
     const from = await sourceFrame(r, index, signal, cache), to = await sourceFrame(r, index + 1, signal, cache);
     onprogress(prefix + 'Matching artwork locally…');
-    const generated = await workerPair(from.pixels, to.pixels, r, signal, (text) => onprogress(prefix + text), source.keyframes[index + 1].frame - source.keyframes[index].frame);
+    const generated = await workerPair(from.pixels, to.pixels, r, signal, (text) => onprogress(prefix + text), source.keyframes[index + 1].frame - source.keyframes[index].frame).catch(error=>{if(signal.aborted)throw error;throw new Error(prefix+(error instanceof Error?error.message:'Local matching failed.'));});
     const frames: string[] = [];
     for (const image of generated.frames) {
       check(signal); onprogress(prefix + `Preparing preview ${frames.length + 1}/${generated.frames.length}…`);
@@ -135,6 +135,10 @@ async function generateRun(r: InterpolationRequest, signal: AbortSignal, onprogr
       if (outputBytes > 32 * 1024 * 1024) throw new Error('Generated images exceed 32 MiB. Use Fast detail or fewer frames.');
       await abortable(new Promise<void>((resolve) => setTimeout(resolve, 0)), signal);
     }
+    // Keep only the next endpoint decoded; do not retain every native source in a
+    // scene batch. Native decoder/GC memory release is browser controlled.
+    const nextItem=source.keyframes[index+1].items[0];
+    for(const id of cache.keys())if(nextItem.type!=='image'||id!==nextItem.asset)cache.delete(id);
     pairs.push({ index, frames, fromPreview: from.preview, toPreview: to.preview, match: generated.match, ...(generated.flow?{flow:generated.flow}:{}) });
   }
   check(signal);

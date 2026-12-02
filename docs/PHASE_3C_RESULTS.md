@@ -101,6 +101,31 @@ limited evidence. On one shaded pair, flow MSE 287.50 versus dissolve 208.41 exp
 worse spatial accuracy despite less double exposure. Visual review remains required.
 No third-party artwork, model weights or dependency was added; repository MIT applies.
 
+## 4. Multi-keyframe scenes
+
+Added continuous selected-sequence preview with shared junctions shown once, plus
+single-pair review. Timing mirrors Apply's Keep/Extend holds. Explicit Phone scene
+budget supports 3–5 sources, up to 32 outputs at Fast 256px; ordinary 24-output and
+512px limits remain. Selected sources still share 32 MP / 64 MiB compressed decode
+budgets (24 MP/source); output data URLs share 32 MiB. Decoded source cache keeps
+only the next endpoint after each pair. Workers remain serial with 20s/pair and
+60s/run deadlines. Native decoder allocation and GC remain browser controlled;
+physical iPhone memory/termination and thermal tests are pending.
+
+Actual Chromium worker/UI PASS: five sources, 32 generated frames, 37 continuous
+artwork steps, two scene ticks each at 24 FPS, total **74 ticks / 3.083 seconds**.
+Cancellation during pair two leaves the entire document/assets unchanged. Full
+preview, speed control, review guard, Apply/Undo/Redo, exact original assets and
+ZIP save/reopen all pass. Decoded exported MP4 duration 3.083333s, WebM 3.084s,
+128×128 with measurable motion. Generation took **4950ms on cloud Chromium**;
+this is not an iPhone benchmark. All 37 fixed facial crops and perimeter pixels
+compare exactly. Maximum adjacent-frame MSE was 189.45; it is a measurement, not
+a perceptual smoothness certificate. The first independent midpoint's flow MSE
+209.06 vs dissolve 262.73 varies by pair; the separate unit fixture also exposes
+worse flow accuracy on another pair (above). Montage `phase-3c-quality.png` shows
+visible noisy limb contours and shading errors. Automated correspondence success
+does not establish acceptable anime quality. User review remains mandatory.
+
 ## Remaining implementation
 
-Steps 4–5 and final validation are in progress. No new physical iPhone PASS is claimed.
+Step 5 and final validation are in progress. No new physical iPhone PASS is claimed.

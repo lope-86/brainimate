@@ -12,7 +12,7 @@ import { focusArtwork } from './image-sequence';
 
 export interface InterpolationOptions extends Pick<FlowOptions,'poseModel'|'overlap'|'detailLock'> {
   start: number; pairs: number; count: number; side: 256 | 512;
-  range: number; mode: InterpolationMode; timing: 'keep' | 'extend'; flowQuality?: FlowQuality; background?: 'none'|'border';
+  range: number; mode: InterpolationMode; timing: 'keep' | 'extend'; flowQuality?: FlowQuality; background?: 'none'|'border'; sceneBatch?:boolean;
 }
 export interface InterpolationRequest {
   doc: Doc; revision: number; session: number; layerId: string;
@@ -41,14 +41,17 @@ export function planInterpolation(doc: Doc, layerId: string, options: Interpolat
   if (!Number.isInteger(options.start) || !Number.isInteger(options.pairs) || options.start < 0 || options.pairs < 1 || options.pairs > INTERPOLATION_LIMITS.pairs || options.start + options.pairs >= layer.keyframes.length) {
     throw new Error('Choose 1–8 adjacent pairs within this sequence.');
   }
-  if (!Number.isInteger(options.count) || options.count < 1 || options.count > INTERPOLATION_LIMITS.perPair || options.count * options.pairs > INTERPOLATION_LIMITS.outputs ||
+  if(options.sceneBatch!==undefined&&typeof options.sceneBatch!=='boolean')throw new Error('Invalid scene batch option.');
+  if(options.sceneBatch&&(options.side!==256||options.pairs<2||options.pairs>4))throw new Error('Phone scene batches support 3–5 source artworks (2–4 pairs) at Fast 256px detail.');
+  const outputLimit=options.sceneBatch?32:INTERPOLATION_LIMITS.outputs;
+  if (!Number.isInteger(options.count) || options.count < 1 || options.count > INTERPOLATION_LIMITS.perPair || options.count * options.pairs > outputLimit ||
       ![256, 512].includes(options.side) || !['motion','dissolve','flow'].includes(options.mode) || !['keep','extend'].includes(options.timing) ||
       (options.flowQuality !== undefined && !['strict','balanced'].includes(options.flowQuality)) ||
       (options.poseModel !== undefined && !['standard','wide'].includes(options.poseModel)) ||
       (options.overlap !== undefined && !['blend','sharp'].includes(options.overlap)) ||
       (options.detailLock !== undefined && ![0,.25,.4].includes(options.detailLock)) ||
       (options.background !== undefined && !['none','border'].includes(options.background)) ||
-      !Number.isFinite(options.range) || options.range < 0 || options.range > 0.4) throw new Error('Use 1–8 in-betweens per pair, at most 24 generated frames, with a supported detail setting.');
+      !Number.isFinite(options.range) || options.range < 0 || options.range > 0.4) throw new Error(`Use 1–8 in-betweens per pair, at most ${outputLimit} generated frames, with a supported detail setting.`);
   if (layer.keyframes.length + options.count * options.pairs > 1000) throw new Error('A result sequence can contain at most 1000 artwork frames.');
   for (let i = 0; i < layer.keyframes.length; i++) {
     sourceImage(layer, i, doc);
@@ -108,4 +111,22 @@ export function applyInterpolation(preview: InterpolationPreview): string {
   });
   focusArtwork(result.id, 0);
   return result.id;
+}
+
+export interface PreviewStep { data:string; hold:number; label:string; pair:number }
+// Staged sequence timing mirrors Apply without editing the source or duplicating
+// shared junction endpoints. Unselected artwork/layers remain outside this preview.
+export function interpolationTimeline(preview:InterpolationPreview,selected?:number):PreviewStep[]{
+ const r=preview.request,layer=r.doc.layers.find(l=>l.id===r.layerId)!;
+ const chosen=selected===undefined?preview.pairs:[preview.pairs[selected]],steps:PreviewStep[]=[];
+ for(const pair of chosen){
+  if(!pair)continue;
+  const span=layer.keyframes[pair.index+1].frame-layer.keyframes[pair.index].frame;
+  const positions=[0,...pair.frames.map((_,j)=>r.options.timing==='keep'?Math.round((j+1)*span/(r.options.count+1)):span+j),r.options.timing==='keep'?span:span+r.options.count];
+  const data=[pair.fromPreview,...pair.frames];
+  data.forEach((data,j)=>steps.push({data,hold:positions[j+1]-positions[j],label:j===0?`Source ${pair.index+1}`:`Generated ${j}/${pair.frames.length} · pair ${pair.index+1}`,pair:preview.pairs.indexOf(pair)}));
+ }
+ const last=chosen.at(-1);
+ if(last){const b=layer.keyframes[last.index+1],end=layer.keyframes[last.index+2]?.frame??layer.length;steps.push({data:last.toPreview,hold:end-b.frame,label:`Source ${last.index+2}`,pair:preview.pairs.indexOf(last)});}
+ return steps;
 }
