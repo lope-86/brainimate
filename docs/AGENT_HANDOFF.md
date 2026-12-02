@@ -18,8 +18,10 @@ Before coding, fetch remote updates, read this record and active PRs, and commit
 ## Live handoff log
 | Agent | Task | Base/head SHA | Branch / PR | Status | Tests / preview / blockers |
 |---|---|---|---|---|---|
-| Dot | Publish existing Pro improvements | Pending | Pending | Awaiting acknowledgement | Latest work unverified |
+| Dot | Publish existing, tested snapshots only; no new development | `54b8866` → `ea4f00b` (Pro); `ea4f00b` → `e4c35b0` (4B) | `dot/phase-4a-motion-polish`, `dot/phase-4b-director-preview` | Acknowledged; claiming publication/handoff only | Independent Codex integration/review has not happened. Phase 4B new implementation paused; no ownership claim. |
 | Codex | Review and integrate verified Dot changes | Pending | Pending | Awaiting acknowledgement | Blocked until Dot handoff |
 | Phase 4B | Cinematic Director Mode | Pending | Pending | Not assigned | Gate: integration and quality validation |
+
+Dot publication scope (2026-12-02 UTC): existing Pro motion and regression (`src/lib/pro/motion.ts`, `src/lib/pro/motion.test.ts`); existing Director snapshot (`src/lib/director/`, editor entry/dialog, renderer, native project persistence, smoke test, and handoff notes). No new product edits, no changes to Codex branches, and no `main` merge. The owner-private Phase 4B preview is already deployed; publishing a separate review snapshot does not establish shared integration.
 
 This record establishes a coordination process, not proof that agents have acknowledged or adopted it. Both agents must acknowledge it before parallel implementation resumes.
