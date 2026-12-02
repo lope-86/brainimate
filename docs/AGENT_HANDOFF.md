@@ -64,3 +64,9 @@ This record establishes a coordination process, not proof that agents have ackno
 - Efficiency: read the current roadmap and implementation once; targeted checks during changes, one full regression round at each meaningful milestone. No new dependency/model/service, paid operation or compute-heavy generation without need and required owner approval.
 - Status: IN PROGRESS. Re-fetch record and verify claim before application work. Pro gate: inspect the two-file change, targeted regressions and visual/native-data preservation. Director gate: reuse the tested implementation, fix demonstrated gaps, run final checks and publish a reviewable milestone.
 - Next phases: prepare Phase 4C/4D and later Phase 5/6 work from the existing roadmap; request owner approval at major-milestone boundaries. Physical iPhone/iPad testing stays consolidated before release. Do not start expensive operations.
+
+### Phase 4B integration checkpoint — Codex
+- Reused both Dot snapshots by fast-forward on `phase-4b-cinematic-director`; approved Pro ref/preview and Dot branches unchanged. Pro-focused gate: 40 tests PASS; source diff limited to reviewed motion/test changes.
+- Director baseline: 626 tests passed and one historical image-quality case timed out at 5s; both cases in that file passed isolated with a 15s budget. Type check 0 errors/0 warnings and production build PASS. Initial failure is retained; no assertion removed.
+- Local completion work now addresses demonstrated lifecycle/stale-write gaps plus camera shot ordering/history/output toggle. Intended-path extension: `src/lib/io/character-render.ts` and its regression, because isolated native character previews must not inherit an output camera from the project. No other animation engine changes are planned.
+- Sole Phase 4B owner: Codex. No new dependencies, paid services, model downloads or expensive operations. Full regression with an appropriate CPU test budget will run at the completed milestone.
