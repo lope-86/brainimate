@@ -1,0 +1,14 @@
+{
+  "archive": "artifacts/brainimate-phase-4c-iphone-test.zip",
+  "sha256": "0266043bb18a482a99672018b36e0aa5498fe6ea7c5b06ceadeb3191e0dd4c1e",
+  "bytes": 11383545,
+  "zip_crc_readback": true,
+  "build_files_read_back": 157,
+  "all_build_bytes_and_checksums_match": true,
+  "delivery_docs_and_preview_receipt_match": true,
+  "old_archives_preserved": 9,
+  "new_dependencies": 0,
+  "runtime_packages_verified": 17,
+  "font_files_and_ofl_verified": 19,
+  "matching_mediabunny_source_verified": true
+}

@@ -122,3 +122,27 @@ the normal Export dialog retains native active-scene behavior.
 
 No Phase 4D/5/6 development was started. Publication, source commit/PR, distribution
 hash/readback and anonymous access receipts are added as delivery records.
+
+## Delivered review build
+
+- Branch `phase-4c-scene-episode-production`; application commit
+  `05744630ef152f514a3c1db9b41180488ca65113`. Later delivery commits only add records.
+  [Draft PR #10](https://github.com/lope-86/brainimate/pull/10) targets completed 4B.
+- [Login-free HTTPS studio](https://brainimate-phase-4c-episode.gwolajuh863.chatgpt.site/editor).
+  Open **Images → Episode studio → Preview 18-second episode demo**. The sample is
+  isolated until explicitly used as a project; existing work remains protected.
+- [MP4 example download](https://brainimate-phase-4c-episode.gwolajuh863.chatgpt.site/examples/episode/moonlit-exchange-episode.mp4)
+  and matching native `.brainimate`, WebM and WAV files under `examples/episode/`.
+  **Hosting limitation:** Range requests returned full HTTP 200, not partial 206;
+  Safari progressive playback/seeking is not verified. Use the in-app canvas/audio
+  monitor or download the full movie into Files. This is not a physical Safari PASS.
+- Site version 1: **156 anonymous routes/assets PASS**, exact compiled bytes,
+  HTTP 200 without login/cookies/redirects. Compiled UI/exports were exercised locally.
+  Approved Pro and 4B hosted editor bytes remain unchanged. Receipt:
+  `PHASE_4C_PREVIEW_VERIFICATION.json`.
+- Portable build: `artifacts/brainimate-phase-4c-iphone-test.zip`, SHA256 sidecar,
+  exact build-file checksums, original media/notices/source/fonts and validation docs.
+  Final readback/hash results are in `docs/test-results/phase-4c/`.
+- Stop: **Phase 4C complete for review; no 4D/5/6 work or main merge.** Physical
+  validation remains deferred. Published preview is public to anyone with its URL;
+  user artwork/rendering remain local and saved native data stays editable.
