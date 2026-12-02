@@ -5,20 +5,21 @@ import { makeAsset } from '$lib/core/assets';
 import { newId } from '$lib/core/ids';
 import { isLayerLocked, isLayerShown } from '$lib/anim/timeline';
 import { INTERPOLATION_LIMITS, type InterpolationMode, type MotionMatch } from '$lib/anim/interpolation';
+import type { FlowQuality, FlowReport } from '$lib/anim/optical-flow';
 import { documentSessionToken } from '$lib/io/files';
 import { editor, docVersion, makeLayer } from './editor';
 import { focusArtwork } from './image-sequence';
 
 export interface InterpolationOptions {
   start: number; pairs: number; count: number; side: 256 | 512;
-  range: number; mode: InterpolationMode; timing: 'keep' | 'extend';
+  range: number; mode: InterpolationMode; timing: 'keep' | 'extend'; flowQuality?: FlowQuality;
 }
 export interface InterpolationRequest {
   doc: Doc; revision: number; session: number; layerId: string;
   options: InterpolationOptions; indices: number[]; width: number; height: number;
 }
 export interface GeneratedPair {
-  index: number; fromPreview: string; toPreview: string; frames: string[]; match: MotionMatch;
+  index: number; fromPreview: string; toPreview: string; frames: string[]; match: MotionMatch; flow?: FlowReport;
 }
 export interface InterpolationPreview { request: InterpolationRequest; pairs: GeneratedPair[]; elapsed: number }
 
@@ -41,7 +42,8 @@ export function planInterpolation(doc: Doc, layerId: string, options: Interpolat
     throw new Error('Choose 1–8 adjacent pairs within this sequence.');
   }
   if (!Number.isInteger(options.count) || options.count < 1 || options.count > INTERPOLATION_LIMITS.perPair || options.count * options.pairs > INTERPOLATION_LIMITS.outputs ||
-      ![256, 512].includes(options.side) || !['motion','dissolve'].includes(options.mode) || !['keep','extend'].includes(options.timing) ||
+      ![256, 512].includes(options.side) || !['motion','dissolve','flow'].includes(options.mode) || !['keep','extend'].includes(options.timing) ||
+      (options.flowQuality !== undefined && !['strict','balanced'].includes(options.flowQuality)) ||
       !Number.isFinite(options.range) || options.range < 0 || options.range > 0.4) throw new Error('Use 1–8 in-betweens per pair, at most 24 generated frames, with a supported detail setting.');
   if (layer.keyframes.length + options.count * options.pairs > 1000) throw new Error('A result sequence can contain at most 1000 artwork frames.');
   for (let i = 0; i < layer.keyframes.length; i++) {
@@ -70,7 +72,7 @@ export function applyInterpolation(preview: InterpolationPreview): string {
   if (!currentInterpolation(r)) throw new Error('The document changed. Generate a fresh preview before applying.');
   const { layer } = planInterpolation(editor.doc, r.layerId, r.options);
   if (preview.pairs.length !== r.indices.length || preview.pairs.some((pair, i) => pair.index !== r.indices[i] || pair.frames.length !== r.options.count ||
-      (r.options.mode === 'motion' && !pair.match.reliable) || pair.frames.some((data) => !data.startsWith('data:image/png;base64,')))) throw new Error('The preview is incomplete or was rejected. Generate it again.');
+      (r.options.mode !== 'dissolve' && !pair.match.reliable) || (r.options.mode === 'flow' && !pair.flow?.reliable) || pair.frames.some((data) => !data.startsWith('data:image/png;base64,')))) throw new Error('The preview is incomplete or was rejected. Generate it again.');
   if (preview.pairs.reduce((sum, pair) => sum + pair.frames.reduce((n, data) => n + data.length, 0), 0) > 32 * 1024 * 1024) throw new Error('The generated preview exceeds 32 MiB. Use fewer frames or Fast detail.');
   const result = makeLayer(`${layer.name} · In-betweens`, layer.color);
   result.parent = layer.parent; result.imageSequence = { ...layer.imageSequence! };

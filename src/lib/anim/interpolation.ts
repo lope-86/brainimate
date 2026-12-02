@@ -3,7 +3,7 @@ export interface Pixels { width: number; height: number; data: Uint8ClampedArray
 interface Linear { width: number; height: number; data: Float32Array; outside?: number[] }
 export interface PreparedPair { from: Pixels; to: Pixels; a: Linear; b: Linear }
 export interface MotionMatch { dx: number; dy: number; error: number; mismatch: number; localMismatch: number; reliable: boolean }
-export type InterpolationMode = 'motion' | 'dissolve';
+export type InterpolationMode = 'motion' | 'dissolve' | 'flow';
 export const INTERPOLATION_LIMITS = { side: 512, perPair: 8, pairs: 8, outputs: 24 };
 const linearTable = Float32Array.from({ length: 256 }, (_, n) => {
   const v = n / 255; return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;

@@ -61,4 +61,13 @@ describe('non-destructive in-between result layers',()=>{
   expect(()=>applyInterpolation(work)).toThrow(/incomplete/);expect(editor.doc).toBe(before);
   work.pairs=[];expect(()=>applyInterpolation(work)).toThrow(/incomplete/);
  });
+ it('requires a reliable local-flow report before applying an advanced result',()=>{
+  const id=setup(),work=preview(id,{...defaults,mode:'flow',flowQuality:'balanced'}),before=editor.doc;
+  expect(()=>applyInterpolation(work)).toThrow(/incomplete/);expect(editor.doc).toBe(before);
+  work.pairs[0].flow={tracks:20,candidates:22,coverage:.99,localCoverage:.9,error:.01,reliable:false,analysisWidth:64,analysisHeight:64};
+  expect(()=>applyInterpolation(work)).toThrow(/incomplete/);
+  work.pairs[0].flow.reliable=true;applyInterpolation(work);
+  expect(editor.doc.layers.length).toBe(before.layers.length+1);editor.undo();expect(editor.doc).toEqual(before);
+  expect(()=>captureInterpolation(id,{...defaults,flowQuality:'unverified'} as unknown as InterpolationOptions)).toThrow();
+ });
 });

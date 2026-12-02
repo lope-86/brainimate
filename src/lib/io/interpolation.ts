@@ -3,6 +3,7 @@ import { imageHeader } from './image-sequence';
 import { readDataUrl } from '$lib/editor/importer';
 import { type GeneratedPair, type InterpolationPreview, type InterpolationRequest } from '$lib/editor/interpolation';
 import type { MotionMatch, Pixels } from '$lib/anim/interpolation';
+import type { FlowReport } from '$lib/anim/optical-flow';
 
 const abortError = () => new DOMException('Interpolation cancelled', 'AbortError');
 function check(signal: AbortSignal) { if (signal.aborted) throw abortError(); }
@@ -38,7 +39,7 @@ async function sourceFrame(r: InterpolationRequest, index: number, signal: Abort
   const preview = await abortable(canvasBlob(canvas).then(readDataUrl), signal);
   return { pixels: { width: r.width, height: r.height, data: pixels.data }, preview };
 }
-function workerPair(from: Pixels, to: Pixels, r: InterpolationRequest, signal: AbortSignal, progress: (text: string) => void, span: number): Promise<{ frames: Pixels[]; match: MotionMatch }> {
+function workerPair(from: Pixels, to: Pixels, r: InterpolationRequest, signal: AbortSignal, progress: (text: string) => void, span: number): Promise<{ frames: Pixels[]; match: MotionMatch; flow?: FlowReport }> {
   check(signal);
   return new Promise((resolve, reject) => {
     let worker: Worker;
@@ -51,13 +52,13 @@ function workerPair(from: Pixels, to: Pixels, r: InterpolationRequest, signal: A
     worker.onerror = () => { finish(); reject(new Error('The local worker failed. Try a smaller preview; no project changes were applied.')); };
     worker.onmessage = (event) => {
       const message = event.data;
-      if (message.type === 'progress') { progress(`Generating ${message.done} of ${message.total} frames…`); return; }
+      if (message.type === 'progress') { progress(message.stage ?? `Generating ${message.done} of ${message.total} frames…`); return; }
       finish();
       if (message.type === 'complete') resolve(message);
       else reject(new Error(message.error ?? 'Local interpolation failed.'));
     };
     const times = Array.from({ length: r.options.count }, (_, j) => r.options.timing === 'keep' ? Math.round((j + 1) * span / (r.options.count + 1)) / span : (j + 1) / (r.options.count + 1));
-    worker.postMessage({ from, to, count: r.options.count, mode: r.options.mode, range: r.options.range, times }, [from.data.buffer as ArrayBuffer, to.data.buffer as ArrayBuffer]);
+    worker.postMessage({ from, to, count: r.options.count, mode: r.options.mode, range: r.options.range, times, flowQuality:r.options.flowQuality }, [from.data.buffer as ArrayBuffer, to.data.buffer as ArrayBuffer]);
   });
 }
 async function generateRun(r: InterpolationRequest, signal: AbortSignal, onprogress: (text: string) => void = () => {}): Promise<InterpolationPreview> {
@@ -105,7 +106,7 @@ async function generateRun(r: InterpolationRequest, signal: AbortSignal, onprogr
       if (outputBytes > 32 * 1024 * 1024) throw new Error('Generated images exceed 32 MiB. Use Fast detail or fewer frames.');
       await abortable(new Promise<void>((resolve) => setTimeout(resolve, 0)), signal);
     }
-    pairs.push({ index, frames, fromPreview: from.preview, toPreview: to.preview, match: generated.match });
+    pairs.push({ index, frames, fromPreview: from.preview, toPreview: to.preview, match: generated.match, ...(generated.flow?{flow:generated.flow}:{}) });
   }
   check(signal);
   return { request: r, pairs, elapsed: performance.now() - started };
