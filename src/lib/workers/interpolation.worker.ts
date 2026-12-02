@@ -1,14 +1,14 @@
 /// <reference lib="webworker" />
 import { blendIntermediate, matchTranslation, preparePair, type InterpolationMode, type Pixels } from '$lib/anim/interpolation';
-import { prepareLocalFlow, warpLocalFlow, type FlowQuality } from '$lib/anim/optical-flow';
+import { prepareLocalFlow, warpLocalFlow, type FlowOptions, type FlowQuality } from '$lib/anim/optical-flow';
 const scope = self as unknown as DedicatedWorkerGlobalScope;
-scope.onmessage = (event: MessageEvent<{ from: Pixels; to: Pixels; count: number; mode: InterpolationMode; range: number; times: number[]; flowQuality?: FlowQuality; contentBounds?:boolean }>) => {
+scope.onmessage = (event: MessageEvent<{ from: Pixels; to: Pixels; count: number; mode: InterpolationMode; range: number; times: number[]; flowQuality?: FlowQuality; contentBounds?:boolean; poseModel?:FlowOptions['poseModel'];overlap?:FlowOptions['overlap'];detailLock?:FlowOptions['detailLock'] }>) => {
   try {
     const { from, to, count, mode, range, times, flowQuality } = event.data;
     if (!Number.isInteger(count) || count < 1 || count > 8 || !['motion','dissolve','flow'].includes(mode) || times?.length !== count || times.some((t, i) => !Number.isFinite(t) || t <= 0 || t >= 1 || (i > 0 && t <= times[i - 1]))) throw new Error('Use 1–8 in-betweens per pair.');
     const pair = preparePair(from, to);
     scope.postMessage({type:'progress',done:0,total:count,stage:mode==='flow'?'Tracking local motion in both directions…':'Matching rigid motion…'});
-    const flow=mode==='flow'?prepareLocalFlow(pair,range,flowQuality,{contentBounds:event.data.contentBounds===true}):undefined;
+    const flow=mode==='flow'?prepareLocalFlow(pair,range,flowQuality,{contentBounds:event.data.contentBounds===true,poseModel:event.data.poseModel,overlap:event.data.overlap,detailLock:event.data.detailLock}):undefined;
     const match=flow ? {dx:0,dy:0,error:flow.report.error,mismatch:1-flow.report.coverage,localMismatch:1-flow.report.localCoverage,reliable:flow.report.reliable} : matchTranslation(pair,range);
     if(flow&&!flow.report.reliable){
       const r=flow.report;

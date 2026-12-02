@@ -5,12 +5,12 @@ import { makeAsset } from '$lib/core/assets';
 import { newId } from '$lib/core/ids';
 import { isLayerLocked, isLayerShown } from '$lib/anim/timeline';
 import { INTERPOLATION_LIMITS, type InterpolationMode, type MotionMatch } from '$lib/anim/interpolation';
-import type { FlowQuality, FlowReport } from '$lib/anim/optical-flow';
+import type { FlowQuality, FlowReport, FlowOptions } from '$lib/anim/optical-flow';
 import { documentSessionToken } from '$lib/io/files';
 import { editor, docVersion, makeLayer } from './editor';
 import { focusArtwork } from './image-sequence';
 
-export interface InterpolationOptions {
+export interface InterpolationOptions extends Pick<FlowOptions,'poseModel'|'overlap'|'detailLock'> {
   start: number; pairs: number; count: number; side: 256 | 512;
   range: number; mode: InterpolationMode; timing: 'keep' | 'extend'; flowQuality?: FlowQuality; background?: 'none'|'border';
 }
@@ -44,6 +44,9 @@ export function planInterpolation(doc: Doc, layerId: string, options: Interpolat
   if (!Number.isInteger(options.count) || options.count < 1 || options.count > INTERPOLATION_LIMITS.perPair || options.count * options.pairs > INTERPOLATION_LIMITS.outputs ||
       ![256, 512].includes(options.side) || !['motion','dissolve','flow'].includes(options.mode) || !['keep','extend'].includes(options.timing) ||
       (options.flowQuality !== undefined && !['strict','balanced'].includes(options.flowQuality)) ||
+      (options.poseModel !== undefined && !['standard','wide'].includes(options.poseModel)) ||
+      (options.overlap !== undefined && !['blend','sharp'].includes(options.overlap)) ||
+      (options.detailLock !== undefined && ![0,.25,.4].includes(options.detailLock)) ||
       (options.background !== undefined && !['none','border'].includes(options.background)) ||
       !Number.isFinite(options.range) || options.range < 0 || options.range > 0.4) throw new Error('Use 1–8 in-betweens per pair, at most 24 generated frames, with a supported detail setting.');
   if (layer.keyframes.length + options.count * options.pairs > 1000) throw new Error('A result sequence can contain at most 1000 artwork frames.');

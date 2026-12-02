@@ -2,7 +2,7 @@
 // Only mutually matched, shape-verified regions can override a noisy patch field.
 import type { PreparedPair } from './interpolation';
 type Raster=PreparedPair['a'];
-export interface RegionMotion { cx:number;cy:number;tx:number;ty:number;angle:number }
+export interface RegionMotion { cx:number;cy:number;tx:number;ty:number;angle:number; pivotX?:number;pivotY?:number }
 interface Region { pixels:number[];color:number[];cx:number;cy:number;angle:number;elongation:number }
 export interface Regions { labels:Int32Array; motions:Map<number,RegionMotion> }
 const difference=(a:ArrayLike<number>,ai:number,b:ArrayLike<number>,bi:number)=>{
@@ -55,7 +55,7 @@ function overlap(a:Region,b:Region,labels:Int32Array,id:number,m:RegionMotion,wi
  }
  return hits/a.pixels.length;
 }
-export function matchRegions(a:Raster,b:Raster,range:number):{forward:Regions;backward:Regions;count:number}{
+export function matchRegions(a:Raster,b:Raster,range:number,wide=false):{forward:Regions;backward:Regions;count:number}{
  const from=components(a),to=components(b),ab=matches(from.regions,to.regions,Math.min(a.width,a.height)*range),ba=matches(to.regions,from.regions,Math.min(a.width,a.height)*range);
  const forward:Regions={labels:from.labels,motions:new Map()},backward:Regions={labels:to.labels,motions:new Map()};
  for(let i=0;i<ab.length;i++){
@@ -63,8 +63,25 @@ export function matchRegions(a:Raster,b:Raster,range:number):{forward:Regions;ba
   const f=motion(from.regions[i],to.regions[j]),r=motion(to.regions[j],from.regions[i]);
   const limit=Math.min(a.width,a.height)*range+1,cos=Math.cos(f.angle),sin=Math.sin(f.angle);
   if(from.regions[i].pixels.some(p=>{const x=p%a.width-f.cx,y=Math.floor(p/a.width)-f.cy;return Math.abs(f.tx+(cos-1)*x-sin*y)>limit||Math.abs(f.ty+sin*x+(cos-1)*y)>limit;}))continue;
-  if(Math.abs(f.angle)>Math.PI/4||overlap(from.regions[i],to.regions[j],to.labels,j,f,a.width,a.height)<.88||overlap(to.regions[j],from.regions[i],from.labels,i,r,a.width,a.height)<.88)continue;
+  const maxAngle=wide?75*Math.PI/180:Math.PI/4,minimumOverlap=wide?.92:.88;
+  if(Math.abs(f.angle)>maxAngle||overlap(from.regions[i],to.regions[j],to.labels,j,f,a.width,a.height)<minimumOverlap||overlap(to.regions[j],from.regions[i],from.labels,i,r,a.width,a.height)<minimumOverlap)continue;
+  if(wide){rotationPivot(f,a.width,a.height);rotationPivot(r,a.width,a.height);}
   forward.motions.set(i,f);backward.motions.set(j,r);
  }
  return {forward,backward,count:forward.motions.size};
+}
+
+// A rigid transform's finite rotation centre gives a curved centroid path. It is an
+// estimated image-space pivot, not a semantic shoulder/joint or a recovered skeleton.
+export function rotationPivot(m:RegionMotion,width:number,height:number):void {
+ if(Math.abs(m.angle)<2*Math.PI/180)return;
+ const c=Math.cos(m.angle),s=Math.sin(m.angle),a=1-c,d=a*a+s*s;
+ const u=m.cx+m.tx-c*m.cx+s*m.cy,v=m.cy+m.ty-s*m.cx-c*m.cy;
+ const x=(a*u-s*v)/d,y=(s*u+a*v)/d;
+ if(Number.isFinite(x)&&Number.isFinite(y)&&Math.hypot(x-m.cx,y-m.cy)<=2*Math.hypot(width,height)){m.pivotX=x;m.pivotY=y;}
+}
+export function regionPosition(m:RegionMotion,x:number,y:number,t:number):[number,number]{
+ const c=Math.cos(m.angle*t),s=Math.sin(m.angle*t);
+ const px=m.pivotX??m.cx,py=m.pivotY??m.cy;
+ return [px+c*(x-px)-s*(y-py)+(m.pivotX===undefined?m.tx*t:0),py+s*(x-px)+c*(y-py)+(m.pivotY===undefined?m.ty*t:0)];
 }

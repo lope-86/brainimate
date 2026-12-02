@@ -82,6 +82,25 @@ check imported a duplicate store without `.ts`; another treated asynchronous rea
 incorrectly. The harness now polls resolved state and verifies actual stored payloads.
 These are desktop Chromium crash simulations, not proof of Safari OS-kill durability.
 
+## 3. Motion-aware pose prototypes
+
+Preserved Phase 3B defaults and added opt-in Wide arcs (75° limit, stricter 92%
+reciprocal shape overlap, estimated rigid rotation center), Sharp ownership for
+crossing colors and a fixed unchanged upper-detail lock. No hidden anatomy or face
+repair is generated. See PHASE_3C_MOTION_RESEARCH.md for the algorithm and limitations.
+
+**14 focused motion tests PASS**: independent 70° arm midpoint beats dissolve;
+opaque crossing-color ownership; exact endpoints/fixed upper detail; changed protected
+face rejection; missing-part rejection; all previous local-flow tests. Original shaded
+anime-style walking fixtures include connected outlines, hair/iris detail and shading;
+four independently rendered midpoints are measured and exact unchanged face/background
+checks pass. Running/action stress poses explicitly reject under Strict matching.
+Those rejections are safeguards, not successful reconstruction. No production anime
+artwork or the user's actual pair was available; the original procedural studies are
+limited evidence. On one shaded pair, flow MSE 287.50 versus dissolve 208.41 exposed
+worse spatial accuracy despite less double exposure. Visual review remains required.
+No third-party artwork, model weights or dependency was added; repository MIT applies.
+
 ## Remaining implementation
 
-Steps 3–5 and final validation are in progress. No new physical iPhone PASS is claimed.
+Steps 4–5 and final validation are in progress. No new physical iPhone PASS is claimed.

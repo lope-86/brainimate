@@ -87,7 +87,7 @@ function workerPair(from: Pixels, to: Pixels, r: InterpolationRequest, signal: A
       else reject(new Error(message.error ?? 'Local interpolation failed.'));
     };
     const times = Array.from({ length: r.options.count }, (_, j) => r.options.timing === 'keep' ? Math.round((j + 1) * span / (r.options.count + 1)) / span : (j + 1) / (r.options.count + 1));
-    worker.postMessage({ from, to, count: r.options.count, mode: r.options.mode, range: r.options.range, times, flowQuality:r.options.flowQuality, contentBounds:r.options.background==='border' }, [from.data.buffer as ArrayBuffer, to.data.buffer as ArrayBuffer]);
+    worker.postMessage({ from, to, count: r.options.count, mode: r.options.mode, range: r.options.range, times, flowQuality:r.options.flowQuality, contentBounds:r.options.background==='border', poseModel:r.options.poseModel,overlap:r.options.overlap,detailLock:r.options.detailLock }, [from.data.buffer as ArrayBuffer, to.data.buffer as ArrayBuffer]);
   });
 }
 async function generateRun(r: InterpolationRequest, signal: AbortSignal, onprogress: (text: string) => void = () => {}): Promise<InterpolationPreview> {

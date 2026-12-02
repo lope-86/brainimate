@@ -21,6 +21,7 @@
   let mode = $state<InterpolationMode>('motion'), timing = $state<'keep' | 'extend'>('keep'), range = $state(0.25);
   let flowQuality = $state<'strict'|'balanced'>('strict');
   let background = $state<'none'|'border'>('none');
+  let poseModel=$state<'standard'|'wide'>('standard'),overlap=$state<'blend'|'sharp'>('blend'),detailLock=$state<0|.25|.4>(0);
   let busy = $state(false), progress = $state(''), error = $state(''), notice = $state(''), reviewed = $state(false);
   let preview = $state.raw<InterpolationPreview | null>(null);
   let selectedPair = $state(0), tick = $state(0), playing = $state(false);
@@ -29,7 +30,7 @@
   let generation = 0;
   const layers = $derived.by(() => { void $docVersion; return editor.doc.layers.filter(l => l.type === 'normal' && l.imageSequence?.version === 1); });
   const source = $derived(layers.find(l => target ? l.id === target : l.id === (layerId || $activeLayer) && l.visible) ?? layers.find(l => l.visible) ?? layers[0]);
-  const options: InterpolationOptions = $derived({ start, pairs, count, side, mode, timing, range, flowQuality, background });
+  const options: InterpolationOptions = $derived({ start, pairs, count, side, mode, timing, range, flowQuality, background, poseModel, overlap, detailLock });
   const stale = $derived.by(() => {
     void $docVersion;
     return !!preview && (!currentInterpolation(preview.request) || preview.request.layerId !== source?.id || JSON.stringify(options) !== JSON.stringify(preview.request.options));
@@ -92,6 +93,9 @@
       <button class="btn" disabled={busy} onclick={()=>{close();openExample('interpolation-motion.brainimate');}}>Open motion demo</button>
       <button class="btn" disabled={busy} onclick={()=>{close();openExample('interpolation-expression.brainimate');}}>Open expression stress demo</button>
       <button class="btn" disabled={busy} onclick={()=>{close();openExample('interpolation-pose.brainimate');}}>Open limb motion demo</button>
+      <button class="btn" disabled={busy} onclick={()=>{close();openExample('interpolation-anime-walk.brainimate');}}>Open shaded walk study</button>
+      <button class="btn" disabled={busy} onclick={()=>{close();openExample('interpolation-anime-run.brainimate');}}>Open running stress study</button>
+      <button class="btn" disabled={busy} onclick={()=>{close();openExample('interpolation-anime-action.brainimate');}}>Open action stress study</button>
       <button class="btn" onclick={undo} disabled={busy || !$historyState.canUndo}>Undo</button>
       <button class="btn" onclick={redo} disabled={busy || !$historyState.canRedo}>Redo</button>
     </div>
@@ -111,6 +115,12 @@
         <div class="field"><span>Source border handling</span><SelectField label="Source border handling" disabled={busy} value={background} options={[{value:'none',label:'Keep source rendering unchanged'},{value:'border',label:'Extend verified source border · Opt-in'}]} onchange={v=>(background=v as typeof background)} /></div>
         <p class="hint">Square images on a wide or tall scene can leave mixed opaque/transparent bars. Opt-in padding extends a verified flat source edge outside the transformed image, keeping originals and interior transparency. It does not remove detailed backgrounds. Generated copies can have an extended background; review edges and other layers.</p>
         <div class="field"><span>Local matching</span><SelectField label="Local matching" disabled={busy} value={flowQuality} options={[{value:'strict',label:'Strict · reject more uncertain motion'},{value:'balanced',label:'Balanced · allow more mismatch; inspect closely'}]} onchange={v=>(flowQuality=v as typeof flowQuality)} /></div>
+        <div class="settings">
+          <div class="field"><span>Region motion</span><SelectField label="Region motion" disabled={busy} value={poseModel} options={[{value:'standard',label:'Standard · Phase 3B'},{value:'wide',label:'Wide arcs · Opt-in prototype (up to 75°)'}]} onchange={v=>(poseModel=v as typeof poseModel)} /></div>
+          <div class="field"><span>Crossing colors</span><SelectField label="Crossing colors" disabled={busy} value={overlap} options={[{value:'blend',label:'Standard coverage'},{value:'sharp',label:'Sharp ownership · Opt-in (no depth inference)'}]} onchange={v=>(overlap=v as typeof overlap)} /></div>
+          <div class="field"><span>Unchanged detail lock</span><SelectField label="Unchanged detail lock" disabled={busy} value={String(detailLock)} options={[{value:'0',label:'Off'},{value:'0.25',label:'Top 25% · must match exactly'},{value:'0.4',label:'Top 40% · must match exactly'}]} onchange={v=>(detailLock=Number(v) as typeof detailLock)} /></div>
+        </div>
+        <p class="hint">Wide arcs require stricter shape overlap and estimate image-space pivots, not a skeleton. Sharp ownership avoids mixing crossing colors but can choose the wrong front limb. Detail lock keeps only unchanged foreground in the selected top area; moving faces are rejected, and a passing limb can still be occluded incorrectly. Review all frames.</p>
         <p class="hint">Tracks patches in both directions at up to 128px. Verified solid-color regions rotate as pieces to reduce tearing; other areas use local flow. Selects one source where warped colors disagree. Missing parts, repeated patterns and large pose changes can still fail or switch abruptly. There is no face detector.</p>
       {/if}
       <div class="field"><span>Result timing</span><SelectField label="Result timing" disabled={busy} value={timing} options={[{value:'keep',label:'Keep source endpoint times and total duration'},{value:'extend',label:'Extend result · add new ticks after source holds'}]} onchange={v=>(timing=v as typeof timing)} /></div>

@@ -1,0 +1,1 @@
+Original procedural shaded anime-style fixtures, code and PNGs: repository MIT license. No third-party character/artwork or model weights. Walk/run/action are controlled tests, not physical iPhone results or proof of semantic pose recovery. Midpoints rendered independently from the fixture motion function.
