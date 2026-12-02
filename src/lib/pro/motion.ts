@@ -37,19 +37,28 @@ function setAngle(a:Actor,pose:Pose,role:CharacterRole,radians:number){const b=r
 function footMotion(t:number,from:number,to:number,start:number,end:number,lift:number):Vec{const u=Math.max(0,Math.min(1,(t-start)/(end-start)));return{x:from+(to-from)*smooth(u),y:-lift*Math.sin(Math.PI*u)**2};}
 export function proActorPose(a:Actor,t:number,kind:ProMotionKind,amount:number,reactor=false):{pose:Pose;contacts:{bone:string;target:Vec}[];ikError:number}{
  const {rig,unit:u,direction:dir}=a,base=poseAt(rig,0),pose:Pose=Object.fromEntries(rig.bones.map(b=>[b.id,{...poseOf(base,b.id)}])),hip=roleBone(rig,'hip'),legL=limbChain(rig,'Leg','L'),root=poseOf(base,hip.id),contacts:{bone:string;target:Vec}[]=[];
- let x=0,y=5*u,lean=0,phase=0;const move=amount/.7;
+ let x=0,y=5*u,lean=0,phase=0,chest=0;const move=amount/.7;
  const curve=(times:number[],values:number[])=>monotoneValue(times,values,t);
  if(kind==='action'){
   x=(reactor?curve([0,.2,.27,.34,.44,.53,.61,.7,.82,1],[0,0,-8,-14,0,15,17,7,0,0]):curve([0,.1,.18,.25,.32,.4,.5,.58,.66,.8,1],[0,-5,14,40,39,15,5,-6,-9,0,0]))*u*move*dir;
   y+=(reactor?curve([0,.25,.32,.4,.54,.64,.78,1],[0,0,3,0,5,1,0,0]):curve([0,.12,.22,.3,.4,.54,.63,.8,1],[0,3,4,1,0,8,8,0,0]))*u*move;
   lean=(reactor?curve([0,.25,.31,.38,.51,.6,.7,1],[0,0,-10,-3,8,-5,0,0]):curve([0,.12,.23,.3,.4,.53,.61,.72,1],[0,-3,8,5,0,-12,-8,0,0]))*Math.PI/180*dir*move;
+  // Load through the pelvis before the front foot moves, then let the chest
+  // follow a beat later. Feet still use the same scene-space contact targets.
+  const load=reactor?curve([0,.37,.43,.51,.59,.68,.76,1],[0,0,4,6,0,3,0,0]):curve([0,.055,.115,.19,.255,.34,.41,.5,.57,.68,.8,1],[0,0,7,4,0,3,0,0,4,0,0,0]);
+  y+=load*u*move;
+  chest=(reactor?curve([0,.25,.3,.39,.47,.57,.65,.75,1],[0,0,-8,0,-6,7,3,0,0]):curve([0,.075,.135,.205,.265,.32,.4,.53,.62,.75,1],[0,0,-9,-3,10,4,0,-6,-3,0,0]))*Math.PI/180*dir*move;
  }else if(kind==='walk'||kind==='run'){
   phase=t*(kind==='run'?5:3);x=phase*(kind==='run'?26:16)*u*amount*dir;y-=u*(kind==='run'?2:1)*Math.cos(phase*4*Math.PI);lean=(kind==='run'?6:2)*Math.PI/180*dir;
  }else if(kind==='jump'){
   const crouch=Math.sin(Math.PI*Math.min(1,t/.18)/2)*9*u*amount;
   if(t<.18)y+=crouch;else if(t<.78){const q=(t-.18)/.6;y+=9*u*amount*(1-ramp(q,0,.15))-55*u*amount*4*q*(1-q);}else y+=Math.sin((t-.78)/.22*Math.PI)*12*u*amount;
  }
- pose[hip.id]={...root,x:root.x+x,y:root.y+y,scale:1};setAngle(a,pose,'body',poseOf(base,roleBone(rig,'body').id).rotation+lean);setAngle(a,pose,'head',poseOf(base,roleBone(rig,'head').id).rotation-lean*.85);
+ pose[hip.id]={...root,x:root.x+x,y:root.y+y,scale:1};
+ setAngle(a,pose,'body',poseOf(base,roleBone(rig,'body').id).rotation+lean);
+ if(kind==='action')setAngle(a,pose,'chest',poseOf(base,roleBone(rig,'chest').id).rotation+chest);
+ // Keep the face readable while the shoulder line moves independently.
+ setAngle(a,pose,'head',poseOf(base,roleBone(rig,'head').id).rotation-lean*.85-chest*.72);
  let ikError=0;
  const solve=(part:'Arm'|'Leg',side:'L'|'R',target:Vec,contact=false)=>{
   const {lower}=limbChain(rig,part,side),out=solveChain(rig.bones,pose,lower.id,{x:lower.length,y:0},target,{limit:2,memo:{side:dir}});Object.assign(pose,out);
@@ -91,7 +100,12 @@ export function proActorPose(a:Actor,t:number,kind:ProMotionKind,amount:number,r
   if(kind==='action'){
    const strike=!reactor&&side==='R'?ramp(t,.19,.255)*(1-ramp(t,.29,.37)):0;
    const reaction=reactor?ramp(t,.275,.32)*(1-ramp(t,.33,.42)):0;
-   solve('Arm',side,{x:origin.x+dir*reach*(.42+.47*strike),y:origin.y+reach*(.17+.1*reaction)+(side==='L'?7*u:0)});
+   const windup=!reactor&&side==='R'?ramp(t,.08,.15)*(1-ramp(t,.165,.22)):0;
+   const brace=reactor?ramp(t,.215,.285)*(1-ramp(t,.34,.43)):0;
+   const balance=reactor?ramp(t,.465,.55)*(1-ramp(t,.62,.71)):0;
+   const guard=side==='L'?.11*strike+.1*balance:0;
+   solve('Arm',side,{x:origin.x+dir*reach*(.42+.47*strike-.29*windup-.1*brace-guard),
+    y:origin.y+reach*(.17+.1*reaction+.08*windup-.15*brace+.12*balance)+(side==='L'?7*u:0)});
   }else{
    const swing=Math.sin(phase*2*Math.PI+(side==='L'?Math.PI:0));setAngle(a,pose,`upperArm${side}`,(kind==='run'?27:15)*Math.PI/180*swing*amount*dir);setAngle(a,pose,`lowerArm${side}`,-(kind==='run'?60:12)*Math.PI/180*dir);
   }
