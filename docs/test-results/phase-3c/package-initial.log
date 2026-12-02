@@ -1,0 +1,6 @@
+
+> brainimate@1.0.0 package:anime-motion /workspace/brainimate
+> node scripts/iphone-build.js --phase-3c
+
+PASS: 17 shipped packages covered, all 19 fonts verified, complete matching Mediabunny source verified.
+Prepared artifacts/brainimate-phase-3c-iphone-test.zip (1832430 bytes), with per-file SHA256SUMS.txt. No upload or deployment performed.

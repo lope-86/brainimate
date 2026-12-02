@@ -181,3 +181,51 @@ matching Mediabunny source. Packaging/publication verification is recorded below
 No Phase 3C physical iPhone test is marked PASS. The user's actual anime sources,
 Safari Files/Downloads, OS-kill durability, memory/heat/performance and visual
 acceptance still need the checklist in PHASE_3C_IPHONE_TEST.md.
+
+
+## Publication and retained evidence
+
+Login-free HTTPS **Phase 3C version 1**:
+https://brainimate-phase-3c.gwolajuh863.chatgpt.site/editor
+
+Published with the approved public audience using Sites. Anyone with this URL can
+access the application; user artwork stays browser-local unless separately shared.
+The live editor generated 32 intermediates, showed 37 continuous steps / 3.083 sec,
+current committed-project checkpoint status, and working 0.5× play/pause controls.
+Its displayed 26.96s generation time is another cloud Chrome observation, not an
+actual iPhone benchmark. The staged preview was left unapplied for review.
+
+**132 anonymous HTTPS requests PASS**: canonical application/legal routes, all
+runtime JS/CSS/module worker, fonts, package/font/source notices and old/new demos
+return 200, without cookies/credentials or redirects, with exact verified build
+bytes. The custom 404 artifact is excluded from successful-route checks; all 133
+static files were independently verified in the portable archive. Initial verification
+used literal .html paths (which the host canonicalizes) and a different default
+request User-Agent for the old-preview comparison; those harness requests failed.
+Canonical paths and the same explicit non-authenticated test header completed the
+checks. Hosting may apply ordinary traffic filtering independently of app login.
+
+Publication is pinned to app/retest commit `b8d072c469016a4e322443f773821840d46c356c`,
+Site source `b09dfe2553500574246b63eea9286647e9b6f766`, saved version
+`appgprj_6b0fadb69f6481918a8a3ead1a76ee21~appgver_8e7c847e051081918f83a957ec94388c`,
+deployment `appgdep_6b0faec57f20819186b87758132b0693`. Full byte-check receipt:
+PHASE_3C_PREVIEW_VERIFICATION.json. Baseline/final command output and 13 browser
+suite logs are retained in test-results/phase-3c/. Later commits contain delivery
+records only; app/build files are unchanged.
+
+The previous Phase 3B URL remains
+https://brainimate-phase-3.gwolajuh863.chatgpt.site/editor ; its editor HTML still
+matches the prior verified Site checkout. Prior Phase 1/2/3B branches and GitHub
+main keep their original heads. Draft review: https://github.com/lope-86/brainimate/pull/4
+(base Phase 3B). No merge was performed.
+
+Different preview origins have separate local storage. **Download a project from
+the old preview and open it in the new one**; the new origin cannot recover old
+origin artwork or recovery copies. Keep the old link and exported files.
+
+License packaging PASS: 17 shipped packages covered, all 19 fonts and complete
+matching Mediabunny source verified. Initial portable archive SHA256:
+`f2f508bf1f6e45706c0c988ff5614e1c99fd5af7ba02e9b0025d1013e6fc77dd` (before delivery-record
+refresh). A refreshed archive/sidecar includes the completed records; its sidecar
+is authoritative. Prior Phase 3B archive SHA256 remains
+`406df22bd82788218409dcd1c1d142afdc31df613d161104740dfdb4477abe18`.

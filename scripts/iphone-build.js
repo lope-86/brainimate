@@ -53,7 +53,7 @@ if (phase3b) for (const file of ['PHASE_3B_RESULTS.md','PHASE_3B_IPHONE_TEST.md'
   assert(existsSync(`docs/${file}`), `Missing Phase 3B record ${file}`);
   entries[file] = [new Uint8Array(readFileSync(`docs/${file}`)), { mtime: new Date('2026-01-01T00:00:00Z') }];
 }
-if(phase3c)for(const file of ['PHASE_3C_TASK.md','PHASE_3C_RESULTS.md','PHASE_3C_IPHONE_TEST.md','PHASE_3C_MOTION_RESEARCH.md','phase-3c-quality.png']){
+if(phase3c)for(const file of ['PHASE_3C_TASK.md','PHASE_3C_RESULTS.md','PHASE_3C_IPHONE_TEST.md','PHASE_3C_MOTION_RESEARCH.md','PHASE_3C_PREVIEW_VERIFICATION.json','phase-3c-quality.png']){
  assert(existsSync(`docs/${file}`),`Missing Phase 3C record ${file}`);entries[file]=[new Uint8Array(readFileSync(`docs/${file}`)),{mtime:new Date('2026-01-01T00:00:00Z')}];
 }
 entries['SHA256SUMS.txt'] = [new TextEncoder().encode(sums.join('\n') + '\n'), { mtime: new Date('2026-01-01T00:00:00Z') }];
