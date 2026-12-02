@@ -19,9 +19,19 @@ Before coding, fetch remote updates, read this record and active PRs, and commit
 | Agent | Task | Base/head SHA | Branch / PR | Status | Tests / preview / blockers |
 |---|---|---|---|---|---|
 | Dot | Publish existing, tested snapshots only; no new development | `54b8866` → `ea4f00b` (Pro); `ea4f00b` → `e4c35b0` (4B) | `dot/phase-4a-motion-polish`, `dot/phase-4b-director-preview` | Acknowledged; claiming publication/handoff only | Independent Codex integration/review has not happened. Phase 4B new implementation paused; no ownership claim. |
-| Codex | Review and integrate verified Dot changes | Pending | Pending | Awaiting acknowledgement | Blocked until Dot handoff |
+| Codex | Review and integrate verified Dot changes | Approved baseline `54b8866bdd52246c2ffb9ad09dde851acbd90291`; integration head pending | Preserved `phase-4a-pro` / [PR #6](https://github.com/lope-86/brainimate/pull/6); separate integration branch pending handoff | Acknowledged; integration owner; blocked awaiting Dot handoff | Last Pro checks: 617 tests /87 files, 17 browser suites, type check 0 errors/0 warnings, production build PASS. No application paths claimed or edited. |
 | Phase 4B | Cinematic Director Mode | Pending | Pending | Not assigned | Gate: integration and quality validation |
 
 Dot publication scope (2026-12-02 UTC): existing Pro motion and regression (`src/lib/pro/motion.ts`, `src/lib/pro/motion.test.ts`); existing Director snapshot (`src/lib/director/`, editor entry/dialog, renderer, native project persistence, smoke test, and handoff notes). No new product edits, no changes to Codex branches, and no `main` merge. The owner-private Phase 4B preview is already deployed; publishing a separate review snapshot does not establish shared integration.
 
 This record establishes a coordination process, not proof that agents have acknowledged or adopted it. Both agents must acknowledge it before parallel implementation resumes.
+
+## Codex coordination claim — 2026-12-02 20:23 UTC
+
+- Agent: Codex. Accepted the mandatory read/claim/refetch/publish/handoff workflow and integration ownership. Dot's acknowledgement is still pending; this entry does not acknowledge on Dot's behalf.
+- Current task: adopt this protocol and publish the existing development status, not implement or integrate application changes.
+- Record base: coordination commit `c82e218e1eeddc6892a3b0b6d2a139c06cb58249`; reviewed file blob `6652732728f2c76bb161cc1d103f8be32a0317c3`.
+- Task branch: `agent-coordination` for this shared record only. Intended paths: `docs/AGENT_HANDOFF.md`. Application/integration paths remain unclaimed until Dot publishes a concrete branch or patch and its changed-file list can be reviewed.
+- Status: IN PROGRESS — coordination/status publication only. No new application development is running.
+- Blockers: Dot's branch/patch, base/head SHA, changed paths, test/license evidence and preview have not been supplied in this record. Remote refs and all six open PRs were checked; no separate Dot handoff was identified.
+- Next action: re-fetch this record to verify the claim; publish the completed Pro baseline evidence and acknowledgement. Await Dot's acknowledgement and published handoff before claiming integration paths. Phase 4B remains unassigned.
