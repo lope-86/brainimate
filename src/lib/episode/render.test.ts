@@ -1,0 +1,11 @@
+import {beforeEach,afterEach,it,expect,vi} from 'vitest';
+import {makeDoc} from '$lib/editor/editor';
+import {setLibrary,currentLibrary} from '$lib/render/frame';
+import {prepareExport,frameCanvas} from '$lib/io/render';
+import {makeEpisode} from './model';
+import {prepareEpisodeRenderer} from './render';
+vi.mock('$lib/io/render',async original=>({...await original<typeof import('$lib/io/render')>(),prepareExport:vi.fn(),frameCanvas:vi.fn()}));
+beforeEach(()=>{vi.mocked(prepareExport).mockReset();vi.mocked(frameCanvas).mockReset();vi.mocked(frameCanvas).mockImplementation((doc,width,height)=>({canvas:{} as any,ctx:{} as any,width,height,draw(){setLibrary(doc.symbols);}}));vi.stubGlobal('document',{createElement:()=>({width:0,height:0,getContext:()=>({setTransform(){},fillRect(){},drawImage(){}})})});});
+afterEach(()=>vi.unstubAllGlobals());
+it('restores the latest library during async preparation and every draw, reusing one renderer between frames',async()=>{const doc=makeDoc(1920,1080,24);doc.layers[0].length=48;doc.episode=makeEpisode(doc);let live=doc.symbols,finish!:()=>void;vi.mocked(prepareExport).mockImplementation(async d=>{setLibrary(d.symbols);await new Promise<void>(r=>finish=r);});const pending=prepareEpisodeRenderer(doc,undefined,704,new AbortController().signal,()=>live);expect(currentLibrary()).toBe(live);live={newer:{id:'newer',name:'New project',kind:'graphic',layers:[]}};finish();const r=await pending;expect(r.width).toBe(704);r.draw(0);r.draw(1);expect(frameCanvas).toHaveBeenCalledOnce();expect(currentLibrary()).toBe(live);});
+it('aborts delayed decoding and restores the open project without installing a stale renderer',async()=>{const doc=makeDoc(100,100,24);doc.episode=makeEpisode(doc);let finish!:()=>void;vi.mocked(prepareExport).mockImplementation(()=>new Promise<void>(r=>finish=r));const c=new AbortController(),pending=prepareEpisodeRenderer(doc,undefined,704,c.signal,()=>doc.symbols);c.abort();await expect(pending).rejects.toMatchObject({name:'AbortError'});finish();expect(frameCanvas).not.toHaveBeenCalled();expect(currentLibrary()).toBe(doc.symbols);});

@@ -10,9 +10,11 @@ Do not request device retesting after each subphase.
 - 4A: native character profiles, controls and guarded motion studies implemented;
   automated/desktop results and limitations in PHASE_4A_RESULTS.md.
 - 4B: camera/director/shot tools implemented on `phase-4b-cinematic-director`;
-  automated and visual review records in PHASE_4B_RESULTS.md. Owner milestone
-  acceptance pending; physical device validation remains DEFERRED.
-- 4C: scene/episode/audio/lip-sync tools NOT IMPLEMENTED in this slice.
+  automated and visual review records in PHASE_4B_RESULTS.md. Owner approved
+  continuation to 4C; physical device validation remains DEFERRED.
+- 4C: native scenes, continuous episode, reusable assets, audio tracks, manual
+  mouth cues and scene/combined export implemented on the separate 4C branch.
+  Review records in PHASE_4C_RESULTS.md; physical validation remains DEFERRED.
 - 4D: final reliability/performance consolidation and physical acceptance PENDING.
 - Final 15–30s multi-shot/camera/synchronized-audio target NOT COMPLETE.
 

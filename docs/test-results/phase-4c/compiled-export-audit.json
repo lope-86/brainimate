@@ -1,0 +1,27 @@
+{
+  "combined-episode.webm": {
+    "frames": 432,
+    "seconds": "18.020000",
+    "video": "vp9",
+    "audio": [
+      "opus"
+    ],
+    "decoded": true
+  },
+  "individual-scene.webm": {
+    "frames": 144,
+    "seconds": "6.020000",
+    "video": "vp9",
+    "audio": [
+      "opus"
+    ],
+    "decoded": true
+  },
+  "individual-silent.mp4": {
+    "frames": 144,
+    "seconds": "6.000000",
+    "video": "h264",
+    "audio": [],
+    "decoded": true
+  }
+}

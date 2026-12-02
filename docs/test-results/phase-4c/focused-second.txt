@@ -1,0 +1,33 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/episode src/lib/io/project.test.ts src/lib/io/video.test.ts src/lib/core/assets.test.ts --testTimeout=30000 --maxWorkers=2
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+ ❯ src/lib/episode/workflow.test.ts (4 tests | 1 failed) 69ms
+   × reuses editable animation with new layer/item IDs while leaving the stored source unchanged 23ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/episode/workflow.test.ts > reuses editable animation with new layer/item IDs while leaving the stored source unchanged
+AssertionError: expected [ { id: 'nkb0x8rgsj', …(10) }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ src/lib/episode/workflow.test.ts:11:482
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 5 passed (6)
+      Tests  1 failed | 24 passed (25)
+   Start at  21:41:59
+   Duration  10.49s (transform 5.29s, setup 0ms, import 9.08s, tests 4.51s, environment 9ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

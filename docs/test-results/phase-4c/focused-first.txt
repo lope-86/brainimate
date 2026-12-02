@@ -1,0 +1,69 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/episode src/lib/io/project.test.ts src/lib/io/video.test.ts src/lib/core/assets.test.ts --testTimeout=30000 --maxWorkers=2
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+ ❯ src/lib/episode/workflow.test.ts (4 tests | 4 failed) 31ms
+   × preserves native edits across switches and undoes scene changes using existing history 18ms
+   × duplicates scene cues/audio independently, reorders complete scenes, and deletes atomically with Undo 1ms
+   × reuses editable animation with new layer/item IDs while leaving the stored source unchanged 8ms
+   × rejects asynchronous stale replacements and symbol editing without altering newer work 1ms
+ ❯ src/lib/episode/model.test.ts (7 tests | 1 failed) 2974ms
+   × retains originals used only by inactive scenes, library and audio in the native ZIP 44ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/episode/model.test.ts > retains originals used only by inactive scenes, library and audio in the native ZIP
+AssertionError: expected [ 'Picture', 'a22q1nsqq68h' ] to deeply equal ArrayContaining{…}
+
+- Expected
++ Received
+
+- ArrayContaining [
+-   "a20fny2j1o14",
++ [
++   "Picture",
+    "a22q1nsqq68h",
+  ]
+
+ ❯ src/lib/episode/model.test.ts:19:29
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  src/lib/episode/workflow.test.ts > preserves native edits across switches and undoes scene changes using existing history
+ FAIL  src/lib/episode/workflow.test.ts > duplicates scene cues/audio independently, reorders complete scenes, and deletes atomically with Undo
+ FAIL  src/lib/episode/workflow.test.ts > reuses editable animation with new layer/item IDs while leaving the stored source unchanged
+ FAIL  src/lib/episode/workflow.test.ts > rejects asynchronous stale replacements and symbol editing without altering newer work
+Error: [vitest] No "beginRecoverySession" export is defined on the "$lib/io/autosave" mock. Did you forget to return it from "vi.mock"?
+If you need to partially mock a module, you can use "importOriginal" helper inside:
+
+vi.mock(import("$lib/io/autosave"), async (importOriginal) => {
+  const actual = await importOriginal()
+  return {
+    ...actual,
+    // your mocked methods
+  }
+})
+
+ ❯ takeOver src/lib/io/files.ts:64:3
+     62| function takeOver(doc: Doc, fileHandle: FileSystemFileHandle | null, r…
+     63|   documentSession++;
+     64|   beginRecoverySession(restored);
+       |   ^
+     65|   textEditing.set(null);
+     66|   editor.loadDoc(doc);
+ ❯ Module.createDocument src/lib/io/files.ts:220:3
+ ❯ src/lib/episode/workflow.test.ts:8:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+
+ Test Files  2 failed | 4 passed (6)
+      Tests  5 failed | 20 passed (25)
+   Start at  21:39:12
+   Duration  11.53s (transform 7.93s, setup 0ms, import 12.98s, tests 3.43s, environment 5ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

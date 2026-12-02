@@ -1,0 +1,24 @@
+{
+  "mp4": {
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "frames": 432,
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "duration": "18.000000",
+    "bytes": 2101541,
+    "all_frames_and_audio_decode": true
+  },
+  "webm": {
+    "video_codec": "vp9",
+    "audio_codec": "opus",
+    "frames": 432,
+    "width": 640,
+    "height": 360,
+    "fps": 24,
+    "duration": "18.020000",
+    "bytes": 1798908,
+    "all_frames_and_audio_decode": true
+  }
+}

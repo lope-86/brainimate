@@ -36,6 +36,11 @@ export function usedAssets(doc: Doc): Set<string> {
   };
   eachItem(doc.layers, visit);
   for (const symbol of Object.values(doc.symbols)) eachItem(symbol.layers, visit);
+  for (const entry of [...(doc.episode?.scenes ?? []), ...(doc.episode?.library ?? [])]) {
+    eachItem(entry.content.layers, visit);
+    for (const symbol of Object.values(entry.content.symbols)) eachItem(symbol.layers, visit);
+  }
+  for (const clip of doc.episode?.audio ?? []) used.add(clip.asset);
   for (const asset of Object.values(doc.assets)) {
     if (asset.type === 'font' && families.has(asset.name)) used.add(asset.id);
   }

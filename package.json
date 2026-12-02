@@ -19,7 +19,8 @@
     "package:anime-motion": "node scripts/iphone-build.js --phase-3c",
     "package:characters": "node scripts/iphone-build.js --phase-4a",
     "package:pro": "node scripts/iphone-build.js --phase-4a-pro",
-    "package:director": "node scripts/iphone-build.js --phase-4b"
+    "package:director": "node scripts/iphone-build.js --phase-4b",
+    "package:episode": "node scripts/iphone-build.js --phase-4c"
   },
   "engines": {
     "node": ">=20"
