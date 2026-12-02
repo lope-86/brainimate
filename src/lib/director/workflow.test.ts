@@ -1,0 +1,18 @@
+import {beforeEach,it,expect,vi} from 'vitest';
+import {get} from 'svelte/store';
+import {editor} from '$lib/editor/editor';
+import {createDocument,saving} from '$lib/io/files';
+import {setGroup} from '$lib/stores/preferences';
+import {checkpointCommitted} from '$lib/io/autosave';
+import {saveBlob} from '$lib/io/save';
+import {parse} from '$lib/io/project';
+import {makeDirectorTrack} from './camera';
+import {captureDirector,currentDirector,applyDirector,saveDirectorCopy} from './workflow';
+vi.mock('$lib/io/save',async original=>({...await original<typeof import('$lib/io/save')>(),saveBlob:vi.fn()}));
+vi.mock('$lib/io/autosave',async original=>({...await original<typeof import('$lib/io/autosave')>(),checkpointCommitted:vi.fn(async()=>null)}));
+beforeEach(()=>{createDocument(640,360,24);setGroup('general',{autosave:false});saving.set(false);vi.mocked(saveBlob).mockReset();vi.mocked(checkpointCommitted).mockClear();});
+it('applies camera metadata as one project Undo step without altering artwork and checkpoints it',()=>{const before=editor.doc,r=captureDirector(),track=makeDirectorTrack(before),next=applyDirector(r,track);expect(editor.doc.layers).toBe(before.layers);expect(editor.doc.director).toEqual(track);expect(currentDirector(next)).toBe(true);expect(checkpointCommitted).toHaveBeenCalled();editor.undo();expect(editor.doc).toEqual(before);editor.redo();expect(editor.doc.director).toEqual(track);});
+it('rejects draft apply after a newer edit plus undo, replacement document or symbol editing',()=>{const r=captureDirector(),track=makeDirectorTrack(r.doc);editor.commit('Newer edit',d=>{d.name='New';});editor.undo();expect(()=>applyDirector(r,track)).toThrow(/changed/);const current=captureDirector();editor.editStack=[{} as any];expect(currentDirector(current)).toBe(false);editor.editStack=[];createDocument(640,360,24);expect(()=>applyDirector(current,track)).toThrow(/changed/);});
+it('locks overlapping saves, snapshots a draft copy without marking newer work clean, and releases the lock',async()=>{const r=captureDirector(),track=makeDirectorTrack(r.doc);let finish!:(r:any)=>void;vi.mocked(saveBlob).mockImplementation(()=>new Promise(resolve=>finish=resolve));const pending=saveDirectorCopy(r.doc,track,r);expect(get(saving)).toBe(true);await expect(saveDirectorCopy(r.doc,track,r)).rejects.toThrow(/progress/);const blob=vi.mocked(saveBlob).mock.calls[0][0] as Blob;const copy=await parse(blob);expect(copy.doc.director).toEqual(track);expect(r.doc.director).toBeUndefined();editor.commit('Keep newer edit',d=>{d.name='Newer';});finish({delivery:'download',fileName:'Draft.brainimate'});expect(await pending).toMatch(/Newer edits remain/);expect(editor.doc.name).toBe('Newer');expect(get(saving)).toBe(false);});
+it('reports picker cancellation and failure without discarding progress or keeping a save lock',async()=>{const r=captureDirector(),track=makeDirectorTrack(r.doc);vi.mocked(saveBlob).mockResolvedValue(null);expect(await saveDirectorCopy(r.doc,track,r)).toMatch(/cancelled/);expect(get(saving)).toBe(false);vi.mocked(saveBlob).mockRejectedValue(Error('Storage unavailable'));await expect(saveDirectorCopy(r.doc,track,r)).rejects.toThrow(/Storage/);expect(get(saving)).toBe(false);expect(editor.doc).toBe(r.doc);});
+it('rejects stale draft downloads before invoking a picker; isolated demo copies leave the live document intact',async()=>{const r=captureDirector(),track=makeDirectorTrack(r.doc);createDocument(128,128,24);const live=editor.doc;await expect(saveDirectorCopy(r.doc,track,r)).rejects.toThrow(/changed/);expect(saveBlob).not.toHaveBeenCalled();vi.mocked(saveBlob).mockResolvedValue({delivery:'download',fileName:'Demo.brainimate'});await saveDirectorCopy(r.doc,track);expect(editor.doc).toBe(live);});

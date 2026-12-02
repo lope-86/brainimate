@@ -1,0 +1,38 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+stdout | src/lib/anim/anime-quality.test.ts > original shaded anime-style feasibility fixtures > measures walking midpoints against independently rendered truth and keeps unchanged facial pixels
+SHADED_MIDPOINT {"pair":0,"flowMSE":209.06362915039062,"dissolveMSE":262.72862243652344,"coverage":0.9891195179109474}
+SHADED_MIDPOINT {"pair":1,"flowMSE":218.25296020507812,"dissolveMSE":262.72862243652344,"coverage":0.9891195179109474}
+SHADED_MIDPOINT {"pair":2,"flowMSE":287.50209045410156,"dissolveMSE":208.4073028564453,"coverage":0.9708079930495221}
+SHADED_MIDPOINT {"pair":3,"flowMSE":273.1192321777344,"dissolveMSE":208.4073028564453,"coverage":0.9708079930495221}
+
+ ❯ src/lib/anim/anime-quality.test.ts (2 tests | 1 failed) 12003ms
+     × measures walking midpoints against independently rendered truth and keeps unchanged facial pixels 7472ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/anim/anime-quality.test.ts > original shaded anime-style feasibility fixtures > measures walking midpoints against independently rendered truth and keeps unchanged facial pixels
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/anim/anime-quality.test.ts:7:2
+      5| const mse=(a:Pixels,b:Pixels)=>a.data.reduce((n,v,i)=>n+(v-b.data[i])*…
+      6| describe('original shaded anime-style feasibility fixtures',()=>{
+      7|  it('measures walking midpoints against independently rendered truth a…
+       |  ^
+      8|   for(let i=0;i<4;i++){
+      9|    const a=animePixels(i/4),b=animePixels((i+1)/4),truth=animePixels((…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 88 passed (89)
+      Tests  1 failed | 626 passed (627)
+   Start at  20:36:23
+   Duration  72.77s (transform 6.82s, setup 0ms, import 21.39s, tests 27.44s, environment 62ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

@@ -2,8 +2,9 @@ import {it,expect,describe} from 'vitest';
 import {makeDoc} from '$lib/editor/editor';
 import {generateProTake,DEFAULT_PRO_OPTIONS,secondaryStep,validateProOptions} from './motion';
 import {proCharacter} from './character';
-import {characterPose} from '$lib/rig/character';
+import {characterPose,roleBone} from '$lib/rig/character';
 import {poseAt} from '$lib/render/frame';
+import {poseOf} from '$lib/rig/bones';
 const signal=()=>new AbortController().signal;
 describe('Pro contact motion and authored choreography',()=>{
  it('generates a six-second two-character action with native editable keys and independent IDs',async()=>{const doc=makeDoc(640,360,24),take=await generateProTake(doc,DEFAULT_PRO_OPTIONS,signal());expect(take.length).toBe(144);expect(take.rigIds).toHaveLength(2);const rigs=take.layers.filter(l=>l.type==='rig');expect(rigs.map(l=>l.keyframes.length)).toEqual([144,144]);expect(new Set(rigs.flatMap(l=>l.bones.map(b=>b.id))).size).toBe(38);expect(take.report.secondaryPeak).toBeGreaterThan(0);expect(take.layers.some(l=>l.name.includes('background'))).toBe(true);console.log('ACTION METRICS',take.report);for(const r of rigs)for(let t=0;t<144;t++)expect(()=>characterPose(r.bones,r.character!,poseAt(r,t))).not.toThrow();},15000);
@@ -21,3 +22,17 @@ describe('Pro limits and quality invariants',()=>{
 });
 
 it('keeps secondary motion comparable across scene frame rates',async()=>{const a=await generateProTake(makeDoc(640,360,24),DEFAULT_PRO_OPTIONS,signal()),b=await generateProTake(makeDoc(640,360,48),DEFAULT_PRO_OPTIONS,signal());expect(Math.abs(a.report.secondaryPeak-b.report.secondaryPeak)).toBeLessThan(.02);});
+
+it('loads the lead pose before release and delays torso recoil while preserving floor contacts',async()=>{
+ const take=await generateProTake(makeDoc(640,360,24),DEFAULT_PRO_OPTIONS,signal());
+ const [lead,response]=take.layers.filter(l=>l.type==='rig');
+ const at=(rig:typeof lead,role:'hip'|'chest',phase:number)=>poseOf(poseAt(rig,Math.round(phase*(take.length-1))),roleBone(rig,role).id);
+ expect(at(lead,'hip',.115).y-at(lead,'hip',0).y).toBeGreaterThan(6);
+ expect(at(lead,'hip',.115).y-at(lead,'hip',.265).y).toBeGreaterThan(4);
+ expect(at(lead,'chest',.135).rotation).toBeLessThan(-.12);
+ expect(at(lead,'chest',.265).rotation).toBeGreaterThan(.12);
+ expect(Math.abs(at(response,'chest',.19).rotation)).toBeLessThan(.01);
+ expect(Math.abs(at(response,'chest',.3).rotation)).toBeGreaterThan(.10);
+ expect(at(lead,'chest',1).rotation).toBeCloseTo(at(lead,'chest',0).rotation);
+ expect(take.report.maximumContactError).toBeLessThan(1);
+});

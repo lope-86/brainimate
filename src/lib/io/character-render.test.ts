@@ -21,3 +21,5 @@ describe('bounded character preview preserves the existing stage library',()=>{
   const{doc,layers}=fixture();doc.assets.unrelated={id:'unrelated',type:'image',name:'Unrelated huge source',data:'not an embedded image'};vi.mocked(prepareExport).mockResolvedValue();await prepareCharacterRenderer(doc,layers,new AbortController().signal);expect(vi.mocked(prepareExport).mock.calls[0][0].assets).toEqual({});expect(doc.assets.unrelated.data).toBe('not an embedded image');
  });
 });
+
+it('keeps an isolated character preview in native scene space when the project has a Director camera',async()=>{const{doc,layers}=fixture();doc.director={shots:[{id:'close',name:'Close',from:0,to:0,transition:'cut',transitionFrames:0,followRigId:null,keys:[{frame:0,x:200,y:100,zoom:3,roll:20,ease:'linear'}]}],parallax:{},impacts:[]};vi.mocked(prepareExport).mockResolvedValue();await prepareCharacterRenderer(doc,layers,new AbortController().signal);expect(vi.mocked(frameCanvas).mock.calls[0][0].director).toBeUndefined();expect(doc.director.shots[0].keys[0].zoom).toBe(3);});

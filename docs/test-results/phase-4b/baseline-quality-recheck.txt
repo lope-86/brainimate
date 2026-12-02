@@ -1,0 +1,12 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/anim/anime-quality.test.ts --testTimeout=15000
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  20:38:15
+   Duration  13.66s (transform 258ms, setup 0ms, import 305ms, tests 12.72s, environment 2ms)

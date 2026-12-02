@@ -41,6 +41,8 @@ export interface RenderOptions {
   pose?: PoseOverride | null;
   // exports leave guide layers out
   noGuides?: boolean;
+  // Optional per-layer matrix for a camera pass; all rigs still resolve from the full document.
+  layerMatrix?: (layer: Layer) => Mat;
 }
 
 export interface StageOptions extends RenderOptions {
@@ -416,16 +418,18 @@ export function renderLayers(
     const layer = layers[i];
     if (layer.type === 'folder' || layer.type === 'rig' || !isLayerShown(layers, layer)) continue;
     if (opts.noGuides && layer.type === 'guide') continue;
+    const m = opts.layerMatrix?.(layer) ?? base;
+    if (opts.layerMatrix) s.viewScale = scaleFactor(m);
     const outline = opts.outline || layer.outline ? layer.color : null;
     const offset = opts.frame - (keyframeAt(layer, opts.frame)?.frame ?? 0);
     for (const item of itemsAt(layer, opts.frame)) {
       const src = opts.preview?.get(item.id) ?? item;
       const shown = rig ? posed(src, IDENTITY, rig, opts.preview) : src;
-      drawItem(ctx, shown, base, 1, 'normal', outline, s, offset, 0);
+      drawItem(ctx, shown, m, 1, 'normal', outline, s, offset, 0);
     }
     if (opts.added) {
       for (const added of opts.added) {
-        if (added.layerId === layer.id) drawItem(ctx, added.item, base, 1, 'normal', outline, s, offset, 0);
+        if (added.layerId === layer.id) drawItem(ctx, added.item, m, 1, 'normal', outline, s, offset, 0);
       }
     }
   }

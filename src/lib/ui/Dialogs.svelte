@@ -57,6 +57,10 @@
       {#await import('./dialogs/ProStudio.svelte')}
         <Dialog title="Opening Pro Mode" onclose={close}><p role="status">Loading local Pro tools…</p></Dialog>
       {:then loaded}<loaded.default onclose={close}/>{:catch}<Dialog title="Pro Mode could not open" onclose={close}><p role="alert">Pro tools could not load. Your project is retained.</p></Dialog>{/await}
+    {:else if $dialog.kind === 'director-studio'}
+      {#await import('./dialogs/DirectorStudio.svelte')}
+        <Dialog title="Opening Director Mode" onclose={close}><p role="status">Loading local camera tools…</p></Dialog>
+      {:then loaded}<loaded.default onclose={close}/>{:catch}<Dialog title="Director Mode could not open" onclose={close}><p role="alert">Camera tools could not load. Your project is retained.</p></Dialog>{/await}
     {:else if $dialog.kind === 'character-studio'}
       {#await import('./dialogs/CharacterStudio.svelte')}
         <Dialog title="Opening Character studio" onclose={close}><p role="status">Loading the local character tools…</p></Dialog>
