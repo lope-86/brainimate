@@ -21,4 +21,4 @@ Continue from Phase 3B on this branch, derived from phase-3-local-interpolation.
 ## Acceptance
 Run all existing regression tests and add independent midpoint and realistic anime fixtures. Check ghosting, double limbs, faces, discontinuities and background defects; test actual exported video playback and saved project reopening. Report desktop results separately from physical iPhone tests. Keep local processing free, no account, paid API or artwork upload by default. Verify permissive licenses for any new code, dependencies, assets and model weights; flag restrictions for approval. Deliver an updated login-free preview and physical iPhone retest checklist; preserve current working preview until verified. No physical test may be marked passed without actual user confirmation.
 
-Status: development brief committed; implementation and new tests not yet performed.
+Status: ordered implementation and automated regressions completed. See PHASE_3C_RESULTS.md for evidence, visual limitations and pending physical iPhone acceptance; PHASE_3C_IPHONE_TEST.md contains the retest checklist.

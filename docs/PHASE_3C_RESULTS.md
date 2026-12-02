@@ -146,5 +146,38 @@ speed controls remain available and leave saved/export timing unchanged.
 
 ## Final validation
 
-Final regression suite, production build and preview packaging are in progress.
-No new physical iPhone PASS is claimed.
+Final complete automated run: **539 tests / 77 files PASS** (baseline 516 / 73),
+**0 type errors / 0 warnings**, production static build PASS on Node 24.22.3 /
+pnpm 10.34.4. No dependency or lockfile changes. `git diff --check` passes.
+
+All 13 browser suites PASS sequentially against a fresh dev server / compiled static
+production server, with no application/check/build writes during browser tests:
+
+- mobile-files-regression: mobile Onion Skin, Files fallback, exact PNG/JPEG/ZIP round
+  trips, invalid ZIP retention and accurate download messages;
+- mobile-regression: safe stage gestures and resumed drawing, timeline scrolling/edit
+  cancellation, 20 real IDB cleanup races and cross-tab preservation;
+- image-sequence-regression: import/order/timing, history, alpha and existing exports;
+- interpolation-regression: original rigid/dissolve diagnostics, staged review,
+  cancellation, stale document protection, 512px and corrupt-source errors;
+- advanced-motion-regression: original Phase 3B flow/quality guards, touch scrolling,
+  speed, six viewports, exact source/history/ZIP preservation and 512px output;
+- border-regression, recovery-regression, scene-regression and settings-regression:
+  new border, crash/save, continuous scene and preference cases described above;
+- production-sequence-smoke, production-interpolation-smoke,
+  production-advanced-smoke and production-scene-smoke: compiled app/worker paths,
+  mobile controls, original assets, saved timing and actual video decode/playback.
+  The new compiled five-source scene produces all 32 intermediates / 37 artwork
+  steps / 74 ticks, with retained controls, fixed detail and exact original ZIP assets.
+
+The final repeated scene generation took 4900ms on cloud Chromium. MP4/WebM duration,
+128px dimensions, decoded motion and fixed face/border checks matched the earlier run.
+All scripts are development-only; Playwright/Chromium came from the existing machine,
+not a new runtime dependency. Logs remain in `/tmp/brainimate-3c-final-*.log`.
+
+The portable build script adds `pnpm package:anime-motion`, preserves prior archive
+names, includes Phase 3C records and verifies shipped package notices, 19 fonts and
+matching Mediabunny source. Packaging/publication verification is recorded below.
+No Phase 3C physical iPhone test is marked PASS. The user's actual anime sources,
+Safari Files/Downloads, OS-kill durability, memory/heat/performance and visual
+acceptance still need the checklist in PHASE_3C_IPHONE_TEST.md.
