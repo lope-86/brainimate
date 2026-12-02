@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "vite dev",
-    "build": "node scripts/safari-fixture.js && node scripts/sequence-fixture.js && node scripts/interpolation-fixture.js && node scripts/pose-fixture.js && node scripts/notices.js && vite build",
+    "build": "node scripts/safari-fixture.js && node scripts/sequence-fixture.js && node scripts/interpolation-fixture.js && node scripts/pose-fixture.js && node scripts/anime-fixture.js && node scripts/notices.js && vite build",
     "preview": "vite preview",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
@@ -15,7 +15,8 @@
     "package:image-animation": "node scripts/iphone-build.js --phase-2a",
     "package:mobile-fixes": "node scripts/iphone-build.js --phase-2b",
     "package:interpolation": "node scripts/iphone-build.js --phase-3",
-    "package:advanced-motion": "node scripts/iphone-build.js --phase-3b"
+    "package:advanced-motion": "node scripts/iphone-build.js --phase-3b",
+    "package:anime-motion": "node scripts/iphone-build.js --phase-3c"
   },
   "engines": {
     "node": ">=20"

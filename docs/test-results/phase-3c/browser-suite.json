@@ -1,0 +1,79 @@
+[
+  {
+    "case": "mobile-files-regression",
+    "exit": 0,
+    "seconds": 11.6,
+    "log": "/tmp/brainimate-3c-final-mobile-files-regression.log"
+  },
+  {
+    "case": "mobile-regression",
+    "exit": 0,
+    "seconds": 6.6,
+    "log": "/tmp/brainimate-3c-final-mobile-regression.log"
+  },
+  {
+    "case": "image-sequence-regression",
+    "exit": 0,
+    "seconds": 7.1,
+    "log": "/tmp/brainimate-3c-final-image-sequence-regression.log"
+  },
+  {
+    "case": "interpolation-regression",
+    "exit": 0,
+    "seconds": 10.7,
+    "log": "/tmp/brainimate-3c-final-interpolation-regression.log"
+  },
+  {
+    "case": "advanced-motion-regression",
+    "exit": 0,
+    "seconds": 12.3,
+    "log": "/tmp/brainimate-3c-final-advanced-motion-regression.log"
+  },
+  {
+    "case": "border-regression",
+    "exit": 0,
+    "seconds": 5.1,
+    "log": "/tmp/brainimate-3c-final-border-regression.log"
+  },
+  {
+    "case": "recovery-regression",
+    "exit": 0,
+    "seconds": 12.4,
+    "log": "/tmp/brainimate-3c-final-recovery-regression.log"
+  },
+  {
+    "case": "scene-regression",
+    "exit": 0,
+    "seconds": 15.0,
+    "log": "/tmp/brainimate-3c-final-scene-regression.log"
+  },
+  {
+    "case": "settings-regression",
+    "exit": 0,
+    "seconds": 7.3,
+    "log": "/tmp/brainimate-3c-final-settings-regression.log"
+  },
+  {
+    "case": "production-sequence-smoke",
+    "exit": 0,
+    "seconds": 3.7,
+    "log": "/tmp/brainimate-3c-final-production-sequence-smoke.log"
+  },
+  {
+    "case": "production-interpolation-smoke",
+    "exit": 0,
+    "seconds": 4.3,
+    "log": "/tmp/brainimate-3c-final-production-interpolation-smoke.log"
+  },
+  {
+    "case": "production-advanced-smoke",
+    "exit": 0,
+    "seconds": 5.2,
+    "log": "/tmp/brainimate-3c-final-production-advanced-smoke.log"
+  },
+  {
+    "case": "production-scene-smoke",
+    "exit": 0,
+    "log": "production-scene-smoke.log"
+  }
+]

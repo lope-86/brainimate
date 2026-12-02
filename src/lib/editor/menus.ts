@@ -89,6 +89,7 @@ export function buildMenus(p: Preferences, outline: boolean, workspace: string, 
         SEP,
         c('file.save'),
         c('file.save-as', { label: 'Save as...' }),
+        c('file.recovery', { label: 'Browser recovery copies...' }),
         c('file.close', { label: 'Close' }),
         SEP,
         {

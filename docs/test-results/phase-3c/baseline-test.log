@@ -1,0 +1,13 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+
+ Test Files  73 passed (73)
+      Tests  516 passed (516)
+   Start at  04:29:29
+   Duration  49.61s (transform 8.28s, setup 0ms, import 19.29s, tests 10.76s, environment 50ms)
+

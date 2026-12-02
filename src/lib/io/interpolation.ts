@@ -4,6 +4,7 @@ import { readDataUrl } from '$lib/editor/importer';
 import { type GeneratedPair, type InterpolationPreview, type InterpolationRequest } from '$lib/editor/interpolation';
 import type { MotionMatch, Pixels } from '$lib/anim/interpolation';
 import type { FlowReport } from '$lib/anim/optical-flow';
+import { verifiedBorder, normalizePerimeter, padOutsideFootprint, type BorderColor } from '$lib/anim/image-border';
 
 const abortError = () => new DOMException('Interpolation cancelled', 'AbortError');
 function check(signal: AbortSignal) { if (signal.aborted) throw abortError(); }
@@ -14,6 +15,19 @@ export function abortable<T>(work: Promise<T>, signal: AbortSignal): Promise<T> 
     signal.addEventListener('abort', cancel, { once: true });
     work.then((value) => { signal.removeEventListener('abort', cancel); resolve(value); }, (error) => { signal.removeEventListener('abort', cancel); reject(error); });
   });
+}
+function nativeBorder(image:HTMLImageElement):BorderColor {
+  const w=image.naturalWidth,h=image.naturalHeight;
+  if(w>8192||h>8192)throw new Error('Verified border padding supports sources up to 8192px per side. Use a smaller copy or leave padding off.');
+  // Read native one-pixel strips, not a downsample that could hide a detailed edge.
+  const c=document.createElement('canvas');
+  const ctx=c.getContext('2d',{willReadFrequently:true});if(!ctx)throw new Error('Could not inspect the source border.');
+  const samples=new Uint8ClampedArray((w+h)*2*4);let at=0;
+  for(const [x,y,sw,sh]of [[0,0,w,1],[0,h-1,w,1],[0,0,1,h],[w-1,0,1,h]]){
+    c.width=sw;c.height=sh;ctx.drawImage(image,x,y,sw,sh,0,0,sw,sh);
+    const data=ctx.getImageData(0,0,sw,sh).data;samples.set(data,at);at+=data.length;
+  }
+  return verifiedBorder(samples);
 }
 async function sourceFrame(r: InterpolationRequest, index: number, signal: AbortSignal, cache: Map<string, HTMLImageElement>): Promise<{ pixels: Pixels; preview: string }> {
   check(signal);
@@ -31,11 +45,26 @@ async function sourceFrame(r: InterpolationRequest, index: number, signal: Abort
   const canvas = document.createElement('canvas'); canvas.width = r.width; canvas.height = r.height;
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
   if (!ctx) throw new Error('A source preview canvas could not be created.');
+  let border:BorderColor|undefined;
+  if(r.options.background==='border'){
+    try { border=nativeBorder(decoded); }
+    catch(error){throw new Error(`Artwork ${index+1}: ${error instanceof Error?error.message:'Could not verify the border.'}`);}
+  }
   const m = item.transform, sx = r.width / r.doc.width, sy = r.height / r.doc.height;
   ctx.setTransform(sx * m[0], sy * m[1], sx * m[2], sy * m[3], sx * m[4], sy * m[5]);
   ctx.globalAlpha = item.opacity;
   ctx.drawImage(decoded, 0, 0, item.width, item.height);
-  const pixels = ctx.getImageData(0, 0, r.width, r.height);
+  const raw=ctx.getImageData(0,0,r.width,r.height);
+  let pixels:Pixels={width:r.width,height:r.height,data:raw.data};
+  if(border){
+    const mask=document.createElement('canvas');mask.width=r.width;mask.height=r.height;const coverage=mask.getContext('2d');
+    if(!coverage)throw new Error('Could not prepare the padding coverage mask.');
+    coverage.setTransform(sx*m[0],sy*m[1],sx*m[2],sy*m[3],sx*m[4],sy*m[5]);coverage.fillStyle='#fff';coverage.fillRect(0,0,item.width,item.height);
+    const color:BorderColor=[border[0],border[1],border[2],Math.round(border[3]*item.opacity)];
+    // Add only uncovered rectangle coverage; transparent holes within the image remain transparent.
+    pixels=normalizePerimeter(padOutsideFootprint(pixels,coverage.getImageData(0,0,r.width,r.height).data,color),color);
+  }
+  if(border){ctx.resetTransform();ctx.putImageData(new ImageData(pixels.data as Uint8ClampedArray<ArrayBuffer>,r.width,r.height),0,0);}
   const preview = await abortable(canvasBlob(canvas).then(readDataUrl), signal);
   return { pixels: { width: r.width, height: r.height, data: pixels.data }, preview };
 }
@@ -58,7 +87,7 @@ function workerPair(from: Pixels, to: Pixels, r: InterpolationRequest, signal: A
       else reject(new Error(message.error ?? 'Local interpolation failed.'));
     };
     const times = Array.from({ length: r.options.count }, (_, j) => r.options.timing === 'keep' ? Math.round((j + 1) * span / (r.options.count + 1)) / span : (j + 1) / (r.options.count + 1));
-    worker.postMessage({ from, to, count: r.options.count, mode: r.options.mode, range: r.options.range, times, flowQuality:r.options.flowQuality }, [from.data.buffer as ArrayBuffer, to.data.buffer as ArrayBuffer]);
+    worker.postMessage({ from, to, count: r.options.count, mode: r.options.mode, range: r.options.range, times, flowQuality:r.options.flowQuality, contentBounds:r.options.background==='border', poseModel:r.options.poseModel,overlap:r.options.overlap,detailLock:r.options.detailLock }, [from.data.buffer as ArrayBuffer, to.data.buffer as ArrayBuffer]);
   });
 }
 async function generateRun(r: InterpolationRequest, signal: AbortSignal, onprogress: (text: string) => void = () => {}): Promise<InterpolationPreview> {
@@ -95,7 +124,7 @@ async function generateRun(r: InterpolationRequest, signal: AbortSignal, onprogr
     onprogress(prefix + 'Preparing source images…');
     const from = await sourceFrame(r, index, signal, cache), to = await sourceFrame(r, index + 1, signal, cache);
     onprogress(prefix + 'Matching artwork locally…');
-    const generated = await workerPair(from.pixels, to.pixels, r, signal, (text) => onprogress(prefix + text), source.keyframes[index + 1].frame - source.keyframes[index].frame);
+    const generated = await workerPair(from.pixels, to.pixels, r, signal, (text) => onprogress(prefix + text), source.keyframes[index + 1].frame - source.keyframes[index].frame).catch(error=>{if(signal.aborted)throw error;throw new Error(prefix+(error instanceof Error?error.message:'Local matching failed.'));});
     const frames: string[] = [];
     for (const image of generated.frames) {
       check(signal); onprogress(prefix + `Preparing preview ${frames.length + 1}/${generated.frames.length}…`);
@@ -106,6 +135,10 @@ async function generateRun(r: InterpolationRequest, signal: AbortSignal, onprogr
       if (outputBytes > 32 * 1024 * 1024) throw new Error('Generated images exceed 32 MiB. Use Fast detail or fewer frames.');
       await abortable(new Promise<void>((resolve) => setTimeout(resolve, 0)), signal);
     }
+    // Keep only the next endpoint decoded; do not retain every native source in a
+    // scene batch. Native decoder/GC memory release is browser controlled.
+    const nextItem=source.keyframes[index+1].items[0];
+    for(const id of cache.keys())if(nextItem.type!=='image'||id!==nextItem.asset)cache.delete(id);
     pairs.push({ index, frames, fromPreview: from.preview, toPreview: to.preview, match: generated.match, ...(generated.flow?{flow:generated.flow}:{}) });
   }
   check(signal);

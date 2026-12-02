@@ -24,6 +24,12 @@ function jointPose(t:number){const base=pose(0);return image((x,y)=>{
  return [...base.data.subarray((y*96+x)*4,(y*96+x)*4+4)];
 });}
 describe('bounded bidirectional local pose flow',()=>{
+ it('can analyze opted-in content bounds on a wide padded scene without retiming or moving the scene origin',()=>{
+  const ball=(cx:number)=>image((x,y)=>(x-cx)**2+(y-48)**2<100?[230,50,40,255]:[255,255,255,255],192,96);
+  const a=ball(70),b=ball(78),flow=prepareLocalFlow(preparePair(a,b),.25,'strict',{contentBounds:true});
+  expect(flow.report.reliable).toBe(true);expect(flow.report.analysisBox!.x).toBeGreaterThan(0);expect(flow.report.analysisWidth).toBeLessThan(128);
+  expect(mse(warpLocalFlow(flow,.5),ball(74))).toBe(0);
+ });
  it('moves separate parts while whole-image alignment rejects the pose change',()=>{
   const a=pose(0),b=pose(1),pair=preparePair(a,b),flow=prepareLocalFlow(pair,.25,'balanced');
   expect(matchTranslation(pair,.25).reliable).toBe(false);expect(flow.report.reliable).toBe(true);

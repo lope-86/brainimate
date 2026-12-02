@@ -3,7 +3,9 @@ import { getMany, update } from 'idb-keyval';
 import { get } from 'svelte/store';
 import { editor } from '$lib/editor/editor';
 import { dirty, toasts } from '$lib/stores/app';
-import { beginRecoverySession, clearAutosave, findAutosave, installAutosave, recoveryPoint, takeSnapshot } from './autosave';
+import { beginRecoverySession, checkpointBeforeSave, clearAutosave, findAutosave, installAutosave, recoveryPoint, recoveryStatus, takeSnapshot } from './autosave';
+import { serialize,parse } from './project';
+import { setGroup } from '$lib/stores/preferences';
 
 const memory = vi.hoisted(() => new Map<string, unknown>());
 vi.mock('./db', () => ({ db: () => ({}) }));
@@ -22,11 +24,34 @@ beforeEach(() => {
   vi.mocked(getMany).mockReset().mockImplementation(async (keys) => keys.map((key) => memory.get(String(key))));
   editor.newDoc(320, 240, 12);
   beginRecoverySession();
+  setGroup('general',{autosave:true,autosaveDelay:2});
 });
 
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('revision-scoped recovery', () => {
+  it('keeps a download checkpoint even if the document becomes clean before the delayed autosave',async()=>{
+    edit();const doc=editor.doc,point=recoveryPoint(),work=checkpointBeforeSave(doc,point,serialize(doc));dirty.set(false);
+    await work;const saved=await findAutosave();expect(saved).not.toBeNull();expect((await parse(saved!.blob)).doc).toEqual(doc);expect(get(recoveryStatus).state).toBe('ready');
+  });
+  it('takes a leading checkpoint after dirty is set and does not postpone every continuous edit',async()=>{
+    vi.useFakeTimers();const document=new EventTarget();Object.defineProperty(document,'visibilityState',{value:'visible'});vi.stubGlobal('document',document);
+    const stop=installAutosave();edit();await vi.advanceTimersByTimeAsync(1);const first=(await findAutosave())!;expect(first).not.toBeNull();
+    for(let i=0;i<10;i++){edit();await vi.advanceTimersByTimeAsync(250);}
+    expect((await findAutosave())!.revision).toBeGreaterThan(first.revision!);expect(get(recoveryStatus).state).toBe('pending');stop();
+  });
+  it('honors automatic-recovery opt-out for save checkpoints while allowing an explicit manual copy',async()=>{
+    setGroup('general',{autosave:false});edit();expect(await checkpointBeforeSave(editor.doc,recoveryPoint(),serialize(editor.doc))).toBeNull();expect(get(recoveryStatus).state).toBe('disabled');expect(await findAutosave()).toBeNull();
+    dirty.set(false);expect(await takeSnapshot(true)).not.toBeNull();expect(get(recoveryStatus).state).toBe('ready');
+  });
+  it('keeps the newer document first when an older session reaches storage late',async()=>{
+    vi.spyOn(Date,'now').mockReturnValue(1795900000100);edit();
+    let resume!:(v:unknown[])=>void;
+    vi.mocked(getMany).mockImplementationOnce(()=>new Promise(r=>resume=r));
+    const older=takeSnapshot();
+    beginRecoverySession();vi.mocked(Date.now).mockReturnValue(1795900000200);edit();const newer=await takeSnapshot();
+    resume([]);await older;expect((await findAutosave())?.id).toBe(newer?.id);
+  });
   it('keeps a newer edit when save cleanup and snapshot overlap in the same millisecond', async () => {
     vi.spyOn(Date, 'now').mockReturnValue(1795900000000);
     edit();

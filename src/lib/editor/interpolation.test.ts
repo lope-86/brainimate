@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { editor, makeLayer } from './editor';
 import { placeSequence } from './image-sequence';
-import { applyInterpolation, captureInterpolation, currentInterpolation, type InterpolationOptions, type InterpolationPreview } from './interpolation';
+import { applyInterpolation, captureInterpolation, currentInterpolation, interpolationTimeline, type InterpolationOptions, type InterpolationPreview } from './interpolation';
 import { packDoc, parseBytes } from '$lib/io/project';
 const PNG='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 const defaults:InterpolationOptions={start:0,pairs:1,count:1,side:256,range:0.25,mode:'motion',timing:'keep'};
@@ -12,6 +12,22 @@ function preview(id:string,options=defaults):InterpolationPreview{
 }
 describe('non-destructive in-between result layers',()=>{
  beforeEach(()=>editor.newDoc(64,64,24));
+ it('previews and applies a 3.083-second five-source phone scene without duplicate junctions',()=>{
+  const id=placeSequence([1,2,3,4,5].map(n=>({id:String(n),name:`art${n}.png`,data:PNG,width:64,height:64,bytes:80})),{artworkFps:12,sceneFps:24,fit:true});
+  editor.commit('Holds',d=>{const l=d.layers.find(l=>l.id===id)!;l.keyframes.forEach((k,i)=>k.frame=i*18);l.length=74;});
+  const work=preview(id,{...defaults,pairs:4,count:8,sceneBatch:true}),before=editor.doc;
+  const steps=interpolationTimeline(work);expect(steps).toHaveLength(37);expect(steps.reduce((n,s)=>n+s.hold,0)).toBe(74);expect(steps.every(s=>s.hold===2)).toBe(true);
+  expect(interpolationTimeline(work,1)).toHaveLength(10);expect(steps.filter(s=>s.label.startsWith('Source'))).toHaveLength(5);
+  const result=applyInterpolation(work),layer=editor.doc.layers.find(l=>l.id===result)!;
+  expect(layer.keyframes.map(k=>k.frame)).toEqual(Array.from({length:37},(_,i)=>i*2));expect(layer.length/24).toBeCloseTo(3.083333);expect(editor.undo()).not.toBeNull();expect(editor.doc).toEqual(before);
+ });
+ it('keeps standard output limits and validates the explicit phone batch before decode',()=>{
+  const id=placeSequence([1,2,3,4,5].map(n=>({id:String(n),name:`art${n}.png`,data:PNG,width:64,height:64,bytes:80})),{artworkFps:12,sceneFps:24,fit:true});
+  expect(()=>preview(id,{...defaults,pairs:4,count:8,timing:'extend'})).toThrow(/24/);
+  expect(()=>preview(id,{...defaults,pairs:4,count:8,timing:'extend',sceneBatch:true,side:512})).toThrow(/Fast 256/);
+  expect(()=>preview(id,{...defaults,pairs:1,sceneBatch:true})).toThrow(/3–5/);
+  const work=preview(id,{...defaults,pairs:4,count:8,timing:'extend',sceneBatch:true});expect(interpolationTimeline(work).reduce((n,s)=>n+s.hold,0)).toBe(42);
+ });
  it('fits in-betweens into held ticks without changing endpoints, source assets, other layers or FPS',()=>{
   const id=setup(),source=editor.doc.layers[1],other=editor.doc.layers[0],assets=editor.doc.assets;
   const output=applyInterpolation(preview(id));const layer=editor.doc.layers.find(l=>l.id===output)!;
