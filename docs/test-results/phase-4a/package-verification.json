@@ -1,0 +1,11 @@
+{
+  "archive": "artifacts/brainimate-phase-4a-iphone-test.zip",
+  "sha256": "e9adcd2d8b9680d6a2dd18f0da329c067fce1e9f5720115d66d77d8581349bc5",
+  "bytes": 2251354,
+  "zip_entries": 160,
+  "static_files_verified": 135,
+  "all_static_bytes_match": true,
+  "preview_receipt_included": true,
+  "phase4_records_match": true,
+  "physical_testing": "DEFERRED"
+}

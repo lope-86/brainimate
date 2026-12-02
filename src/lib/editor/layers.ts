@@ -1,6 +1,7 @@
 import { get } from 'svelte/store';
 import type { Item, Layer } from '$lib/core/types';
 import { newId } from '$lib/core/ids';
+import {characterLayers,cloneCharacterLayers} from '$lib/rig/character';
 import { descendantIds, moveLayer } from '$lib/anim/timeline';
 import { activeLayer, addToast, collapsedFolders, dialog, frameSelection, selection } from '$lib/stores/app';
 import { preferences } from '$lib/stores/preferences';
@@ -99,6 +100,20 @@ export function duplicateLayer(id: string) {
   const gone = new Set([id, ...descendantIds(layers, id)]);
   const block = layers.filter((l) => gone.has(l.id));
   if (block.length === 0) return;
+  if(block.some(l=>l.character)){
+    try{
+      const selected=layers.find(l=>l.id===id)!;
+      const own=selected.type==='rig'&&selected.character?characterLayers({...editor.doc,layers},id):block;
+      const ids=new Set(own.map(l=>l.id));
+      if(own.some(l=>l.character?.artworkLayers.some(art=>!ids.has(art))))throw new Error('Duplicate the complete character bundle so its artwork and rig remain independent.');
+      const firstRig=own.find(l=>l.character)!;
+      for(const rig of own.filter(l=>l.character))characterLayers({...editor.doc,layers},rig.id);
+      const copy=cloneCharacterLayers(own,firstRig.id);copy.layers.forEach(l=>l.name+=' copy');
+      editor.commit('Duplicate character bundle',draft=>{const list=editor.draftLayers(draft),at=Math.max(...own.map(l=>list.findIndex(x=>x.id===l.id)));list.splice(at+1,0,...copy.layers);});
+      activeLayer.set(copy.rigId);
+    }catch(error){addToast(error instanceof Error?error.message:'Could not duplicate the character.','warning');}
+    return;
+  }
   const layerIds = new Map(block.map((l) => [l.id, newId()]));
   const copies = block.map((l) => {
     const c = JSON.parse(JSON.stringify(l)) as Layer;

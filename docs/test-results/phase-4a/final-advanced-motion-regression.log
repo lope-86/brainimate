@@ -1,0 +1,3 @@
+PASS actual worker: rigid alignment rejects pose change; strict local pose flow generates 3 frames, review guard, unchanged document until Apply; synthetic quality {"flowMSE":68.13121202256944,"dissolveMSE":713.2930772569445,"faceChanged":0}
+PASS 512px working output with bounded 128px matching; 1373ms cloud Chromium wall time, not an iPhone benchmark
+PASS speed controls preserve FPS/timing/doc; six viewport layouts, always-visible 44px footer/close targets, actual touch scrolling on numeric field without edits; atomic apply/Undo/Redo; exact source/generated/project ZIP round trip; advanced worker cancellation has no late edits; no page errors or external requests. Physical Phase 3B iPhone quality/performance remain NOT TESTED.

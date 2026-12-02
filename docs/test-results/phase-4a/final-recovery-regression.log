@@ -1,0 +1,3 @@
+PASS abrupt renderer crash restores committed source edits including exact PNG/JPEG assets, hidden layer, timing and FPS; unreviewed/unapplied preview is intentionally absent
+PASS applied result survives abrupt crash, download, document replacement and direct ZIP reopen with exact originals/generated PNGs, layers/holds/FPS
+PASS browser download keeps recovery, edits made during Save stay dirty and newer checkpoint wins; recovery status/list/manual copy accessible. These are Chromium crash simulations, not physical Safari termination guarantees.
