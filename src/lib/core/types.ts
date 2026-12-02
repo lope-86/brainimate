@@ -95,6 +95,9 @@ export interface TextItem extends ItemBase {
 }
 
 export interface ImageItem extends ItemBase {
+  // Opt-in Pro deformation: regular UV grid, native skin.weights per vertex.
+  // vertices are resolved render geometry; stored source images retain their bytes.
+  mesh?: { columns: number; rows: number; vertices?: Vec[] };
   type: 'image';
   asset: string;
   width: number;
@@ -151,7 +154,7 @@ export interface Keyframe {
   // for rig layers
   pose: Record<string, BonePose>;
   // ease is 'linear', 'in', 'out', 'inout' or 'cubic(x1,y1,x2,y2)'
-  tween: null | { ease: string };
+  tween: null | { ease: string; interpolation?: 'monotone' };
   label: string;
 }
 

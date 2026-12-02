@@ -1,5 +1,5 @@
 import type { GroupItem, ImageItem, InstanceItem, Item, Mat, PathData, PathItem, Style, TextItem } from './types';
-import { identity, multiply } from './mat';
+import { applyPoint, identity, multiply } from './mat';
 import { newId } from './ids';
 import { pathBounds, transformPath } from './path';
 import { emptyBox, fromRect, transformBox, union, type Box } from './bbox';
@@ -187,6 +187,7 @@ export function itemBounds(item: Item, m: Mat, offset?: number, depth = 0): Box 
     case 'text':
       return transformBox(textBox(item), m);
     case 'image':
+      if(item.mesh?.vertices?.length){const p=item.mesh.vertices.map(v=>applyPoint(m,v));return {minX:Math.min(...p.map(v=>v.x)),minY:Math.min(...p.map(v=>v.y)),maxX:Math.max(...p.map(v=>v.x)),maxY:Math.max(...p.map(v=>v.y))};}
       return transformBox(fromRect(0, 0, item.width, item.height), m);
     case 'instance':
       if (depth >= MAX_NESTING) return emptyBox();

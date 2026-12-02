@@ -1,4 +1,5 @@
 import { isDraft } from 'immer';
+import { cubicPose } from '$lib/pro/interpolation';
 import type { BonePose, InstanceItem, Item, Keyframe, Layer, Symbol } from '$lib/core/types';
 import { applyEase } from '$lib/anim/easing';
 import { tweenItems, tweenPose } from '$lib/anim/tween';
@@ -120,6 +121,12 @@ export function poseAt(layer: Layer, frame: number): Record<string, BonePose> {
   const key = keyframeAt(layer, frame);
   if (!key) return {};
   const spot = tweenAt(layer, frame);
+  if(spot?.key.tween?.interpolation==='monotone'){
+    const i=keyframeIndexAt(layer,frame);let start=i,end=i+1;
+    while(start>0&&layer.keyframes[start-1].tween?.interpolation==='monotone')start--;
+    while(end<layer.keyframes.length-1&&layer.keyframes[end].tween?.interpolation==='monotone')end++;
+    return cubicPose(layer.keyframes.slice(start,end+1),frame);
+  }
   return spot ? tweenPose(spot.key.pose, spot.next.pose, spot.t) : key.pose;
 }
 

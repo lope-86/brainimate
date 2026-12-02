@@ -1,5 +1,6 @@
 // Original profile adapter over existing v1 bones/skins/layers, not a new engine.
 import type {Bone,CharacterDefinition,CharacterRole,Doc,Item,JointLimit,Layer,Symbol,Vec} from '$lib/core/types';
+import {gridPoints} from '$lib/pro/mesh';
 import {newId} from '$lib/core/ids';
 import {eachItem,walkItems} from '$lib/core/library';
 import {multiply,scale,translate} from '$lib/core/mat';
@@ -46,7 +47,7 @@ function inspectArtwork(items:Item[],ids:Set<string>,budget:{items:number;points
    if(!item.path||!Array.isArray(item.subpaths)||!item.style||!Number.isFinite(item.style.width)||item.style.width<0)throw new Error('A character path or style is invalid.');
    for(const path of [item.path,...item.subpaths]){if(!path||!Array.isArray(path.anchors)||typeof path.closed!=='boolean')throw new Error('A character contour is invalid.');for(const a of path.anchors){if(!a||![a.x,a.y,a.ix,a.iy,a.ox,a.oy].every(Number.isFinite)||!['corner','smooth','symmetric'].includes(a.kind))throw new Error('A character anchor is invalid.');if(++budget.points>CHARACTER_LIMITS.points)throw new Error('Character artwork exceeds 20000 editable anchors.');}}
    for(const paint of [item.style.fill,item.style.stroke])if(paint&&(!['solid','linear','radial'].includes(paint.type)||paint.type==='solid'&&(typeof paint.color!=='string'||!Number.isFinite(paint.alpha))||paint.type!=='solid'&&(!Array.isArray(paint.stops)||paint.stops.some(s=>!s||typeof s.color!=='string'||![s.t,s.alpha].every(Number.isFinite)))))throw new Error('A character paint is invalid.');
-  }else if(item.type==='image'){if(!Number.isFinite(item.width)||!Number.isFinite(item.height)||item.width<=0||item.height<=0)throw new Error('A character image has invalid dimensions.');}
+  }else if(item.type==='image'){if(item.mesh){const points=gridPoints(item);if(!item.skin||item.skin.rigid||item.skin.weights.length!==points.length||item.skin.weights.some(row=>Math.abs(row.reduce((n,w)=>n+w.w,0)-1)>1e-5))throw new Error('Image mesh weights must match its grid and sum to one.');if(item.mesh.vertices)throw new Error('Profiles must store original mesh geometry, not resolved preview vertices.');}if(!Number.isFinite(item.width)||!Number.isFinite(item.height)||item.width<=0||item.height<=0)throw new Error('A character image has invalid dimensions.');}
   else if(item.type==='text'&&(typeof item.text!=='string'||item.text.length>20000||typeof item.font!=='string'||!Number.isFinite(item.size)||item.size<=0||!Number.isFinite(item.weight)||!Number.isFinite(item.lineHeight)||item.lineHeight<=0||!Number.isFinite(item.spacing)||!['left','center','right'].includes(item.align)))throw new Error('A character text item is invalid or exceeds its budget.');
  }
 }

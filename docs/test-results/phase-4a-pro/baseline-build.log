@@ -1,0 +1,121 @@
+
+> brainimate@1.0.0 build /workspace/brainimate
+> node scripts/safari-fixture.js && node scripts/sequence-fixture.js && node scripts/interpolation-fixture.js && node scripts/pose-fixture.js && node scripts/anime-fixture.js && node scripts/notices.js && vite build
+
+Prepared three original transparent PNGs and image-sequence.zip.
+Prepared original Phase 3 motion and expression-stress project fixtures.
+Prepared original Phase 3B joined-arm pose demo and independent midpoint truth.
+Prepared original Phase 3C shaded walk/run/action fixtures and midpoint truth.
+Packaged 26 package notices, six font licenses, and mediabunny-1.61.3-source.zip (492615 bytes).
+vite v6.4.4 building SSR bundle for production...
+transforming...
+✓ 471 modules transformed.
+rendering chunks...
+vite v6.4.4 building for production...
+transforming...
+✓ 574 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                                          0.03 kB │ gzip:   0.04 kB
+.svelte-kit/output/client/licenses/bundled-packages.json                             0.99 kB │ gzip:   0.29 kB
+.svelte-kit/output/client/.vite/manifest.json                                        9.25 kB │ gzip:   1.41 kB
+.svelte-kit/output/client/_app/immutable/workers/interpolation.worker-CtCLnmMC.js   18.90 kB
+.svelte-kit/output/client/_app/immutable/assets/1.Dpxe-GUM.css                       0.64 kB │ gzip:   0.29 kB
+.svelte-kit/output/client/_app/immutable/assets/4.BKz9K1mX.css                       1.43 kB │ gzip:   0.50 kB
+.svelte-kit/output/client/_app/immutable/assets/6.W3JJp9pj.css                       1.56 kB │ gzip:   0.52 kB
+.svelte-kit/output/client/_app/immutable/assets/5.CIT8G97_.css                       1.82 kB │ gzip:   0.59 kB
+.svelte-kit/output/client/_app/immutable/assets/CharacterStudio.BusxKMnA.css         2.11 kB │ gzip:   0.68 kB
+.svelte-kit/output/client/_app/immutable/assets/2.DtZ7vvWh.css                       8.15 kB │ gzip:   1.82 kB
+.svelte-kit/output/client/_app/immutable/assets/0.BGXACJIL.css                      15.94 kB │ gzip:   4.44 kB
+.svelte-kit/output/client/_app/immutable/assets/3.Bo93j0pe.css                      89.12 kB │ gzip:  13.27 kB
+.svelte-kit/output/client/_app/immutable/chunks/DLb0oXSo.js                          0.04 kB │ gzip:   0.06 kB
+.svelte-kit/output/client/_app/immutable/nodes/3.dvccibOH.js                         0.09 kB │ gzip:   0.10 kB
+.svelte-kit/output/client/_app/immutable/entry/start.COjtTjRH.js                     0.12 kB │ gzip:   0.11 kB
+.svelte-kit/output/client/_app/immutable/chunks/0jrV_4U5.js                          0.18 kB │ gzip:   0.14 kB
+.svelte-kit/output/client/_app/immutable/chunks/D35zyOOV.js                          0.72 kB │ gzip:   0.46 kB
+.svelte-kit/output/client/_app/immutable/chunks/C-4TjWxc.js                          0.73 kB │ gzip:   0.46 kB
+.svelte-kit/output/client/_app/immutable/chunks/BchaiwzT.js                          0.95 kB │ gzip:   0.59 kB
+.svelte-kit/output/client/_app/immutable/nodes/1.CJ_YB8cM.js                         1.00 kB │ gzip:   0.57 kB
+.svelte-kit/output/client/_app/immutable/chunks/DUQJ8myH.js                          1.01 kB │ gzip:   0.60 kB
+.svelte-kit/output/client/_app/immutable/chunks/EDXHRWOt.js                          1.25 kB │ gzip:   0.69 kB
+.svelte-kit/output/client/_app/immutable/chunks/wbPk3Yxo.js                          1.37 kB │ gzip:   0.66 kB
+.svelte-kit/output/client/_app/immutable/chunks/NY_hLvVP.js                          1.46 kB │ gzip:   0.89 kB
+.svelte-kit/output/client/_app/immutable/nodes/0.HXPNCl5C.js                         1.99 kB │ gzip:   1.10 kB
+.svelte-kit/output/client/_app/immutable/chunks/BQ5iF_Rz.js                          2.09 kB │ gzip:   1.13 kB
+.svelte-kit/output/client/_app/immutable/chunks/CFLXAy6c.js                          2.56 kB │ gzip:   1.16 kB
+.svelte-kit/output/client/_app/immutable/nodes/4.DVk12ZOv.js                         2.61 kB │ gzip:   1.10 kB
+.svelte-kit/output/client/_app/immutable/nodes/6.DBv5iH4p.js                         4.09 kB │ gzip:   1.63 kB
+.svelte-kit/output/client/_app/immutable/chunks/DRnn3dCy.js                          4.52 kB │ gzip:   2.07 kB
+.svelte-kit/output/client/_app/immutable/nodes/5.Cm3mQ_UI.js                         4.84 kB │ gzip:   1.96 kB
+.svelte-kit/output/client/_app/immutable/entry/app.DlPfnHVq.js                       6.32 kB │ gzip:   2.79 kB
+.svelte-kit/output/client/_app/immutable/chunks/Cinobcqz.js                          6.54 kB │ gzip:   2.94 kB
+.svelte-kit/output/client/_app/immutable/chunks/DMji1-wu.js                          9.58 kB │ gzip:   4.03 kB
+.svelte-kit/output/client/_app/immutable/nodes/2.8i-zz4Zn.js                        10.04 kB │ gzip:   3.51 kB
+.svelte-kit/output/client/_app/immutable/chunks/oZFOfQJM.js                         16.21 kB │ gzip:   6.38 kB
+.svelte-kit/output/client/_app/immutable/chunks/CuBFxNcW.js                         22.95 kB │ gzip:   8.90 kB
+.svelte-kit/output/client/_app/immutable/chunks/CaDxUvTM.js                         31.60 kB │ gzip:  12.10 kB
+.svelte-kit/output/client/_app/immutable/chunks/DPZByPiR.js                         46.90 kB │ gzip:  17.30 kB
+.svelte-kit/output/client/_app/immutable/chunks/a0_CM07T.js                        212.17 kB │ gzip:  74.25 kB
+.svelte-kit/output/client/_app/immutable/chunks/3wG5KJ2m.js                        233.66 kB │ gzip:  59.77 kB
+.svelte-kit/output/client/_app/immutable/chunks/mzzzXzJM.js                        243.41 kB │ gzip:  68.26 kB
+.svelte-kit/output/client/_app/immutable/chunks/CTcS0WgP.js                        697.95 kB │ gzip: 240.54 kB
+
+(!) Some chunks are larger than 650 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 9.36s
+vite v6.4.4 building for production...
+transforming...
+✓ 2 modules transformed.
+rendering chunks...
+computing gzip size...
+.svelte-kit/output/client/service-worker.mjs  6.68 kB │ gzip: 1.92 kB
+✓ built in 22ms
+.svelte-kit/output/server/.vite/manifest.json                                   7.24 kB
+.svelte-kit/output/server/_app/immutable/assets/_error.Dpxe-GUM.css             0.64 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.BKz9K1mX.css              1.43 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.W3JJp9pj.css              1.56 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.CIT8G97_.css              1.82 kB
+.svelte-kit/output/server/_app/immutable/assets/CharacterStudio.BusxKMnA.css    2.11 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.DtZ7vvWh.css              8.15 kB
+.svelte-kit/output/server/_app/immutable/assets/_layout.DtdaeEjB.css           15.83 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.A7ODibUl.css             88.24 kB
+.svelte-kit/output/server/entries/pages/editor/_page.ts.js                      0.04 kB
+.svelte-kit/output/server/entries/pages/_layout.ts.js                           0.05 kB
+.svelte-kit/output/server/entries/pages/editor/_page.svelte.js                  0.14 kB
+.svelte-kit/output/server/chunks/html.js                                        0.14 kB
+.svelte-kit/output/server/chunks/internal.js                                    0.19 kB
+.svelte-kit/output/server/env.js                                                0.23 kB
+.svelte-kit/output/server/internal.js                                           0.40 kB
+.svelte-kit/output/server/chunks/state.svelte.js                                0.43 kB
+.svelte-kit/output/server/chunks/server.js                                      0.45 kB
+.svelte-kit/output/server/chunks/Logo.js                                        0.46 kB
+.svelte-kit/output/server/chunks/utils2.js                                      1.09 kB
+.svelte-kit/output/server/entries/pages/_error.svelte.js                        1.50 kB
+.svelte-kit/output/server/entries/pages/_layout.svelte.js                       2.08 kB
+.svelte-kit/output/server/chunks/exports.js                                     2.39 kB
+.svelte-kit/output/server/entries/pages/imprint/_page.svelte.js                 2.61 kB
+.svelte-kit/output/server/chunks/stress.js                                      2.63 kB
+.svelte-kit/output/server/chunks/index2.js                                      2.77 kB
+.svelte-kit/output/server/chunks/url.js                                         3.16 kB
+.svelte-kit/output/server/entries/pages/terms/_page.svelte.js                   4.09 kB
+.svelte-kit/output/server/chunks/internal2.js                                   4.36 kB
+.svelte-kit/output/server/entries/pages/privacy/_page.svelte.js                 4.84 kB
+.svelte-kit/output/server/chunks/app.js                                         9.80 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js                        10.69 kB
+.svelte-kit/output/server/chunks/uneval.js                                     19.91 kB
+.svelte-kit/output/server/chunks/root.js                                       30.06 kB
+.svelte-kit/output/server/remote-entry.js                                      36.83 kB
+.svelte-kit/output/server/chunks/CharacterStudio.js                            38.06 kB
+.svelte-kit/output/server/chunks/utils.js                                      59.71 kB
+.svelte-kit/output/server/chunks/index.js                                     106.40 kB
+.svelte-kit/output/server/index.js                                            135.18 kB
+.svelte-kit/output/server/chunks/_page.js                                     748.41 kB
+✓ built in 17.14s
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-static
+  Wrote site to "build"
+  ✔ done

@@ -1,0 +1,26 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/pro src/lib/editor/pro.test.ts src/lib/io/pro-render.test.ts
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+ ❯ src/lib/io/pro-render.test.ts (2 tests | 1 failed) 23ms
+   × retains complex visible/nested background assets and excludes unrelated profile decode data 8ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/io/pro-render.test.ts > retains complex visible/nested background assets and excludes unrelated profile decode data
+TypeError: makeInstanceItem is not a function
+ ❯ src/lib/io/pro-render.test.ts:9:222
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 4 passed (5)
+      Tests  1 failed | 37 passed (38)
+   Start at  18:01:10
+   Duration  5.15s (transform 1.23s, setup 0ms, import 2.21s, tests 1.95s, environment 3ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

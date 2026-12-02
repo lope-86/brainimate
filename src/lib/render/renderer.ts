@@ -1,4 +1,5 @@
 import type { Asset, Doc, ImageItem, InstanceItem, Item, Layer, Mat, PathItem, TextItem } from '$lib/core/types';
+import { gridPoints, triangleMatrix } from '$lib/pro/mesh';
 import { multiply, multiplyInto, scaleFactor } from '$lib/core/mat';
 import { canvasPaint, compositeOp, needsBox, type Ctx2D } from '$lib/core/style';
 import { compoundBounds } from '$lib/core/path';
@@ -258,7 +259,17 @@ function drawImage(ctx: Ctx2D, item: ImageItem, m: Mat, outline: string | null, 
   }
   const asset = s.opts.assets?.[item.asset];
   const img = asset ? imageFor(asset) : null;
-  if (img) ctx.drawImage(img, 0, 0, item.width, item.height);
+  if(img&&item.mesh?.vertices){
+    const uv=gridPoints(item),v=item.mesh.vertices,g=item.mesh;
+    if(v.length!==uv.length)throw new Error('Invalid resolved image mesh.');
+    for(let y=0;y<g.rows;y++)for(let x=0;x<g.columns;x++){
+      const a=y*(g.columns+1)+x,b=a+1,c=a+g.columns+1,d=c+1;
+      for(const [i,j,k] of [[a,b,c],[b,d,c]]){
+        const warp=triangleMatrix(uv[i],uv[j],uv[k],v[i],v[j],v[k]);if(!warp)continue;
+        ctx.save();setMatrix(ctx,m);ctx.beginPath();ctx.moveTo(v[i].x,v[i].y);ctx.lineTo(v[j].x,v[j].y);ctx.lineTo(v[k].x,v[k].y);ctx.closePath();ctx.clip();ctx.transform(...warp);ctx.drawImage(img,0,0,item.width,item.height);ctx.restore();
+      }
+    }
+  }else if (img) ctx.drawImage(img, 0, 0, item.width, item.height);
 }
 
 // the symbol's layers at the frame the instance maps to, with the instance matrix and alpha
