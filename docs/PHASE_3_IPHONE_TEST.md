@@ -1,5 +1,19 @@
 # Phase 3 — physical iPhone Safari acceptance
 
+## User-reported results received 2026-12-02
+
+| Reported physical iPhone check | User result |
+| --- | --- |
+| Basic motion interpolation | PASS |
+| Imported anime images | PASS |
+| Complex character pose interpolation | FAIL — alignment rejected |
+| Dissolve interpolation visual quality | FAIL — noticeable ghosting |
+
+Device, exact iOS/Safari version, build and tested artwork were not supplied. This
+records the user's four named results without extending them to other checks or to
+Phase 3B. The original checklist below remains historical; unreported detailed
+checks are unverified. Phase 3B physical acceptance has a separate checklist.
+
 **NOT TESTED on a physical device by the development agent.** Chromium viewport,
 worker, codec and automation results are separate evidence. Phase 2B retest passes
 were user-reported as an unspecified group; see PHASE_2B_RESULTS.md. No Phase 3

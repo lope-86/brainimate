@@ -1,5 +1,13 @@
 # Phase 3 — experimental local in-between generation
 
+Historical implementation record follows. On 2026-12-02 the user reported physical
+iPhone results: **basic motion PASS; imported anime images PASS; complex character
+poses FAIL (alignment rejected); dissolve FAIL for visual quality (ghosting)**.
+These four results are user-reported, not independently observed. Exact device,
+iOS/Safari version, build and artwork were not supplied. They do not establish
+passes for unnamed features. [Phase 3B](PHASE_3B_RESULTS.md) addresses this feedback;
+its new flow, scrolling and speed changes still require physical retesting.
+
 Continues the completed Phase 2B commit
 `24739735738e9e06328fb70f0bb850ef037e6091` on separate branch
 `phase-3-local-interpolation`. Main and the Phase 1/2 development branches are not
@@ -38,7 +46,9 @@ artwork, changed poses, local warps, tweens, rig bindings or layer outlines.
 The user reports **Phase 2B retest passes (unspecified group)**. Exact checks, count,
 device, build and iOS/Safari versions were not supplied. The aggregate record was
 added to PHASE_2B_RESULTS.md without converting individual unverified checks to PASS.
-**No Phase 3 physical iPhone testing is claimed.** Use [the device checklist](PHASE_3_IPHONE_TEST.md).
+At the original Phase 3 completion no physical iPhone results were available. The
+four subsequent user-reported results are recorded at the top of this file; new
+Phase 3B testing remains unverified. Use [the device checklist](PHASE_3_IPHONE_TEST.md).
 
 ## Validation
 
