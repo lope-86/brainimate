@@ -92,6 +92,7 @@ export function copySymbol(symbol: Symbol, name: string): Symbol {
   const layerIds = new Map(copy.layers.map((l) => [l.id, newId()]));
   for (const layer of copy.layers) {
     layer.id = layerIds.get(layer.id)!;
+    if(layer.character)layer.character.artworkLayers=layer.character.artworkLayers.map(id=>layerIds.get(id)??id);
     if (layer.parent) layer.parent = layerIds.get(layer.parent) ?? null;
     const ids = new Map<string, string>();
     const renew = (items: Item[]) => {
@@ -103,6 +104,7 @@ export function copySymbol(symbol: Symbol, name: string): Symbol {
     };
     for (const key of layer.keyframes) renew(key.items);
   }
+  if(copy.character){copy.character.rigLayer=layerIds.get(copy.character.rigLayer)??copy.character.rigLayer;const rig=copy.layers.find(l=>l.id===copy.character!.rigLayer);if(rig?.character)rig.character.profileId=copy.id;}
   return copy;
 }
 

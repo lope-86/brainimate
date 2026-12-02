@@ -155,7 +155,20 @@ export interface Keyframe {
   label: string;
 }
 
+// Optional production metadata only: animation remains native v1 rig/normal layers.
+export type CharacterRole = 'hip'|'body'|'chest'|'neck'|'head'|'upperArmL'|'lowerArmL'|'handL'|'upperArmR'|'lowerArmR'|'handR'|'upperLegL'|'lowerLegL'|'footL'|'upperLegR'|'lowerLegR'|'footR';
+export interface JointLimit { min:number;max:number }
+export interface CharacterDefinition {
+  version:1;
+  roles:Partial<Record<CharacterRole,string>>;
+  limits:Record<string,JointLimit>;
+  artworkLayers:string[];
+  profileId?:string;
+}
+export interface CharacterProfile { version:1;rigLayer:string;canvas?:{width:number;height:number} }
+
 export interface Layer {
+  character?:CharacterDefinition;
   // optional UI metadata; image artwork remains ordinary keyframes and assets in v1 projects
   imageSequence?: { version: 1; artworkFps: number };
   id: string;
@@ -176,6 +189,7 @@ export interface Layer {
 }
 
 export interface Symbol {
+  character?:CharacterProfile;
   id: string;
   name: string;
   kind: 'graphic' | 'clip';
