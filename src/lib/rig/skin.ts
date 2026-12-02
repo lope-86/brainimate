@@ -1,5 +1,6 @@
 import type { Anchor, Bone, Item, Mat, PathData, PathItem, Skin, Vec } from '$lib/core/types';
 import { applyPoint, applyVector, identity, invert, isIdentity, multiply, scaleFactor } from '$lib/core/mat';
+import { deformImage } from '$lib/pro/mesh';
 import { split, type Cubic } from '$lib/core/bezier';
 import { corners, isEmpty } from '$lib/core/bbox';
 import { itemBounds } from '$lib/core/items';
@@ -324,6 +325,8 @@ export function posed(item: Item, parent: Mat, rig: Rig, preview?: Map<string, I
   let out: Item = item;
   if (skin.rigid) {
     out = { ...item, transform: rigidTransform(item.transform, parent, rigidDelta(skin, rig)) };
+  } else if (item.type === 'image' && item.mesh) {
+    out=deformImage(item,parent,rig);
   } else if (item.type === 'path') {
     out = { ...item, ...deformLocal(item, rig, multiply(parent, item.transform)) };
   }

@@ -55,3 +55,12 @@ origin cannot read recovery/artwork stored under Phase 3C's origin.
 
 Keep main unchanged until explicit merge approval. All public previews are separate
 from the stable Phase 3C preview; all source/project data remains local and free.
+
+## Separate Pro Mode checks — deferred
+
+Pro Mode retains standard Character studio. Before a release, physically test
+flexible vector bending, guided PNG landmarks/mesh rejection, native cubic keys,
+action preview contact/occlusion, hair/coat response, detailed PNG/symbol backgrounds,
+long-session memory/cancellation/recovery and the six-second editable demo with
+playable MP4/WebM. None of these has a physical iPhone/iPad PASS recorded.
+Pro visual review must cover every pose and cannot be replaced by unit tests.

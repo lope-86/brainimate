@@ -1,0 +1,45 @@
+{
+  "mp4": {
+    "codec": "h264",
+    "width": 640,
+    "height": 360,
+    "fps": "24/1",
+    "duration": "6.000000",
+    "decoded_frames": 144,
+    "all_frames_opaque": true,
+    "changed_channels_0_to_1_5s": 37959,
+    "maximum_adjacent_changed_channels": 14642,
+    "bytes": 534067,
+    "sha256": "9965a84d539fcc3d416998a997c9768712861561c25e5f99ad285609e1ff9c67",
+    "audio": "silent"
+  },
+  "webm": {
+    "codec": "vp9",
+    "width": 640,
+    "height": 360,
+    "fps": "24/1",
+    "duration": "6.000000",
+    "decoded_frames": 144,
+    "all_frames_opaque": true,
+    "changed_channels_0_to_1_5s": 38120,
+    "maximum_adjacent_changed_channels": 14813,
+    "bytes": 430549,
+    "sha256": "b6059d8c2bfc440ca751bd49af21c4985dcf3d35d615264f3d15b0c480fab7da",
+    "audio": "silent"
+  },
+  "project": {
+    "editable": true,
+    "native_rigs": 2,
+    "bones_per_rig": [
+      19,
+      19
+    ],
+    "pose_keys_per_rig": [
+      144,
+      144
+    ],
+    "layers": 10,
+    "bytes": 59277,
+    "sha256": "9047e85382321f42bec9907d709da0bed41310d29c66f0ff152c04cd73527423"
+  }
+}

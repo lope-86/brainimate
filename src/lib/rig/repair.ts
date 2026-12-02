@@ -1,4 +1,5 @@
 import type { Bone, Doc, Item, Layer, Mat, Skin } from '$lib/core/types';
+import { gridPoints } from '$lib/pro/mesh';
 import { identity, multiply } from '$lib/core/mat';
 import { timelineBones } from './bones';
 import { anchorList, autoWeights, normalize } from './skin';
@@ -18,6 +19,13 @@ function repaired(item: Item, world: Mat, bones: Map<string, Bone>): Skin | null
   const skin = item.skin;
   if (!skin) return undefined;
   if (skin.rigid) return bones.has(skin.rigid) ? undefined : null;
+  if(item.type==='image'&&item.mesh){
+    let count=0;try{count=gridPoints(item).length;}catch{return null;}
+    if(skin.weights.length!==count)return null;
+    const weights=skin.weights.map(row=>normalize(row.filter(w=>bones.has(w.bone))));
+    if(weights.some(row=>!row.length))return null;
+    return JSON.stringify(weights)===JSON.stringify(skin.weights)?undefined:{rigid:null,weights};
+  }
   if (item.type !== 'path') return null;
   const count = anchorList(item).length;
   const missing = skin.weights.some((list) => list.some((w) => !bones.has(w.bone)));

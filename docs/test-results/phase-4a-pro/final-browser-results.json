@@ -1,0 +1,106 @@
+[
+  {
+    "case": "mobile-files-regression",
+    "exit": 0,
+    "seconds": 12.4,
+    "log": "/tmp/brainimate-pro-final-mobile-files-regression.log"
+  },
+  {
+    "case": "mobile-regression",
+    "exit": 0,
+    "seconds": 7.6,
+    "log": "/tmp/brainimate-pro-final-mobile-regression.log"
+  },
+  {
+    "case": "image-sequence-regression",
+    "exit": 0,
+    "seconds": 7.3,
+    "log": "/tmp/brainimate-pro-final-image-sequence-regression.log"
+  },
+  {
+    "case": "interpolation-regression",
+    "exit": 0,
+    "seconds": 11.2,
+    "log": "/tmp/brainimate-pro-final-interpolation-regression.log"
+  },
+  {
+    "case": "advanced-motion-regression",
+    "exit": 0,
+    "seconds": 12.6,
+    "log": "/tmp/brainimate-pro-final-advanced-motion-regression.log"
+  },
+  {
+    "case": "border-regression",
+    "exit": 0,
+    "seconds": 5.3,
+    "log": "/tmp/brainimate-pro-final-border-regression.log"
+  },
+  {
+    "case": "recovery-regression",
+    "exit": 0,
+    "seconds": 13.7,
+    "log": "/tmp/brainimate-pro-final-recovery-regression.log"
+  },
+  {
+    "case": "scene-regression",
+    "exit": 0,
+    "seconds": 15.7,
+    "log": "/tmp/brainimate-pro-final-scene-regression.log"
+  },
+  {
+    "case": "settings-regression",
+    "exit": 0,
+    "seconds": 9.7,
+    "log": "/tmp/brainimate-pro-final-settings-regression.log"
+  },
+  {
+    "case": "character-regression",
+    "exit": 0,
+    "seconds": 19.3,
+    "log": "/tmp/brainimate-pro-final-character-regression.log"
+  },
+  {
+    "case": "production-sequence-smoke",
+    "exit": 0,
+    "seconds": 4.2,
+    "log": "/tmp/brainimate-pro-final-production-sequence-smoke.log"
+  },
+  {
+    "case": "production-interpolation-smoke",
+    "exit": 0,
+    "seconds": 4.4,
+    "log": "/tmp/brainimate-pro-final-production-interpolation-smoke.log"
+  },
+  {
+    "case": "production-advanced-smoke",
+    "exit": 0,
+    "seconds": 5.6,
+    "log": "/tmp/brainimate-pro-final-production-advanced-smoke.log"
+  },
+  {
+    "case": "production-scene-smoke",
+    "exit": 0,
+    "seconds": 9.5,
+    "log": "/tmp/brainimate-pro-final-production-scene-smoke.log"
+  },
+  {
+    "case": "production-character-smoke",
+    "exit": 0,
+    "seconds": 5.3,
+    "log": "/tmp/brainimate-pro-final-production-character-smoke.log"
+  },
+  {
+    "case": "pro-regression",
+    "exit": 0,
+    "seconds": 15.4,
+    "log": "/tmp/brainimate-pro-final-pro-regression.log",
+    "rerun": "after preventing guided-source double images"
+  },
+  {
+    "case": "production-pro-smoke",
+    "exit": 0,
+    "seconds": 5.7,
+    "log": "/tmp/brainimate-pro-final-production-pro-smoke.log",
+    "rerun": "after preventing guided-source double images"
+  }
+]

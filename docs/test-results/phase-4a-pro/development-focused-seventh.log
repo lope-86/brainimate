@@ -1,0 +1,13 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/pro src/lib/editor/pro.test.ts
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+
+ Test Files  4 passed (4)
+      Tests  36 passed (36)
+   Start at  17:56:46
+   Duration  4.41s (transform 1.11s, setup 0ms, import 1.80s, tests 1.90s, environment 2ms)
+

@@ -1,0 +1,37 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/pro src/lib/editor/pro.test.ts
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+ ❯ src/lib/editor/pro.test.ts (5 tests | 1 failed) 2513ms
+     × stages a six-second take without changes, applies native data and undoes/redoes it 1653ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/editor/pro.test.ts > Pro editor/recovery-compatible native data > stages a six-second take without changes, applies native data and undoes/redoes it
+AssertionError: expected { version: 1, name: 'Untitled', …(9) } to deeply equal { version: 1, name: 'Untitled', …(9) }
+
+- Expected
++ Received
+
+@@ -39440,5 +39440,5 @@
+    "swatches": [Array],
+    "symbols": [Object],
+    "version": 1,
+    "width": 640,
+  }
+
+ ❯ src/lib/editor/pro.test.ts:15:459
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 26 passed (27)
+   Start at  17:50:09
+   Duration  7.66s (transform 1.75s, setup 0ms, import 2.96s, tests 3.47s, environment 19ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

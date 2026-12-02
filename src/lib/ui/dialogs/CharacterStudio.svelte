@@ -5,7 +5,7 @@
  import NumberField from '../NumberField.svelte';
  import PlaybackSpeed from '../PlaybackSpeed.svelte';
  import RecoveryStatus from '../RecoveryStatus.svelte';
- import {activeLayer,frame,playbackSpeed} from '$lib/stores/app';
+ import {dialog,activeLayer,frame,playbackSpeed} from '$lib/stores/app';
  import {docVersion,editor,historyState} from '$lib/editor/editor';
  import {undo,redo} from '$lib/editor/commands';
  import {pause} from '$lib/anim/playback';
@@ -61,6 +61,7 @@
  <div class="studio">
   <p class="note">Procedural 2D studies require artist review. They do not infer hidden anatomy, new facial views or fabric motion. Camera, audio and episode tools are later subphases; physical device acceptance is deferred to the consolidated pre-release.</p>
   <RecoveryStatus />
+  <button disabled={busy} onclick={()=>dialog.set({kind:'pro-studio'})}>Pro Mode…</button>
   <div class="actions"><button disabled={busy} onclick={()=>act(()=>{target=addCharacterDemo();notice='Added an original MIT vector character; existing scene contents are retained.';})}>Add original character study</button><button disabled={busy} onclick={importProfile}>Import character profile…</button><button disabled={busy||!$historyState.canUndo} onclick={()=>act(undo)}>Undo</button><button disabled={busy||!$historyState.canRedo} onclick={()=>act(redo)}>Redo</button></div>
   <section aria-label="Saved character profiles">
    <h3>Reusable profiles</h3>

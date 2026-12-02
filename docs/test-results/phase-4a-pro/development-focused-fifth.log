@@ -1,0 +1,26 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/pro src/lib/editor/pro.test.ts
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+ ❯ src/lib/pro/motion.test.ts (12 tests | 1 failed) 1083ms
+     × keeps action contact targets within one scene pixel at 1 movement 144ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/pro/motion.test.ts > Pro limits and quality invariants > keeps action contact targets within one scene pixel at 1 movement
+AssertionError: expected 25.80782131207341 to be less than 22
+ ❯ src/lib/pro/motion.test.ts:18:293
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 31 passed (32)
+   Start at  17:55:07
+   Duration  4.81s (transform 1.06s, setup 0ms, import 1.85s, tests 2.02s, environment 2ms)
+
+ ELIFECYCLE  Test failed. See above for more details.
