@@ -126,6 +126,25 @@ worse flow accuracy on another pair (above). Montage `phase-3c-quality.png` show
 visible noisy limb contours and shading errors. Automated correspondence success
 does not establish acceptable anime quality. User review remains mandatory.
 
-## Remaining implementation
+## 5. Retained settings and mobile workflow
 
-Step 5 and final validation are in progress. No new physical iPhone PASS is claimed.
+Session-only preferences retain controls across dialog close, same-project ZIP
+reopening and same-tab reload. Records contain settings and a source geometry/asset
+fingerprint, never artwork or generated previews; they are bounded to 12 source
+contexts. Changed artwork/geometry starts with Strict matching, standard motion and
+padding/detail lock off. Blocked session storage uses an in-memory fallback.
+New sources use Keep when the first gap has room, otherwise Extend; retained choices
+are explicit. Timing/budget problems are shown before generation. Use Extend result
+clears the timing error and changes only settings; only Apply commits result timing.
+
+**4 preference unit tests PASS**, type check **0 errors / 0 warnings**. Actual
+Chromium UI PASS: controls retained across close/reopen, same ZIP and same-tab reload;
+new source context resets safety defaults; timing warning and Extend action do not
+mutate the document; advanced controls remain reachable at 44px height with fixed
+footer actions at 320×568, 390×844, 844×390, 768×1024 and 1440×900. Existing preview
+speed controls remain available and leave saved/export timing unchanged.
+
+## Final validation
+
+Final regression suite, production build and preview packaging are in progress.
+No new physical iPhone PASS is claimed.

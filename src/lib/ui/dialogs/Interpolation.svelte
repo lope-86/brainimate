@@ -10,9 +10,10 @@
   import { docVersion, editor, historyState } from '$lib/editor/editor';
   import { pause } from '$lib/anim/playback';
   import { redo, undo } from '$lib/editor/commands';
-  import { applyInterpolation, captureInterpolation, currentInterpolation, interpolationTimeline, type InterpolationOptions, type InterpolationPreview } from '$lib/editor/interpolation';
+  import { applyInterpolation, captureInterpolation, currentInterpolation, interpolationTimeline, planInterpolation, type InterpolationOptions, type InterpolationPreview } from '$lib/editor/interpolation';
   import { generateInterpolation } from '$lib/io/interpolation';
   import { checkpointCommitted } from '$lib/io/autosave';
+  import {interpolationPreferenceKey,readInterpolationPreferences,writeInterpolationPreferences} from '$lib/io/interpolation-preferences';
   import RecoveryStatus from '../RecoveryStatus.svelte';
 
   let { onclose, layerId }: { onclose: () => void; layerId?: string } = $props();
@@ -28,9 +29,20 @@
   let previewTiming = $state('scene'),previewScope=$state('pair'),sceneBatch=$state(false);
   let controller: AbortController | null = null;
   let generation = 0;
+  let loadedKey=$state('');
   const layers = $derived.by(() => { void $docVersion; return editor.doc.layers.filter(l => l.type === 'normal' && l.imageSequence?.version === 1); });
   const source = $derived(layers.find(l => target ? l.id === target : l.id === (layerId || $activeLayer) && l.visible) ?? layers.find(l => l.visible) ?? layers[0]);
   const options: InterpolationOptions = $derived({ start, pairs, count, side, mode, timing, range, flowQuality, background, poseModel, overlap, detailLock, sceneBatch });
+  $effect(()=>{
+    void $docVersion;if(!source)return;
+    const key=interpolationPreferenceKey(editor.doc,source);if(key===loadedKey)return;
+    const o=readInterpolationPreferences(editor.doc,source);loadedKey=key;
+    start=o.start;pairs=o.pairs;count=o.count;side=o.side;mode=o.mode;timing=o.timing;range=o.range;
+    flowQuality=o.flowQuality??'strict';background=o.background??'none';poseModel=o.poseModel??'standard';overlap=o.overlap??'blend';detailLock=o.detailLock??0;sceneBatch=o.sceneBatch??false;
+    playing=false;
+  });
+  $effect(()=>{if(loadedKey&&source&&loadedKey===interpolationPreferenceKey(editor.doc,source))writeInterpolationPreferences(loadedKey,options);});
+  const planProblem=$derived.by(()=>{void $docVersion;if(!source)return '';try{planInterpolation(editor.doc,source.id,options);return '';}catch(e){return e instanceof Error?e.message:'Check source settings.';}});
   const stale = $derived.by(() => {
     void $docVersion;
     return !!preview && (!currentInterpolation(preview.request) || preview.request.layerId !== source?.id || JSON.stringify(options) !== JSON.stringify(preview.request.options));
@@ -119,7 +131,10 @@
         <p class="hint">Wide arcs require stricter shape overlap and estimate image-space pivots, not a skeleton. Sharp ownership avoids mixing crossing colors but can choose the wrong front limb. Detail lock keeps only unchanged foreground in the selected top area; moving faces are rejected, and a passing limb can still be occluded incorrectly. Review all frames.</p>
         <p class="hint">Tracks patches in both directions at up to 128px. Verified solid-color regions rotate as pieces to reduce tearing; other areas use local flow. Selects one source where warped colors disagree. Missing parts, repeated patterns and large pose changes can still fail or switch abruptly. There is no face detector.</p>
       {/if}
+      <p class="hint">Controls are retained for this exact source in this browser tab, including reopening the same project. Different artwork/geometry starts with Strict matching and padding off. Settings are session preferences; generated previews remain transient.</p>
       <div class="field"><span>Result timing</span><SelectField label="Result timing" disabled={busy} value={timing} options={[{value:'keep',label:'Keep source endpoint times and total duration'},{value:'extend',label:'Extend result · add new ticks after source holds'}]} onchange={v=>(timing=v as typeof timing)} /></div>
+      {#if planProblem}<p class="warning" role="status">{planProblem}</p>{#if planProblem.includes('Not enough held')}<button class="btn" disabled={busy} onclick={()=>{timing='extend';error='';}}>Use Extend result</button>{/if}{/if}
+      {#if timing==='extend'}<p class="hint">Extend is selected: only the new result layer becomes longer when you Apply. The source timeline remains unchanged.</p>{/if}
       <p class="hint">Keep duration uses held scene ticks; each gap needs at least {count+1} ticks. Extend retains each source hold and adds {count} ticks per pair to the result only. Other layers and scene FPS keep their timing.</p>
       <p class="hint">Standard: up to 8 pairs / 24 generated frames; phone scene batch: 2–4 pairs / 32 generated frames at Fast 256px. Up to 8 in-betweens per pair. Existing source decode and generated-byte limits still apply. Single scene preview covers selected pairs only. PNG/JPEG, single-image frames only; no tweens, extra drawings or rig bindings. Originals retain full quality. Generated images are limited to {side}px on the long side.</p>
     {:else}
