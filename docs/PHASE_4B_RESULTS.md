@@ -93,3 +93,22 @@ consolidation and physical validation follow. The final 15–30s synchronized-au
 acceptance demo is not a 4B result: this Director demo remains six seconds and silent.
 Phase 5 AI automation and Phase 6 release require their own scope/cost/release
 approval. See [PRODUCTION_ROADMAP.md](PRODUCTION_ROADMAP.md).
+
+## Delivered review milestone
+
+- [Draft PR #9](https://github.com/lope-86/brainimate/pull/9), targeting the preserved
+  `phase-4a-pro` baseline. Application commit `0542aae1fa316e6a454772f3118fcfe19734e4bd`;
+  later delivery commits only add evidence/documentation. No main merge.
+- [Login-free HTTPS studio](https://brainimate-phase-4b-cinematic.gwolajuh863.chatgpt.site/editor).
+  Open **Images → Director Mode… → Preview Moonlit demo**. This separate public
+  test origin is accessible to anyone with its URL; artwork/rendering stay local.
+- Publication version 1: **148 anonymous routes/assets PASS**, exact build-byte
+  match, HTTP 200 without redirects, cookies or authentication. Compiled editor and
+  Director tools were exercised locally before publication. Approved Pro URL bytes
+  remain unchanged. Receipt: `PHASE_4B_PREVIEW_VERIFICATION.json`.
+- Portable static build: `artifacts/brainimate-phase-4b-iphone-test.zip` with SHA256
+  sidecar, original notices/source/font distribution, editable Director example,
+  six-second MP4, earlier test records and consolidated validation plan. Per-file
+  checksums and ZIP readback are recorded under `docs/test-results/phase-4b/`.
+- **Awaiting owner milestone acceptance before Phase 4C.** No Phase 4C/4D/5/6
+  completion, production-quality certification or physical device PASS is claimed.
