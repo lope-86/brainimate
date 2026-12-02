@@ -124,4 +124,30 @@ turn Loop off or join/edit their endpoints. Artist timing and custom-rig calibra
 remain necessary. Browser storage is separate for each preview origin: download/open
 a project to transfer it between the preserved standard build and the Pro build.
 
-Published preview and source provenance are recorded after publication.
+## Published separate preview
+
+[Open Pro studio](https://brainimate-phase-4a-pro.gwolajuh863.chatgpt.site/editor),
+then **Images → Pro Mode…**. Native project, six-second MP4 and WebM download links
+are inside Pro Mode. Anyone with the preview link can access its public code and
+original demo assets. User artwork/rendering stays local to their own browser.
+No login, account or payment is required.
+
+Published application commit: `b18111f10e094684c0b87df1999abe1c849beb0d`.
+Sites version 1; hosting commit `ad0c48f6b26c582f7fad6879ad177add695a5573`.
+All **141 anonymous routes/assets** return HTTP 200, no redirect, no credentials
+or cookies sent, and match the frozen build byte-for-byte, including the native
+demonstration, both videos, application chunks, fonts and licensing/source notices.
+Cloud Chrome verifies direct editor access, lazy Pro Mode, visible demo downloads,
+six-second /144-tick generation and live preview play/pause. Receipt:
+[PHASE_4A_PRO_PREVIEW_VERIFICATION.json](PHASE_4A_PRO_PREVIEW_VERIFICATION.json).
+
+Standard Phase 4A and Phase 3C hosted editor bytes still match their preserved
+checkouts; completed branch heads and main are unchanged. The portable Pro package
+is `artifacts/brainimate-phase-4a-pro-iphone-test.zip`; its `.sha256` sidecar is the
+authoritative archive checksum. Internal file hashes/readback verify all 142 static
+build files, including original/demo data and complete licensing material. The
+last delivery commit adds publication records only; hosted application code is the
+verified application commit above. No merge was performed.
+
+Review: [draft PR #6](https://github.com/lope-86/brainimate/pull/6), from
+`phase-4a-pro` into the preserved `phase-4-anime-production` branch.

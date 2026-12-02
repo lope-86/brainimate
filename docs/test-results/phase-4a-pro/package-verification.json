@@ -1,0 +1,10 @@
+{
+  "archive": "artifacts/brainimate-phase-4a-pro-iphone-test.zip",
+  "sha256": "c2e2c28b487be73e9972bfb64f3a4d92e2dc78c05afa51d7ec29993461ca59e7",
+  "bytes": 3768934,
+  "zip_entries": 172,
+  "static_files_verified": 142,
+  "all_bytes_match": true,
+  "preview_receipt_included": true,
+  "physical_testing": "DEFERRED"
+}
