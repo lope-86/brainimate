@@ -6,11 +6,12 @@
   import { newId } from '$lib/core/ids';
   import type { Doc } from '$lib/core/types';
   import { docVersion, editor } from '$lib/editor/editor';
-  import { frameCanvas, prepareExport } from '$lib/io/render';
-  import { projectFileName, serialize } from '$lib/io/project';
-  import { downloadBlob } from '$lib/io/save';
+  import {prepareDirectorRenderer} from '$lib/director/preview';
+  import type {FrameCanvas} from '$lib/io/render';
+  import {captureDirector,currentDirector,applyDirector,saveDirectorCopy} from '$lib/director/workflow';
+  import {moveDirectorShot} from '$lib/director/edit';
   import {
-    directorDepthLayers, makeDirectorTrack, sanitizeDirectorTrack, type CameraKey, type DirectorShot,
+    MAX_DIRECTOR_KEYS, directorDepthLayers, makeDirectorTrack, sanitizeDirectorTrack, type CameraKey, type DirectorShot,
     type DirectorImpact, type DirectorTrack
   } from '$lib/director/camera';
   import { createDirectorDemo } from '$lib/director/demo';
@@ -27,6 +28,7 @@
   const initialTrack = copyTrack(baseTrack(initialDoc));
   const initialShot = initialTrack.shots[0];
   const initialKey = initialShot?.keys[0];
+  let sourceRequest=$state.raw(captureDirector());
   let source = $state.raw<Doc>(initialDoc);
   let sample = $state.raw<Doc | null>(null);
   let projectTrack = $state.raw<DirectorTrack>(initialTrack);
@@ -40,11 +42,13 @@
   const last = $derived(Math.max(0, docLength(scene) - 1));
   const art = $derived(directorDepthLayers(scene).filter(l => isLayerShown(scene.layers, l)));
   const rigs = $derived(scene.layers.filter(l => l.type === 'rig' && l.character && isLayerShown(scene.layers, l)));
-  const stale = $derived.by(() => { void $docVersion; return editor.doc !== source; });
+  const stale = $derived.by(() => { void $docVersion; return !currentDirector(sourceRequest); });
   let tick = $state(0);
   let playing = $state(false), loop = $state(true);
   let pending = $state(false), status = $state(''), warning = $state(''), previewError = $state('');
-  let ready = $state.raw<Doc | null>(null);
+  let render=$state.raw<FrameCanvas|null>(null),previewLoading=$state(false),downloading=$state(false);
+  let draftUndo=$state.raw<DirectorTrack[]>([]),draftRedo=$state.raw<DirectorTrack[]>([]);
+  let sampleController:AbortController|null=null,sampleJob=0,sampleProgress=$state('');
   let canvas = $state<HTMLCanvasElement | null>(null);
   let keyTick = $state(initialKey?.frame ?? 0);
   let x = $state(initialKey?.x ?? initialDoc.width / 2), y = $state(initialKey?.y ?? initialDoc.height / 2);
@@ -53,22 +57,17 @@
   let impactFrames = $state(8), impactStrength = $state(7), impactFlash = $state(.25);
   let alive = true;
 
+  const framedDoc = $derived({ ...scene, director: track });
   $effect(() => {
-    const doc = scene;
-    let current = true;
-    ready = null;
-    previewError = '';
-    void prepareExport(doc).then(() => { if (current) ready = doc; })
-      .catch(() => { if (current) previewError = 'Could not prepare the preview artwork.'; });
-    return () => { current = false; };
+    const doc=framedDoc,controller=new AbortController();
+    render=null;previewLoading=true;previewError='';
+    void prepareDirectorRenderer(doc,controller.signal,()=>editor.doc.symbols).then(value=>{
+      if(!controller.signal.aborted)render=value;
+    }).catch(e=>{if(!controller.signal.aborted)previewError=e instanceof Error?e.message:'Could not prepare the preview artwork.';})
+      .finally(()=>{if(!controller.signal.aborted)previewLoading=false;});
+    return()=>controller.abort();
   });
 
-  const framedDoc = $derived({ ...scene, director: track });
-  const render = $derived.by(() => {
-    if (!canvas || ready !== scene) return null;
-    const k = Math.min(1, 704 / Math.max(scene.width, scene.height));
-    return frameCanvas(framedDoc, Math.max(1, Math.round(scene.width * k)), Math.max(1, Math.round(scene.height * k)), false);
-  });
   $effect(() => {
     const r = render, target = canvas;
     if (!r || !target) return;
@@ -76,7 +75,7 @@
       if (target.width !== r.width) target.width = r.width;
       if (target.height !== r.height) target.height = r.height;
       r.draw(tick);
-      target.getContext('2d')?.drawImage(r.canvas, 0, 0);
+      const ctx=target.getContext('2d');ctx?.clearRect(0,0,target.width,target.height);ctx?.drawImage(r.canvas, 0, 0);
     } catch {
       previewError = 'This frame could not be previewed. The current project has not been changed.';
       playing = false;
@@ -115,13 +114,21 @@
   const bound = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
   function jump(frame: number) { playing = false; tick = bound(Math.round(frame), 0, last); }
 
-  function update(next: DirectorTrack) {
+  function update(next: DirectorTrack,record=true) {
+    if(record){draftUndo=[...draftUndo.slice(-19),track];draftRedo=[];}
     playing = false;
     warning = '';
     previewError = '';
     if (sample) sampleTrack = next;
     else projectTrack = next;
   }
+  function draftHistory(redo=false){
+    const values=redo?draftRedo:draftUndo,next=values.at(-1);if(!next)return;
+    if(redo){draftRedo=values.slice(0,-1);draftUndo=[...draftUndo,track];}
+    else{draftUndo=values.slice(0,-1);draftRedo=[...draftRedo,track];}
+    update(next,false);const selected=next.shots.find(s=>s.id===shotId)??next.shots[0];if(selected)chooseShot(selected);
+  }
+  function moveShot(direction:-1|1){if(!shot)return;const id=shot.id,next=moveDirectorShot(track,id,direction);if(next===track)return;update(next);chooseShot(next.shots.find(s=>s.id===id)!);}
   function updateShot(patch: Partial<DirectorShot>) {
     if (shot) update({ ...track, shots: track.shots.map(s => s.id === shot.id ? { ...s, ...patch } : s) });
   }
@@ -197,6 +204,7 @@
   function setKey() {
     if (!shot) return;
     const frame = bound(Math.round(keyTick), shot.from, shot.to);
+    if(!shot.keys.some(k=>k.frame===frame)&&track.shots.reduce((n,s)=>n+s.keys.length,0)>=MAX_DIRECTOR_KEYS){warning='Director supports at most 2048 camera keys. Remove a key before adding another.';return;}
     const key: CameraKey = { frame, x, y, zoom, roll, ease };
     const keys = [...shot.keys.filter(k => k.frame !== frame), key].sort((a, b) => a.frame - b.frame);
     updateShot({ keys });
@@ -221,6 +229,7 @@
     update({ ...track, parallax: { ...track.parallax, [id]: value } });
   }
   function setImpact() {
+    if(!track.impacts.some(i=>i.frame===tick)&&track.impacts.length>=256){warning='Director supports at most 256 impacts.';return;}
     const value: DirectorImpact = { frame: tick, frames: impactFrames, strength: impactStrength, flash: impactFlash };
     update({ ...track, impacts: [...track.impacts.filter(i => i.frame !== tick), value].sort((a,b) => a.frame - b.frame) });
     status = `Impact set at frame ${tick}.`;
@@ -242,9 +251,11 @@
     playing = false;
     pending = true;
     warning = '';
+    const job=++sampleJob;sampleController=new AbortController();const signal=sampleController.signal;
     try {
-      const demo = await createDirectorDemo();
-      if (!alive) return;
+      const demo = await createDirectorDemo(signal,(done,total)=>{if(alive&&job===sampleJob)sampleProgress=`${done}/${total} poses`;});
+      if (!alive||signal.aborted||job!==sampleJob) return;
+      draftUndo=[];draftRedo=[];
       sampleTrack = copyTrack(baseTrack(demo));
       sample = demo;
       const first = sampleTrack.shots[0];
@@ -252,12 +263,14 @@
       else { shotId = ''; tick = 0; }
       status = 'Original Moonlit demo loaded as an isolated storyboard. Your open project is unchanged.';
     } catch {
-      if (alive) warning = 'Could not load the local Moonlit demo.';
+      if (alive&&job===sampleJob&&!signal.aborted) warning = 'Could not load the local Moonlit demo.';
     } finally {
-      if (alive) pending = false;
+      if (alive&&job===sampleJob){pending=false;sampleController=null;sampleProgress='';}
     }
   }
+  function cancelSample(){sampleController?.abort();sampleController=null;sampleJob++;pending=false;sampleProgress='';status='Director sample cancelled. Your project and draft are unchanged.';}
   function returnToProject() {
+    draftUndo=[];draftRedo=[];
     sample = null;
     sampleTrack = null;
     const first = projectTrack.shots[0];
@@ -266,7 +279,7 @@
     status = 'Back to your open project.';
   }
   function reload() {
-    source = editor.doc;
+    sourceRequest=captureDirector();source=sourceRequest.doc;
     projectTrack = copyTrack(baseTrack(source));
     returnToProject();
   }
@@ -274,27 +287,23 @@
     return sanitizeDirectorTrack(track, scene);
   }
   function apply() {
-    if (sample || stale) return;
-    const value = cleaned();
-    if (!value) { warning = 'No valid shot remains. Add a shot before applying.'; return; }
-    const old = editor.doc.director;
-    if (JSON.stringify(value) !== JSON.stringify(old)) {
-      editor.commit('Apply Director storyboard', d => { d.director = value; });
-      source = editor.doc;
-    }
-    projectTrack = copyTrack(value);
-    status = 'Director storyboard applied. Save the project to keep it; Export uses this camera track.';
+    if(sample||stale||pending||previewLoading||previewError)return;
+    try{
+      sourceRequest=applyDirector(sourceRequest,track);source=sourceRequest.doc;
+      projectTrack=copyTrack(baseTrack(source));draftUndo=[];draftRedo=[];
+      status='Director storyboard applied. Save the project to keep it; Export uses this camera track.';
+    }catch(e){warning=e instanceof Error?e.message:'Could not apply this draft.';}
   }
-  function download() {
-    const value = cleaned();
-    if (!value) { warning = 'No valid shot remains. Add a shot before saving.'; return; }
-    const doc = { ...scene, director: value };
-    downloadBlob(serialize(doc), projectFileName(doc.name + ' · Director'));
-    status = 'Editable Director project download started. Check Files or Downloads.';
+  async function download() {
+    if(pending||downloading||!sample&&stale)return;downloading=true;warning='';
+    try{const message=await saveDirectorCopy(scene,track,sample?undefined:sourceRequest);if(alive)status=message;}
+    catch(e){if(alive)warning=e instanceof Error?e.message:'Could not download this draft.';}
+    finally{if(alive)downloading=false;}
   }
-  function close() { playing = false; onclose(); }
+  function close() { sampleController?.abort();sampleJob++;playing=false;onclose(); }
   onMount(pause);
-  onDestroy(() => { alive = false; });
+  onDestroy(() => { alive=false;sampleController?.abort();sampleJob++; });
+
 </script>
 
 <Dialog title="Cinematic Director Mode" description="Frame the action, cut your shots and polish impacts without changing the character animation." width={1060} onclose={close}>
@@ -303,7 +312,10 @@
       <div class="heading"><div><span class="eyebrow">PHASE 4B · CAMERA &amp; EDIT</span><h3>{sample ? 'Moonlit Exchange' : scene.name || 'Your scene'}</h3></div><span class="mode">{sample ? 'ISOLATED DEMO' : 'LOCAL DRAFT'}</span></div>
       {#if sample}<p class="hint">This is a sandbox copy. You can change or download its shots without changing your project.</p>
       {:else}<p class="hint">Preview changes here first. Apply and save to keep the camera track with your project.</p>{/if}
+      <label class="toggle"><input type="checkbox" checked={track.enabled!==false} onchange={e=>update({...track,enabled:e.currentTarget.checked})}/>Enable Director framing in preview and export</label>
+      {#if track.enabled===false}<p class="hint">Original wide composition; camera keys remain editable and saved.</p>{/if}
       <div class="screen"><canvas aria-label="Director preview" bind:this={canvas}></canvas></div>
+      {#if previewLoading}<p role="status">Preparing Director preview…</p>{/if}
       {#if previewError}<p role="alert" class="error">{previewError}</p>{/if}
       <div class="transport">
         <button onclick={() => jump(tick - 1)} disabled={tick <= 0}>Back one frame</button>
@@ -327,8 +339,10 @@
         <button onclick={() => addShot(false)} disabled={!shot || shots.length >= 64}>Add shot</button>
         <button onclick={() => addShot(true)} disabled={!shot || shots.length >= 64}>Duplicate framing</button>
         <button onclick={deleteShot} disabled={shots.length <= 1}>Delete shot</button>
+        <button onclick={()=>moveShot(-1)} disabled={index<=0}>Move shot earlier</button><button onclick={()=>moveShot(1)} disabled={index>=shots.length-1}>Move shot later</button>
+        <button onclick={()=>draftHistory()} disabled={!draftUndo.length}>Undo draft</button><button onclick={()=>draftHistory(true)} disabled={!draftRedo.length}>Redo draft</button>
       </div>
-      <p class="hint">Add a shot in the next gap, or split this shot at the playhead. Change its in/out frames to manage when it plays. Transitions blend in from a contiguous earlier shot.</p>
+      <p class="hint">Add a shot in the next gap, or split this shot at the playhead. Change its in/out frames or reorder camera segments without moving artwork keys. Undo/redo retains the last 20 draft changes; Apply is one project Undo step. Transitions enter from a contiguous earlier shot. Smooth camera move keeps one image; cross dissolve intentionally blends two framings and can show double images.</p>
       {#if shot}
         <div class="fields">
           <label>Shot name <input type="text" maxlength={80} value={shot.name} onchange={rename}/></label>
@@ -336,7 +350,7 @@
           <label>Shot out frame <input type="number" min={shot.from} max={(shots[index+1]?.from ?? last + 1) - 1} value={shot.to} onchange={e => editBoundary('to', asNumber(e, shot!.to))}/></label>
           <label>Incoming transition
             <select value={shot.transition} onchange={e => { const transition = e.currentTarget.value as DirectorShot['transition']; updateShot({ transition, transitionFrames: transition !== 'cut' && !shot!.transitionFrames ? Math.min(8, shot!.to - shot!.from + 1) : shot!.transitionFrames }); }}>
-              <option value="cut">Hard cut</option><option value="dissolve">Cross dissolve</option><option value="dip">Dip to black</option>
+              <option value="cut">Hard cut</option><option value="move">Smooth camera move</option><option value="dissolve">Cross dissolve</option><option value="dip">Dip to black</option>
             </select>
           </label>
           <label>Transition frames <input type="number" min={2} max={Math.min(48, shot.to-shot.from+1)} disabled={shot.transition === 'cut' || shot.to === shot.from} value={Math.max(2, shot.transitionFrames)} onchange={e => updateShot({ transitionFrames: bound(Math.round(asNumber(e, 8)), 2, Math.min(48, shot!.to-shot!.from+1)) })}/></label>
@@ -401,7 +415,7 @@
         {/if}
       </details>
     </section>
-    {#if pending}<p role="status">Loading the original Moonlit demo…</p>{/if}
+    {#if pending}<p role="status">Loading the original Moonlit demo… {sampleProgress}</p><button onclick={cancelSample}>Cancel Director sample</button>{/if}
     {#if status}<p role="status" aria-live="polite">{status}</p>{/if}
     {#if warning}<p role="alert" class="error">{warning}</p>{/if}
     {#if !sample && stale}<p role="alert" class="error">The open scene changed. Reload it before applying this draft. <button onclick={reload}>Reload current project</button></p>{/if}
@@ -411,8 +425,8 @@
     <div class="footer">
       {#if sample}<button onclick={returnToProject}>Back to my project</button>
       {:else}<button disabled={pending} onclick={openSample}>Preview Moonlit demo</button>{/if}
-      <button disabled={pending} onclick={download}>Download editable project</button>
-      {#if !sample}<button class="primary" disabled={pending || stale || !shot} onclick={apply}>Apply Director storyboard</button>{/if}
+      <button disabled={pending||downloading||!sample&&stale} onclick={download}>Download editable project</button>
+      {#if !sample}<button class="primary" disabled={pending || stale || !shot || previewLoading || !!previewError} onclick={apply}>Apply Director storyboard</button>{/if}
       <button onclick={close}>Back to studio</button>
     </div>
   {/snippet}

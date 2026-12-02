@@ -125,17 +125,9 @@ try {
       return video;
     }));
     const frame = async (video, time) => {
-      await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(Error('MP4 seek timed out')), 10000);
-        video.addEventListener('seeked', () => { clearTimeout(timer); resolve(); }, { once: true });
-        video.currentTime = time;
-      });
-      const out = document.createElement('canvas');
-      out.width = video.videoWidth;
-      out.height = video.videoHeight;
-      const ctx = out.getContext('2d');
-      ctx.drawImage(video, 0, 0);
-      return ctx.getImageData(0, 0, out.width, out.height).data;
+      const out=document.createElement('canvas');out.width=video.videoWidth;out.height=video.videoHeight;const ctx=out.getContext('2d');
+      return new Promise((resolve,reject)=>{let done=false,id;const timer=setTimeout(()=>{done=true;video.pause();if(id)video.cancelVideoFrameCallback(id);reject(Error('Presented MP4 frame timed out'));},10000);
+        const next=()=>{id=video.requestVideoFrameCallback((_,meta)=>{if(done)return;if(meta.mediaTime<time-.004){next();return;}done=true;clearTimeout(timer);video.pause();ctx.drawImage(video,0,0);resolve(ctx.getImageData(0,0,out.width,out.height).data);});};next();video.currentTime=time;video.play().catch(reject);});
     };
     const changed = (a, b) => {
       if (a.length !== b.length) throw Error('Camera export changed the project dimensions');
@@ -159,6 +151,9 @@ try {
   }, readFileSync(path).toString('base64'));
 
   await button('Preview Moonlit demo').click();
+  await button('Cancel Director sample').click();
+  await dialog.getByRole('status').filter({hasText:'Director sample cancelled'}).waitFor();
+  await button('Preview Moonlit demo').click();
   await dialog.getByRole('status').filter({ hasText: 'loaded as an isolated storyboard' }).waitFor();
   await dialog.getByRole('heading', { name: 'Moonlit Exchange', exact: true }).waitFor();
   assert.equal(await dialog.getByRole('slider', { name: 'Director timeline' }).getAttribute('max'), '143');
@@ -176,7 +171,8 @@ try {
   assert.equal(await input('Incoming transition').inputValue(), 'cut');
   assert.notEqual(await input('Track character').inputValue(), '');
   await selectShot(/Reset in the moonlight/);
-  assert.equal(await input('Incoming transition').inputValue(), 'dissolve');
+  assert.equal(await input('Incoming transition').inputValue(), 'move');
+  await input('Incoming transition').selectOption('dissolve');
   assert.equal(await input('Transition frames').inputValue(), '8');
   const atCut = await canvasBytes();
   await seek(106);
@@ -194,9 +190,32 @@ try {
   }
   await page.setViewportSize({ width: 390, height: 844 });
 
+  await input('Incoming transition').selectOption('move');
+  // Camera-segment reordering never retimes the source animation. Draft history
+  // must recover exactly before we exercise native save/export below.
+  await selectShot(/Impact and counter/);
+  await button('Move shot earlier').click();assert.equal(await input('Shot in frame').inputValue(),'0');
+  await button('Undo draft').click();assert.equal(await input('Shot in frame').inputValue(),'36');
+  await button('Redo draft').click();assert.equal(await input('Shot in frame').inputValue(),'0');
+  await button('Undo draft').click();
+  await seek(50);const framed=await canvasBytes();
+  const outputToggle=dialog.getByRole('checkbox',{name:'Enable Director framing in preview and export',exact:true});
+  await outputToggle.uncheck();await waitPixels(framed);const wide=await canvasBytes();
+  await outputToggle.check();await waitPixels(wide);
+  console.log('PASS cancel, shot reordering/draft Undo/Redo and reversible original-wide comparison');
+
+  for(const [name,value] of [['Wide',1],['Medium',1.35],['Close-up',1.8],['Dutch angle',1.3]]){
+    await button(name).click();assert.equal(Number(await input('Camera zoom').inputValue()),value);await button('Undo draft').click();
+  }
+  const story=dialog.getByRole('region',{name:'Shot storyboard'});
+  const count=await story.getByRole('button',{name:/^0[123]/}).count();
+  for(const name of ['Add shot','Duplicate framing','Delete shot']){await button(name).click();await button('Undo draft').click();}
+  assert.equal(await story.getByRole('button',{name:/^0[123]/}).count(),count);
+  console.log('PASS framing presets and reversible add/duplicate/delete storyboard operations');
+
   const original = await downloadDemo();
   assert.deepEqual(original.doc.director.shots.map(s => [s.from, s.to, s.transition]), [
-    [0, 35, 'cut'], [36, 101, 'cut'], [102, 143, 'dissolve']
+    [0, 35, 'cut'], [36, 101, 'cut'], [102, 143, 'move']
   ]);
   assert.equal(original.doc.director.impacts.length, 2);
   assert.ok(new Set(Object.values(original.doc.director.parallax)).size >= 3);

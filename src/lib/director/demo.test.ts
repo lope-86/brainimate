@@ -40,3 +40,7 @@ describe('Moonlit Director sample and native persistence', () => {
     expect(recovered).not.toHaveProperty('director');
   });
 });
+
+it('cancels demo generation without mutating a live project or returning a partial storyboard',async()=>{const abort=new AbortController();await expect(createDirectorDemo(abort.signal,(done)=>{if(done>=5)abort.abort();})).rejects.toMatchObject({name:'AbortError'});});
+
+it('roundtrips disabled camera output while retaining editable shot/key data',async()=>{const doc=await createDirectorDemo();doc.director!.enabled=false;const opened=parseBytes(packDoc(doc)).doc;expect(opened.director).toEqual(doc.director);expect(opened.layers.map(l=>l.keyframes)).toEqual(JSON.parse(JSON.stringify(doc.layers)).map((l:any)=>l.keyframes));});

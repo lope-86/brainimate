@@ -63,7 +63,7 @@ export function frameCanvas(
   const canvas = surface(width, height);
   const ctx = readback ? (canvas.getContext('2d', { willReadFrequently: true }) as SurfaceCtx) : context(canvas);
   const base: Mat = [width / doc.width, 0, 0, height / doc.height, 0, 0];
-  const track = doc.director ? sanitizeDirectorTrack(doc.director, doc) : undefined;
+  const track = doc.director && doc.director.enabled !== false ? sanitizeDirectorTrack(doc.director, doc) : undefined;
   // A dissolve composites whole scene passes, never raw individual alpha layers.
   // Reuse one scratch surface. At very large export sizes only the transition passes
   // are downsampled, keeping transition allocations under the 16 megapixel budget.

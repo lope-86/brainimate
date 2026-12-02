@@ -112,3 +112,5 @@ describe('Director track', () => {
     expect(world.slice(0, 4)).toEqual(backdrop.slice(0, 4));
   });
 });
+
+it('moves one camera smoothly between adjacent shots without compositing double images',()=>{const doc=scene(),track=sanitizeDirectorTrack({shots:[{id:'a',from:0,to:9,keys:[key(0,200)]},{id:'b',from:10,to:23,transition:'move',transitionFrames:5,keys:[key(10,400)]}]},doc)!;expect(directorFramePlan(doc,track,10)).toMatchObject({camera:{x:200},incomingFrom:null,transition:'move'});expect(directorFramePlan(doc,track,12)).toMatchObject({camera:{x:300},incomingFrom:null,transition:'move'});expect(directorFramePlan(doc,track,14)).toMatchObject({camera:{x:400},incomingFrom:null});});

@@ -20,7 +20,7 @@ export interface DirectorShot {
   from: number;
   to: number;
   /** Incoming transition; gaps always cut to the original wide view. */
-  transition: 'cut' | 'dissolve' | 'dip';
+  transition: 'cut' | 'dissolve' | 'dip' | 'move';
   transitionFrames: number;
   followRigId: string | null;
   keys: CameraKey[];
@@ -33,7 +33,9 @@ export interface DirectorImpact {
   flash: number;
 }
 
+export const MAX_DIRECTOR_KEYS = 2048;
 export interface DirectorTrack {
+  enabled?: boolean;
   shots: DirectorShot[];
   parallax: Record<string, number>;
   impacts: DirectorImpact[];
@@ -93,6 +95,7 @@ export function sanitizeDirectorTrack(value: unknown, doc: Doc): DirectorTrack |
   const rigIds = new Set(doc.layers.filter((layer) => layer.type === 'rig' && layer.bones.length).map((layer) => layer.id));
   const ids = new Set<string>();
   const shots: DirectorShot[] = [];
+  let keyBudget=MAX_DIRECTOR_KEYS;
   for (const { raw, from: requested, to } of inputs) {
     const from = Math.max(requested, (shots.at(-1)?.to ?? -1) + 1);
     if (to < from) continue;
@@ -101,7 +104,7 @@ export function sanitizeDirectorTrack(value: unknown, doc: Doc): DirectorTrack |
     for (let suffix = 2; ids.has(id); suffix++) id = `${seed}-${suffix}`;
     ids.add(id);
     const keys = new Map<number, CameraKey>();
-    for (const k of Array.isArray(raw.keys) ? raw.keys.slice(0, 4096).filter(object) : []) {
+    for (const k of Array.isArray(raw.keys) ? raw.keys.slice(0, Math.max(1,keyBudget-(inputs.length-shots.length-1))).filter(object) : []) {
       // Ignore out-of-shot keys rather than converting them into unexpected edits on the new edge.
       if (typeof k.frame !== 'number' || !Number.isFinite(k.frame) || k.frame < from || k.frame > to) continue;
       const frame = tick(k.frame, from, from, to);
@@ -110,9 +113,10 @@ export function sanitizeDirectorTrack(value: unknown, doc: Doc): DirectorTrack |
         roll: bounded(k.roll, 0, -35, 35), ease: k.ease === 'linear' || k.ease === 'hold' ? k.ease : 'smooth' });
     }
     if (!keys.size) keys.set(from, { frame: from, ...d, ease: 'smooth' });
+    keyBudget-=keys.size;
     const transitionFrames = tick(raw.transitionFrames, 0, 0, Math.min(120, to - from + 1));
     const adjacent = shots.at(-1)?.to === from - 1;
-    const transition = adjacent && transitionFrames >= 2 && (raw.transition === 'dissolve' || raw.transition === 'dip') ? raw.transition : 'cut';
+    const transition = adjacent && transitionFrames >= 2 && (raw.transition === 'dissolve' || raw.transition === 'dip' || raw.transition === 'move') ? raw.transition : 'cut';
     shots.push({ id, name: typeof raw.name === 'string' && raw.name.trim() ? raw.name.trim().slice(0, 120) : `Shot ${shots.length + 1}`,
       from, to, transition, transitionFrames: transition === 'cut' ? 0 : transitionFrames,
       followRigId: typeof raw.followRigId === 'string' && rigIds.has(raw.followRigId) ? raw.followRigId : null,
@@ -129,7 +133,7 @@ export function sanitizeDirectorTrack(value: unknown, doc: Doc): DirectorTrack |
       strength: bounded(raw.strength, 0, 0, 48), flash: bounded(raw.flash, 0, 0, .6) }))
     .filter((entry) => entry.strength > 0 || entry.flash > 0)
     .sort((a, b) => a.frame - b.frame);
-  return { shots, parallax, impacts };
+  return { shots, parallax, impacts, ...(value.enabled===false?{enabled:false}:{}) };
 }
 
 export function interpolateCamera(keys: CameraKey[], frame: number, fallback: Pose): Pose {
@@ -203,6 +207,10 @@ export function directorFramePlan(doc: Doc, track: DirectorTrack, frame: number)
   const camera = { ...(shot ? shotCamera(doc, shot, frame) : wide(doc)), ...shake };
   if (shot && previous && previous.to + 1 === shot.from && shot.transition !== 'cut' && shot.transitionFrames >= 2) {
     const t = (frame - shot.from) / (shot.transitionFrames - 1);
+    if(t<1&&shot.transition==='move'){
+      const from=shotCamera(doc,previous,previous.to),u=smooth(t);
+      return{camera:{...camera,x:mix(from.x,camera.x,u),y:mix(from.y,camera.y,u),zoom:mix(from.zoom,camera.zoom,u),roll:mix(from.roll,camera.roll,u)},incomingFrom:null,mix:1,transition:'move',flash:clamp(flash,0,.6)};
+    }
     if (t < 1) return { camera, incomingFrom: { ...shotCamera(doc, previous, previous.to), ...shake },
       mix: smooth(t), transition: shot.transition, flash: clamp(flash, 0, .6) };
   }

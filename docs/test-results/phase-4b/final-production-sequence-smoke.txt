@@ -1,0 +1,2 @@
+PASS production mobile Onion Skin toggle, project download feedback, unfiltered native input and direct ZIP reopen with sequence/timing intact
+PASS static production /editor opens without an app authentication screen; sequence PNG import/order/holds at 12 artwork FPS; existing export formats reachable; license/source/fixture endpoints 200; mobile toolbar/overflow; no randomUUID requirement, browser errors or external requests. This local HTTP check does not establish anonymous hosted HTTPS or physical Safari acceptance.

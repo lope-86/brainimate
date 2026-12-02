@@ -1,0 +1,8 @@
+import {it,expect} from 'vitest';
+import {makeDoc} from '$lib/editor/editor';
+import {makeDirectorTrack,MAX_DIRECTOR_KEYS,sanitizeDirectorTrack} from './camera';
+import {moveDirectorShot} from './edit';
+const fixture=()=>{const doc=makeDoc(640,360,24);doc.layers[0].length=60;const t=makeDirectorTrack(doc);t.shots=[0,1,2].map(i=>({...t.shots[0],id:String(i),name:'Shot '+i,from:i*20,to:i*20+19,keys:[{...t.shots[0].keys[0],frame:i*20,x:i*50}]}));return{doc,t};};
+it('reorders camera shots with keys/durations/gaps intact and no source mutation',()=>{const{t}=fixture();t.shots[1].from=23;t.shots[1].keys[0].frame=23;t.shots[1].to=39;const before=JSON.stringify(t),out=moveDirectorShot(t,'1',-1);expect(out.shots.map(s=>[s.id,s.from,s.to,s.keys[0].frame])).toEqual([['1',0,16,0],['0',20,39,20],['2',40,59,40]]);expect(out.shots[0].keys[0].x).toBe(50);expect(JSON.stringify(t)).toBe(before);expect(moveDirectorShot(t,'0',-1)).toBe(t);});
+it('swaps back exactly for contiguous cut-only shots and preserves tracking/key geometry',()=>{const{t}=fixture();t.shots[0].followRigId='actor';const out=moveDirectorShot(moveDirectorShot(t,'0',1),'0',-1);expect(out).toEqual(t);});
+it('caps total imported camera keys and preserves an explicit disabled track through normalization',()=>{const{doc,t}=fixture();doc.layers[0].length=100000;t.shots=Array.from({length:128},(_,i)=>({...t.shots[0],id:String(i),from:i*700,to:i*700+699,keys:Array.from({length:700},(_,j)=>({...t.shots[0].keys[0],frame:i*700+j}))}));const clean=sanitizeDirectorTrack({...t,enabled:false},doc)!;expect(clean.enabled).toBe(false);expect(clean.shots).toHaveLength(128);expect(clean.shots.reduce((n,s)=>n+s.keys.length,0)).toBeLessThanOrEqual(MAX_DIRECTOR_KEYS);});

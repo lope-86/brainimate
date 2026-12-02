@@ -30,11 +30,11 @@ function splitCourtyard(layer: Layer): Layer[] {
   ];
 }
 
-export async function createDirectorDemo(): Promise<Doc> {
+export async function createDirectorDemo(signal = new AbortController().signal, progress?:(done:number,total:number,label:string)=>void): Promise<Doc> {
   const doc = makeDoc(640, 360, 24);
   doc.name = 'Moonlit Exchange · Director study';
   doc.bg = '#343c4c';
-  const take = await generateProTake(doc, DEFAULT_PRO_OPTIONS, new AbortController().signal);
+  const take = await generateProTake(doc, DEFAULT_PRO_OPTIONS, signal, progress);
   const [background, ...scene] = take.layers;
   const planes = splitCourtyard(background);
   doc.layers = [...planes, ...scene];
@@ -52,7 +52,7 @@ export async function createDirectorDemo(): Promise<Doc> {
         [key(36, 328, 226, 1.64, -2), key(58, 328, 228, 1.54), key(85, 310, 226, 1.38, 2), key(101, 321, 222, 1.30)],
         'cut', 0, take.rigIds[0]),
       shot('settle', '03 · Reset in the moonlight', 102, 143,
-        [key(102, 316, 209, 1.23), key(143, 320, 190, 1.08)], 'dissolve', 8)
+        [key(102, 316, 209, 1.23), key(143, 320, 190, 1.08)], 'move', 8)
     ],
     parallax: planes.length > 1 ? Object.fromEntries(planes.map((layer, i) =>
       [layer.id, [0.26, 0.58, 1, 1.15, 1][i]])) : {},
