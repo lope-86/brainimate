@@ -12,7 +12,7 @@ import { focusArtwork } from './image-sequence';
 
 export interface InterpolationOptions {
   start: number; pairs: number; count: number; side: 256 | 512;
-  range: number; mode: InterpolationMode; timing: 'keep' | 'extend'; flowQuality?: FlowQuality;
+  range: number; mode: InterpolationMode; timing: 'keep' | 'extend'; flowQuality?: FlowQuality; background?: 'none'|'border';
 }
 export interface InterpolationRequest {
   doc: Doc; revision: number; session: number; layerId: string;
@@ -44,6 +44,7 @@ export function planInterpolation(doc: Doc, layerId: string, options: Interpolat
   if (!Number.isInteger(options.count) || options.count < 1 || options.count > INTERPOLATION_LIMITS.perPair || options.count * options.pairs > INTERPOLATION_LIMITS.outputs ||
       ![256, 512].includes(options.side) || !['motion','dissolve','flow'].includes(options.mode) || !['keep','extend'].includes(options.timing) ||
       (options.flowQuality !== undefined && !['strict','balanced'].includes(options.flowQuality)) ||
+      (options.background !== undefined && !['none','border'].includes(options.background)) ||
       !Number.isFinite(options.range) || options.range < 0 || options.range > 0.4) throw new Error('Use 1–8 in-betweens per pair, at most 24 generated frames, with a supported detail setting.');
   if (layer.keyframes.length + options.count * options.pairs > 1000) throw new Error('A result sequence can contain at most 1000 artwork frames.');
   for (let i = 0; i < layer.keyframes.length; i++) {

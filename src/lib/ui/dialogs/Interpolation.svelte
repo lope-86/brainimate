@@ -18,6 +18,7 @@
   let start = $state(0), pairs = $state(1), count = $state(1), side = $state<256 | 512>(256);
   let mode = $state<InterpolationMode>('motion'), timing = $state<'keep' | 'extend'>('keep'), range = $state(0.25);
   let flowQuality = $state<'strict'|'balanced'>('strict');
+  let background = $state<'none'|'border'>('none');
   let busy = $state(false), progress = $state(''), error = $state(''), notice = $state(''), reviewed = $state(false);
   let preview = $state.raw<InterpolationPreview | null>(null);
   let selectedPair = $state(0), tick = $state(0), playing = $state(false);
@@ -26,7 +27,7 @@
   let generation = 0;
   const layers = $derived.by(() => { void $docVersion; return editor.doc.layers.filter(l => l.type === 'normal' && l.imageSequence?.version === 1); });
   const source = $derived(layers.find(l => target ? l.id === target : l.id === (layerId || $activeLayer) && l.visible) ?? layers.find(l => l.visible) ?? layers[0]);
-  const options: InterpolationOptions = $derived({ start, pairs, count, side, mode, timing, range, flowQuality });
+  const options: InterpolationOptions = $derived({ start, pairs, count, side, mode, timing, range, flowQuality, background });
   const stale = $derived.by(() => {
     void $docVersion;
     return !!preview && (!currentInterpolation(preview.request) || preview.request.layerId !== source?.id || JSON.stringify(options) !== JSON.stringify(preview.request.options));
@@ -99,6 +100,8 @@
         <div class="field"><span>Maximum movement</span><SelectField label="Maximum movement" disabled={busy} value={String(range)} options={[{value:'0.12',label:'Small · 12% of short side'},{value:'0.25',label:'Medium · 25%'},{value:'0.4',label:'Large · 40% (slower)'}]} onchange={v=>(range=Number(v))} /></div>
       </div>
       {#if mode==='flow'}
+        <div class="field"><span>Source border handling</span><SelectField label="Source border handling" disabled={busy} value={background} options={[{value:'none',label:'Keep source rendering unchanged'},{value:'border',label:'Extend verified source border · Opt-in'}]} onchange={v=>(background=v as typeof background)} /></div>
+        <p class="hint">Square images on a wide or tall scene can leave mixed opaque/transparent bars. Opt-in padding extends a verified flat source edge outside the transformed image, keeping originals and interior transparency. It does not remove detailed backgrounds. Generated copies can have an extended background; review edges and other layers.</p>
         <div class="field"><span>Local matching</span><SelectField label="Local matching" disabled={busy} value={flowQuality} options={[{value:'strict',label:'Strict · reject more uncertain motion'},{value:'balanced',label:'Balanced · allow more mismatch; inspect closely'}]} onchange={v=>(flowQuality=v as typeof flowQuality)} /></div>
         <p class="hint">Tracks patches in both directions at up to 128px. Verified solid-color regions rotate as pieces to reduce tearing; other areas use local flow. Selects one source where warped colors disagree. Missing parts, repeated patterns and large pose changes can still fail or switch abruptly. There is no face detector.</p>
       {/if}
