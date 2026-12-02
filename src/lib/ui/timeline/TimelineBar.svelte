@@ -3,6 +3,7 @@
   import { get } from 'svelte/store';
   import Icon from '$lib/icons/Icon.svelte';
   import NumberField from '../NumberField.svelte';
+  import PlaybackSpeed from '../PlaybackSpeed.svelte';
   import { contextMenu, frame, playing } from '$lib/stores/app';
   import { preferences, setGroup } from '$lib/stores/preferences';
   import { docVersion, editor } from '$lib/editor/editor';
@@ -182,6 +183,8 @@
       <Icon name="last" size={13} />
     </button>
   </div>
+
+  <div class="group speed"><PlaybackSpeed /></div>
 
   <span class="sep"></span>
 

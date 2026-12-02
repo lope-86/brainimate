@@ -123,6 +123,7 @@
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
+    flex-shrink: 0;
   }
 
   .dialog-title {
@@ -133,8 +134,8 @@
   }
 
   .dialog-close {
-    width: 20px;
-    height: 20px;
+    width: 44px;
+    height: 44px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -153,12 +154,17 @@
     font-size: 12px;
     color: var(--text-secondary);
     margin-bottom: 16px;
+    flex-shrink: 0;
   }
 
   .dialog-body {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y pinch-zoom;
   }
 
   .dialog-footer {
@@ -167,6 +173,8 @@
     justify-content: flex-end;
     gap: 6px;
     margin-top: 16px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
   }
 
   @media (pointer: coarse) {
@@ -182,5 +190,6 @@
     .dialog-footer :global(button) {
       min-height: 44px;
     }
+    .dialog-desc { font-size: 13px; margin-bottom: 8px; }
   }
 </style>

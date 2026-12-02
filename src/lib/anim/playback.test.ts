@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { formatTime, playFrame, takeFrames } from './playback';
+import { formatTime, playFrame, takeFrames, setPlaybackSpeed } from './playback';
+import { playbackSpeed } from '$lib/stores/app';
+import { get } from 'svelte/store';
+import { editor } from '$lib/editor/editor';
 
 describe('playback', () => {
   it('takes whole frames and carries the rest', () => {
@@ -43,5 +46,17 @@ describe('playback', () => {
     expect(formatTime(23, 24)).toBe('00:00:23');
     expect(formatTime(24, 24)).toBe('00:01:00');
     expect(formatTime(24 * 75 + 5, 24)).toBe('01:15:05');
+  });
+  it('scales preview time at slow/fast rates without changing document timing',()=>{
+    const doc=editor.doc;
+    expect(takeFrames(0,100,24,.5).steps).toBe(1);
+    expect(takeFrames(0,100,24,2).steps).toBe(4);
+    expect(takeFrames(0,2000,1,.25).steps).toBe(0);
+    expect(takeFrames(0,4000,1,.25).steps).toBe(1);
+    setPlaybackSpeed(.5);expect(get(playbackSpeed)).toBe(.5);expect(editor.doc).toBe(doc);
+    for(const value of [NaN,0,4,Infinity]){setPlaybackSpeed(value);expect(get(playbackSpeed)).toBe(.5);}
+    setPlaybackSpeed(1);
+    expect(takeFrames(0,5000,24,2).steps).toBe(1);
+    expect(takeFrames(0,100,24,NaN).steps).toBe(2);
   });
 });

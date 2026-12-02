@@ -4,6 +4,7 @@
   import Dialog from '../Dialog.svelte';
   import SelectField from '../SelectField.svelte';
   import NumberField from '../NumberField.svelte';
+  import PlaybackSpeed from '../PlaybackSpeed.svelte';
   import { activeLayer, dialog, frame, playing } from '$lib/stores/app';
   import { preferences, setGroup } from '$lib/stores/preferences';
   import { docVersion, editor, historyState } from '$lib/editor/editor';
@@ -178,6 +179,7 @@
           <button class="btn" aria-label="Next scene frame" disabled={$frame >= editor.length() - 1} onclick={() => goToFrame($frame + 1)}>+1 frame</button>
           <button class="btn" aria-pressed={$preferences.timeline.loop} onclick={() => setGroup('timeline', { loop: !$preferences.timeline.loop })}>Loop</button>
           <button class="btn" aria-pressed={$preferences.timeline.onion} onclick={toggleOnion}>Onion skin</button>
+          <PlaybackSpeed />
         </div>
         <p class="hint">Artwork {at + 1} of {rows.length} · scene frame {$frame + 1} at {docFps} FPS. This preview compares source artwork with adjacent onion ghosts, including opaque JPEGs. Preview scene to see placement, edits and all layers on the stage.</p>
         <ol class="frame-list" aria-label="Placed artwork">
