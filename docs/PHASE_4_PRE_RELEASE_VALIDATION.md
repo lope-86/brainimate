@@ -1,0 +1,57 @@
+# Phase 4 — consolidated pre-release validation gate
+
+Physical iPhone/iPad testing is **DEFERRED**, per user instruction, until the
+consolidated pre-release. No Phase 4 physical pass is claimed from Chromium
+emulation, numerical constraints, rendered montages or desktop video playback.
+Do not request device retesting after each subphase.
+
+## Sequential status
+
+- 4A: native character profiles, controls and guarded motion studies implemented;
+  automated/desktop results and limitations in PHASE_4A_RESULTS.md.
+- 4B: camera/director/shot tools NOT IMPLEMENTED in this slice.
+- 4C: scene/episode/audio/lip-sync tools NOT IMPLEMENTED in this slice.
+- 4D: final reliability/performance consolidation and physical acceptance PENDING.
+- Final 15–30s multi-shot/camera/synchronized-audio target NOT COMPLETE.
+
+## Retain for the consolidated session
+
+Record device model, exact iOS/iPadOS/Safari, preview version, artwork/profile
+provenance and dimensions, scene settings, timings and each observed PASS/FAIL.
+Preserve exported source projects and earlier preview origins. A separate Phase 4
+origin cannot read recovery/artwork stored under Phase 3C's origin.
+
+1. Run the full automated suite and production build, preserving the original
+   539 Phase 3C tests and all later feature regressions. Verify package/font notices
+   and matching exporter source; anonymous HTTPS, module/CSS loads and offline paths.
+2. Verify all original drawing, touch gestures, timeline, image-sequence/onion,
+   interpolation, text, rig, symbol, layers and export functionality on real devices.
+   Reopen old Phase 1/2/3C files and new Phase 4 files without changing their originals.
+3. Import prepared character PNG/JPEG cutouts and vector rigs; configure custom
+   roles/limits, head/body/limb poses and two-bone IK. Check bone lengths, elbow/knee
+   direction, face/clothing shape, painter-order overlaps, contacts, foot sliding,
+   takeoff/landing, clipping and reference-pose identity. Reject distorted anatomy.
+4. Save/reopen portable profiles and full projects, including alpha, original asset
+   bytes, independent duplicate IDs, role/limit metadata and pose timing. Test
+   cancelled picker/save/generation, overlapping saves, newer edits and stale takes.
+   Wait for an explicit Current checkpoint before termination/recovery tests.
+   Distinguish committed project data from intentionally transient staged previews.
+5. Verify scroll/44px controls, portrait/landscape, tablet panels, keyboard/VoiceOver,
+   long progress/cancellation, memory/termination, decoder cleanup, sustained frame
+   rate, heat and battery on target devices. A budget check does not establish safe
+   native heap usage or recovery durability after an immediate OS kill.
+6. After 4B/4C: exercise shot sizes/keyed camera transitions/tracking/parallax/shake,
+   storyboard order, multi-scene timeline, editable asset/sequence reuse, dialogue/
+   effects/music and basic lip sync. Verify undo and project round trips for all.
+7. Produce the actual 15–30s continuous multi-shot anime demonstration with character
+   movement, camera motion and synchronized audio. Inspect every transition and
+   generated pose; judge identity/anatomy, ghosting, double limbs, faces and temporal
+   motion. Check audio sync on real playback and actual scene/combined exports.
+   A silent two-second Phase 4A cutout clip is not this acceptance demonstration.
+8. Decode/play exported MP4 and available alternatives in Safari and Files/Photos;
+   verify duration, visible motion, correct camera/scene order and synchronized sound.
+   Mark production quality only from documented visual/audio/device review, not
+   generation completion, a passing metric or automated tests alone.
+
+Keep main unchanged until explicit merge approval. All public previews are separate
+from the stable Phase 3C preview; all source/project data remains local and free.

@@ -27,7 +27,7 @@
   import { addRigLayer } from '$lib/editor/layers';
   import { boneDepth, childrenOf, rootsOf } from '$lib/rig/bones';
   import { TEMPLATES } from '$lib/rig/templates';
-  import { activeLayer, boneSelection, contextMenu, selection, type MenuItem } from '$lib/stores/app';
+  import { activeLayer, boneSelection, contextMenu, dialog, selection, type MenuItem } from '$lib/stores/app';
   import { preferences, setGroup, type BindMode } from '$lib/stores/preferences';
 
   const COLOR_NAMES = ['Blue', 'Teal', 'Rose', 'Yellow', 'Purple', 'Green', 'Orange', 'Magenta'];
@@ -118,6 +118,7 @@
 </script>
 
 <div class="rig">
+  <button style="min-height:44px;padding:8px;font-size:14px;border:1px solid var(--border)" onclick={()=>dialog.set({kind:'character-studio'})}>Character studio…</button>
   <Panel
     icon={layer && layer.bones.length > 0 ? undefined : 'bone'}
     empty={layer && layer.bones.length > 0

@@ -50,13 +50,24 @@ isolated before decode: PNG/JPEG 24 MP/source /32 MP total, 32 MiB embedded asse
 unpacked /2 MiB document JSON. Export/import use existing local Files/download
 mechanisms; no account, artwork upload or remote processing is added.
 
-Focused unit tests currently **34 PASS** across profile, motion, editor and I/O:
+Focused unit tests **39 PASS** across profile, motion, editor and I/O:
 independent joints/IK, exact profile/PNG project round trips, copied ID/binding
 isolation, native duplication, custom roles, finite/connected/limited poses,
 reference face orientation, all five studies, protected-head rejection, bridges,
 contacts, cancellation/stale work, undo/redo, archive/decode budgets, font/asset
-conflicts, picker races and overlapping profile/project saves. Type check currently
-**0 errors /0 warnings**. Browser/visual/export/full regression validation follows.
+conflicts, picker races and overlapping profile/project saves. Type check **0 errors /0 warnings**. The Character studio is loaded on demand to avoid adding its full UI/motion code to
+initial editor loading. Browser checks pass: all five motion studies,
+profile download/import/fit with exact PNG/JPEG bytes, explicit joint keys and IK,
+pose bridges, cancellation/stale work, history, six viewports with 44px controls,
+whole-project ZIP reopening, actual two-second 640×360 MP4/WebM motion playback,
+and abrupt renderer-crash recovery of committed profile/pose/asset data. Unapplied
+previews are absent after recovery. These are cloud Chromium tests, not device passes.
+
+Visual review exposed an overly deep crouch; the gait baseline was reduced and jump
+takeoff/landing transitions were made continuous. Montage `phase-4a-motion-studies.png`
+records the original native cutout studies. Rigid/paper-doll appearance, limited
+articulation, layer-order overlaps and lack of physical balance remain perceptual
+limits; the montage is not production acceptance. Final compiled regression evidence and publication provenance follow below.
 
 ## Limits and later acceptance
 
@@ -89,3 +100,32 @@ No new dependency, package/lockfile change, model weights or third-party artwork
 New original code and the Aki vector study use the repository MIT license. Existing
 upstream copyright, package/font notices, OFL texts and matching Mediabunny MPL-2.0
 source distribution are preserved. No additional restrictive license was introduced.
+
+## Final automated validation — 2026-12-02
+
+- **578 tests /82 files PASS**, retaining all 539 Phase 3C tests and adding 39.
+- Svelte/TypeScript: **0 errors /0 warnings**. Production static build: **PASS**.
+- **15 /15 browser suites PASS**: mobile files, mobile gestures/timeline/autosave,
+  image sequence, interpolation, advanced motion, border, recovery, continuous
+  scene, settings, Character studio, and five compiled-production suites.
+- New compiled studio smoke verifies lazy loading, profile download, native keyed
+  take/review, playback speed, Undo/Redo, independent IDs, ZIP reopening and playable
+  two-second MP4. Full studio browser regression additionally checks all five studies,
+  import/export/fit, unchanged PNG/JPEG bytes, explicit joint/IK keys, bridges,
+  real touch scroll, six layouts, cancellation/stale state, MP4/WebM motion and
+  recovery after an abrupt renderer crash. No external app requests or page errors.
+
+The first browser pass had two failures in pre-existing video sampling checks:
+image-sequence first-frame alpha was 0 rather than 255, and the scene check sampled
+no changed pixels. Independent FFmpeg decoding of that scene MP4 found opaque frames
+and 2827 changed channels between 0.01s and 0.75s. The test captured immediately on
+`seeked`, before presentation. Those two harnesses now wait for an actual presented
+`requestVideoFrameCallback` while retaining all color/opacity/motion/duration
+assertions; both targeted reruns pass. Final scene MP4/WebM decode to 3.083333s/3.084s
+with 2743/2757 changed channels. The application exporter was unchanged. Initial
+failure logs, final logs and suite receipts are retained in
+[test-results/phase-4a](test-results/phase-4a/).
+
+Cloud Chromium with an emulated mobile viewport is **not iPhone Safari testing**.
+No physical Phase 4 pass has been recorded. The consolidated physical protocol is
+[PHASE_4_PRE_RELEASE_VALIDATION.md](PHASE_4_PRE_RELEASE_VALIDATION.md).

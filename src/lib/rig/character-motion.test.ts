@@ -23,6 +23,11 @@ describe('bounded native character motion studies',()=>{
   const{doc,id,rig}=setup(),head=roleBone(rig,'head');rig.length=25;rig.keyframes=[{frame:0,items:[],pose:{[head.id]:{rotation:-.2,x:0,y:0,scale:1}},tween:null,label:'A'},{frame:24,items:[],pose:{[head.id]:{rotation:.2,x:0,y:0,scale:1}},tween:null,label:'B'}];const take=await generateCharacterTake(planCharacterMotion(doc,id,{...options,kind:'bridge'}),new AbortController().signal),out=take.layers.find(l=>l.id===id)!;
   expect(out.keyframes[0].pose).toEqual(rig.keyframes[0].pose);expect(out.keyframes.at(-1)!.pose).toEqual(rig.keyframes[1].pose);expect(poseOf(poseAt(out,12),head.id).rotation).toBeCloseTo(0);expect(out.length).toBe(25);
  });
+ it('can replace a short interval in a dense 600-key rig without dropping unrelated keys',async()=>{
+  const{doc,id,rig}=setup();rig.length=600;rig.keyframes=Array.from({length:600},(_,frame)=>({frame,items:[],pose:{},tween:null,label:'Original '+frame}));doc.layers.find(l=>l.type==='normal')!.length=600;
+  const untouched=structuredClone(rig.keyframes.filter(k=>k.frame>12)),take=await generateCharacterTake(planCharacterMotion(doc,id,{...options,kind:'bridge',from:0,to:12}),new AbortController().signal),out=take.layers.find(l=>l.id===id)!;
+  expect(out.keyframes.filter(k=>k.frame>12)).toEqual(untouched);expect(out.keyframes.length).toBe(594);expect(out.length).toBe(600);
+ });
  it('keeps a custom reference face orientation and original rigid geometry through a gait',async()=>{
   const{doc,id,rig}=setup(),head=roleBone(rig,'head'),body=roleBone(rig,'body');rig.keyframes[0].pose={[head.id]:{rotation:.2,x:0,y:0,scale:1},[body.id]:{rotation:.05,x:0,y:0,scale:1}};
   const reference=worldMatrices(rig.bones,rig.keyframes[0].pose).get(head.id)!,take=await generateCharacterTake(planCharacterMotion(doc,id,options),new AbortController().signal),out=take.layers.find(l=>l.id===id)!;

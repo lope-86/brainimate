@@ -116,6 +116,7 @@
     <div class="actions">
       <button class="btn primary" onclick={choose} disabled={busy}>Choose images</button>
       <button class="btn" onclick={()=>{pause();dialog.set({kind:'interpolation',layerId:layer?.id});}} disabled={busy}>Local in-betweens…</button>
+      <button class="btn" disabled={busy} onclick={()=>dialog.set({kind:'character-studio'})}>Character studio…</button>
       {#if busy}<button class="btn" onclick={() => controller?.abort()}>Cancel loading</button>{/if}
       <button class="btn" onclick={undo} disabled={!$historyState.canUndo || busy}>Undo</button>
       <button class="btn" onclick={redo} disabled={!$historyState.canRedo || busy}>Redo</button>

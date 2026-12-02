@@ -16,7 +16,8 @@
     "package:mobile-fixes": "node scripts/iphone-build.js --phase-2b",
     "package:interpolation": "node scripts/iphone-build.js --phase-3",
     "package:advanced-motion": "node scripts/iphone-build.js --phase-3b",
-    "package:anime-motion": "node scripts/iphone-build.js --phase-3c"
+    "package:anime-motion": "node scripts/iphone-build.js --phase-3c",
+    "package:characters": "node scripts/iphone-build.js --phase-4a"
   },
   "engines": {
     "node": ">=20"

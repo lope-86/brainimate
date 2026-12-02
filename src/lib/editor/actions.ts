@@ -167,6 +167,7 @@ function build(): Command[] {
     { id: 'file.import-image', label: 'Import image', group: 'File', keys: [], run: () => openImport(IMAGE_ACCEPT) },
     { id: 'file.image-animation', label: 'Image sequence animation', group: 'File', keys: [], run: () => dialog.set({ kind: 'image-animation' }) },
     { id: 'file.interpolation', label: 'Local in-betweens prototype', group: 'File', keys: [], run: () => dialog.set({ kind: 'interpolation' }) },
+    { id: 'character.studio', label: 'Character studio', group: 'Animation', keys: [], run: () => dialog.set({kind:'character-studio'}) },
     { id: 'file.recovery', label: 'Browser recovery copies', group: 'File', keys: [], run: () => dialog.set({kind:'recovery'}) },
     { id: 'file.import-font', label: 'Import font', group: 'File', keys: [], run: () => openImport(FONT_ACCEPT) },
     {

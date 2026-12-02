@@ -10,6 +10,7 @@
   import ImageAnimation from './dialogs/ImageAnimation.svelte';
   import Interpolation from './dialogs/Interpolation.svelte';
   import Recovery from './dialogs/Recovery.svelte';
+  import Dialog from './Dialog.svelte';
   import Export from './dialogs/Export.svelte';
   import CommandPalette from './CommandPalette.svelte';
   import GettingStarted from './dialogs/GettingStarted.svelte';
@@ -52,6 +53,14 @@
       <ImageAnimation onclose={close} />
     {:else if $dialog.kind === 'interpolation'}
       <Interpolation layerId={$dialog.layerId} onclose={close} />
+    {:else if $dialog.kind === 'character-studio'}
+      {#await import('./dialogs/CharacterStudio.svelte')}
+        <Dialog title="Opening Character studio" onclose={close}><p role="status">Loading the local character tools…</p></Dialog>
+      {:then loaded}
+        <loaded.default onclose={close} />
+      {:catch}
+        <Dialog title="Character studio could not open" onclose={close}><p role="alert">The character tools could not load. Your project is retained; close and try again.</p></Dialog>
+      {/await}
     {:else if $dialog.kind === 'recovery'}
       <Recovery onclose={close} />
     {:else if $dialog.kind === 'export'}

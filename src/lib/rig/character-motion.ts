@@ -11,7 +11,7 @@ import {CHARACTER_LIMITS,characterLayers,characterPose,defaultJointLimit,limbCha
 export type CharacterMotionKind='walk'|'run'|'jump'|'jab'|'kick'|'bridge';
 export interface CharacterMotionOptions {kind:CharacterMotionKind;duration:number;cycles:number;strength:number;travel:boolean;step:1|2|4;from:number;to:number;ease:'linear'|'inout'}
 export const MOTION_STUDIES:{id:CharacterMotionKind;label:string}[]=[{id:'walk',label:'Walk · procedural contact study'},{id:'run',label:'Run · procedural contact study'},{id:'jump',label:'Jump · anticipation / flight / landing'},{id:'jab',label:'Guard / jab / recover · Experimental'},{id:'kick',label:'Guard / kick / recover · Experimental'},{id:'bridge',label:'In-betweens between existing pose keys'}];
-export interface CharacterMotionPlan {rig:Layer;layers:Layer[];options:CharacterMotionOptions;from:number;to:number;ticks:number[];length:number}
+export interface CharacterMotionPlan {rig:Layer;layers:Layer[];options:CharacterMotionOptions;from:number;to:number;ticks:number[];length:number;width:number;height:number}
 export interface MotionPose {pose:Pose;contacts:{bone:string;target:Vec}[];ikError:number}
 export interface CharacterTake {plan:CharacterMotionPlan;layers:Layer[];report:{samples:number;auditedTicks:number;maximumContactError:number;maximumStep:number;warnings:string[]}}
 export function planCharacterMotion(doc:Doc,rigId:string,options:CharacterMotionOptions):CharacterMotionPlan{
@@ -33,8 +33,8 @@ export function planCharacterMotion(doc:Doc,rigId:string,options:CharacterMotion
  }
  if(to-from+1>CHARACTER_LIMITS.samples)throw new Error('A character take can audit at most 480 scene ticks. Shorten the interval or use a lower scene rate.');
  const ticks=[];for(let t=from;t<=to;t+=options.step)ticks.push(t);if(ticks.at(-1)!==to)ticks.push(to);
- if(rig.keyframes.length+ticks.length>CHARACTER_LIMITS.keys&&options.kind==='bridge')throw new Error('The resulting rig would exceed 600 editable pose keys.');
- return{rig,layers,options:{...options},from,to,ticks,length};
+ if(options.kind==='bridge'&&rig.keyframes.filter(k=>k.frame<from||k.frame>to).length+ticks.length>CHARACTER_LIMITS.keys)throw new Error('The resulting rig would exceed 600 editable pose keys.');
+ return{rig,layers,options:{...options},from,to,ticks,length,width:doc.width,height:doc.height};
 }
 const smooth=(t:number)=>{const x=Math.max(0,Math.min(1,t));return x*x*(3-2*x);};
 export function characterMotionPose(plan:CharacterMotionPlan,frame:number):MotionPose{
@@ -46,8 +46,9 @@ export function characterMotionPose(plan:CharacterMotionPlan,frame:number):Motio
  const root=roleBone(rig,'hip'),rootBase=poseOf(base,root.id),leg=limbChain(rig,'Leg','R'),legLength=leg.upper.length+leg.lower.length;
  const phase=t*o.cycles,p=phase-Math.floor(phase),s=o.strength,isRun=o.kind==='run',stance=isRun?.35:.6;
  const stride=legLength*(isRun?.65:.32)*s,travel=(o.kind==='walk'||o.kind==='run')&&o.travel?stride/stance*phase:0;
- let rootY=legLength*.08;
- if(o.kind==='walk'||o.kind==='run')rootY-=legLength*(isRun?.04:.018)*s*(.5-.5*Math.cos(phase*4*Math.PI));
+ const baseDrop=o.kind==='run'?legLength*(.02+.08*s*s):legLength*(o.kind==='jab'||o.kind==='kick'?.04:.025);
+ let rootY=baseDrop;
+ if(o.kind==='walk'||o.kind==='run')rootY-=legLength*(isRun?.015:.012)*s*(.5-.5*Math.cos(phase*4*Math.PI));
  const pulse=Math.sin(Math.PI*p)**2;
  if(o.kind==='jump'){
   if(p<.16)rootY+=legLength*.15*s*Math.sin(p/.16*Math.PI/2);
@@ -71,7 +72,7 @@ export function characterMotionPose(plan:CharacterMotionPlan,frame:number):Motio
    solve('Leg',side,{x,y},q<stance);
   }else if(o.kind==='jump'&&p>=.16&&p<.8){
    const u=(p-.16)/.64,w=Math.sin(Math.PI*u)**2,{upper}=limbChain(rig,'Leg',side);
-   const grounded=(extra:number)=>solveChain(rig.bones,{...pose,[root.id]:{...pose[root.id],y:rootBase.y+legLength*(.08+extra)}},lower.id,{x:lower.length,y:0},ankle,{limit:2,memo:{side:1}});
+   const grounded=(extra:number)=>solveChain(rig.bones,{...pose,[root.id]:{...pose[root.id],y:rootBase.y+baseDrop+legLength*extra}},lower.id,{x:lower.length,y:0},ankle,{limit:2,memo:{side:1}});
    const launch=grounded(.15*s),landing=grounded(0);
    for(const[role,b,target]of[[`upperLeg${side}`,upper,25*s],[`lowerLeg${side}`,lower,-80*s]] as const){const a=poseOf(launch,b.id).rotation*180/Math.PI,beta=poseOf(landing,b.id).rotation*180/Math.PI;set(role as CharacterRole,(a*(1-u)+beta*u)*(1-w)+target*w);}
   }else if(o.kind==='kick'&&side==='R'){
@@ -109,16 +110,17 @@ export async function generateCharacterTake(plan:CharacterMotionPlan,signal:Abor
  generated.at(-1)!.tween=null;
  const copy={...rig,keyframes:plan.options.kind==='bridge'?[...rig.keyframes.filter(k=>k.frame<plan.from||k.frame>plan.to),...generated].sort((a,b)=>a.frame-b.frame):generated,length:plan.length};
  if(plan.options.kind==='bridge')for(const key of copy.keyframes){if(key.frame===plan.to)key.tween=rig.keyframes.find(k=>k.frame===plan.to)!.tween;}
- let maximumContactError=0,maximumStep=0;let previous:Map<string,ReturnType<typeof tipOf>>|undefined;
+ let maximumContactError=0,maximumStep=0,outsideTicks=0;let previous:Map<string,ReturnType<typeof tipOf>>|undefined;
  for(let frame=plan.from;frame<=plan.to;frame++){
   check();const pose=poseAt(copy,frame);characterPose(rig.bones,rig.character!,pose);
   if(plan.options.kind==='jab'||plan.options.kind==='kick')assertFightClearance(rig,pose);
   const world=worldMatrices(rig.bones,pose),tips=new Map(rig.bones.map(b=>[b.id,tipOf(world.get(b.id)!,b)]));
+  if([...tips.values()].some(p=>p.x<0||p.y<0||p.x>plan.width||p.y>plan.height))outsideTicks++;
   if(previous)for(const[id,p]of tips){const q=previous.get(id)!;maximumStep=Math.max(maximumStep,Math.hypot(p.x-q.x,p.y-q.y));}previous=tips;
   for(const c of characterMotionPose(plan,frame).contacts){const tip=tips.get(c.bone)!;maximumContactError=Math.max(maximumContactError,Math.hypot(tip.x-c.target.x,tip.y-c.target.y));}
   if((frame-plan.from)%8===0){progress(frame-plan.from+1,plan.to-plan.from+1,'Auditing every scene tick');await new Promise<void>(r=>setTimeout(r,0));}
  }
  check();
  const layers=plan.layers.map(l=>l.id===rig.id?copy:{...l,length:Math.max(l.length,plan.length)});
- return{plan,layers,report:{samples:generated.length,auditedTicks:plan.to-plan.from+1,maximumContactError,maximumStep,warnings:['Procedural 2D cutout study, not production-quality or semantic anatomy validation.','Rigid artwork retains its original shapes/colors; turns, expressions, fabric dynamics and hidden surfaces are not generated.',...(plan.options.travel?['Travel clips are not seamless position loops; planted-foot targets require visual review.']:['In-place gait is a treadmill study; feet move through the scene rather than planting in world space.']),...(maximumContactError>1?[`Coarse sampling drifts up to ${maximumContactError.toFixed(2)} scene pixels from contact targets. Try every-tick sampling.`]:[]),...(plan.options.kind==='jab'||plan.options.kind==='kick'?['Single-character guard/drill only. No opponent, contact dynamics, collision/depth reconstruction or injury simulation. Head clearance and joint limits cannot certify anatomy.']:[])]}};
+ return{plan,layers,report:{samples:generated.length,auditedTicks:plan.to-plan.from+1,maximumContactError,maximumStep,warnings:['Procedural 2D cutout study, not production-quality or semantic anatomy validation.','Rigid artwork retains its original shapes/colors; turns, expressions, fabric dynamics and hidden surfaces are not generated.',...(plan.options.travel?['Travel clips are not seamless position loops; planted-foot targets require visual review.']:['In-place gait is a treadmill study; feet move through the scene rather than planting in world space.']),...(outsideTicks?[`${outsideTicks} ticks have joints outside the scene. Adjust placement/movement and inspect clipping before export.`]:[]),...(maximumContactError>1?[`Coarse sampling drifts up to ${maximumContactError.toFixed(2)} scene pixels from contact targets. Try every-tick sampling.`]:[]),...(plan.options.kind==='jab'||plan.options.kind==='kick'?['Single-character guard/drill only. No opponent, contact dynamics, collision/depth reconstruction or injury simulation. Head clearance and joint limits cannot certify anatomy.']:[])]}};
 }
