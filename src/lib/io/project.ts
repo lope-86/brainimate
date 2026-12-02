@@ -2,6 +2,7 @@ import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
 import type { Asset, Doc } from '$lib/core/types';
 import { pruneAssets } from '$lib/core/assets';
 import { migrateDoc } from '$lib/core/migrate';
+import { sanitizeDirectorTrack } from '$lib/director/camera';
 
 // a .brainimate file is a zip of document.json and the assets as files next to it
 export const PROJECT_EXT = '.brainimate';
@@ -131,7 +132,13 @@ function toDoc(raw: Record<string, unknown>): Parsed {
   for (const [id, asset] of Object.entries(doc.assets)) {
     if (!isObject(asset) || typeof asset.data !== 'string' || !asset.data.startsWith('data:')) delete doc.assets[id];
   }
-  return { doc: migrateDoc(doc), newer };
+  const migrated = migrateDoc(doc);
+  if (migrated.director !== undefined) {
+    const director = sanitizeDirectorTrack(migrated.director, migrated);
+    if (director) migrated.director = director;
+    else delete migrated.director;
+  }
+  return { doc: migrated, newer };
 }
 
 // the zip or a plain json with the assets as data urls

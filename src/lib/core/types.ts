@@ -1,3 +1,5 @@
+import type { DirectorTrack } from '$lib/director/camera';
+
 export type Vec = { x: number; y: number };
 // a b c d e f, the order canvas setTransform takes
 export type Mat = [number, number, number, number, number, number];
@@ -221,6 +223,8 @@ export interface Doc {
   swatches: string[];
   // h holds the y of each horizontal guide, v the x of each vertical one
   guides: Guides;
+  // Optional output-only camera; the drawing canvas remains in scene space.
+  director?: DirectorTrack;
 }
 
 export interface Guides {

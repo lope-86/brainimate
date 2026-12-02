@@ -4,6 +4,8 @@ import { loadImages, renderLayers } from '$lib/render/renderer';
 import { context, surface, type Surface, type SurfaceCtx } from '$lib/render/surface';
 import { loadFont } from '$lib/core/fonts';
 import { eachItem } from '$lib/core/library';
+import { multiply } from '$lib/core/mat';
+import { cameraTransform, directorFramePlan, sanitizeDirectorTrack } from '$lib/director/camera';
 
 // frames an export covers, 0 based with both ends in
 export interface ExportRange {
@@ -61,12 +63,72 @@ export function frameCanvas(
   const canvas = surface(width, height);
   const ctx = readback ? (canvas.getContext('2d', { willReadFrequently: true }) as SurfaceCtx) : context(canvas);
   const base: Mat = [width / doc.width, 0, 0, height / doc.height, 0, 0];
+  const track = doc.director ? sanitizeDirectorTrack(doc.director, doc) : undefined;
+  // A dissolve composites whole scene passes, never raw individual alpha layers.
+  // Reuse one scratch surface. At very large export sizes only the transition passes
+  // are downsampled, keeping transition allocations under the 16 megapixel budget.
+  let scratch: Surface | undefined;
+  const drawDirector = (frame: number) => {
+    if (!track) return;
+    const plan = directorFramePlan(doc, track, frame);
+    const paint = (target: SurfaceCtx, w: number, h: number, view: typeof plan.camera) => {
+      target.setTransform(1, 0, 0, 1, 0, 0);
+      target.globalAlpha = 1;
+      target.globalCompositeOperation = 'source-over';
+      target.clearRect(0, 0, w, h);
+      if (!transparent) {
+        target.fillStyle = doc.bg;
+        target.fillRect(0, 0, w, h);
+      }
+      const pixels: Mat = [w / doc.width, 0, 0, h / doc.height, 0, 0];
+      const transforms = new Map<number, Mat>();
+      renderLayers(target, doc.layers, pixels, { frame, outline: false, assets: doc.assets, noGuides: true,
+        layerMatrix(layer) {
+          const depth = Object.hasOwn(track.parallax, layer.id) ? track.parallax[layer.id] : 1;
+          const previous = transforms.get(depth);
+          if (previous) return previous;
+          const next = multiply(pixels, cameraTransform(doc, view, depth));
+          transforms.set(depth, next);
+          return next;
+        }
+      });
+    };
+    if (plan.incomingFrom && plan.transition === 'dissolve') {
+      const k = Math.min(1, Math.sqrt(16_000_000 / (width * height)));
+      const w = Math.max(1, Math.floor(width * k)), h = Math.max(1, Math.floor(height * k));
+      scratch ??= surface(w, h);
+      const buffer = context(scratch);
+      paint(buffer, w, h, plan.incomingFrom);
+      ctx.globalAlpha = 1 - plan.mix;
+      ctx.drawImage(scratch, 0, 0, width, height);
+      paint(buffer, w, h, plan.camera);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = plan.mix;
+      ctx.drawImage(scratch, 0, 0, width, height);
+    } else if (plan.incomingFrom && plan.transition === 'dip') {
+      paint(ctx, width, height, plan.mix < .5 ? plan.incomingFrom : plan.camera);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 1 - Math.abs(2 * plan.mix - 1);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      paint(ctx, width, height, plan.camera);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    if (plan.flash > 0) {
+      ctx.globalAlpha = plan.flash;
+      ctx.fillStyle = '#fff5dc';
+      ctx.fillRect(0, 0, width, height);
+    }
+    ctx.globalAlpha = 1;
+  };
   const draw = (frame: number) => {
     setLibrary(doc.symbols);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalAlpha = 1;
     ctx.globalCompositeOperation = 'source-over';
     ctx.clearRect(0, 0, width, height);
+    if (track) { drawDirector(frame); return; }
     if (!transparent) {
       ctx.fillStyle = doc.bg;
       ctx.fillRect(0, 0, width, height);
