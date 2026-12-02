@@ -1,5 +1,10 @@
 # Local interpolation investigation — separate from Phase 2A
 
+Historical Phase 2A record follows. Phase 3 now adds a bounded, non-neural local
+prototype; see [the Phase 3 investigation](PHASE_3_INTERPOLATION_RESEARCH.md)
+and [results and limitations](PHASE_3_RESULTS.md). No external flow library or
+model dependency was added.
+
 Status, 2026-12-01: **design research only**. No interpolation or model runtime is
 enabled in the editor. No package, model weight, remote endpoint or paid API was
 added. Imported drawings currently hold; they are not automatically morphed.

@@ -74,12 +74,16 @@
     if (disabled || editing || e.button !== 0 || !e.isPrimary) return;
     const el = e.currentTarget as HTMLElement;
     const startX = e.clientX;
+    const startY = e.clientY;
+    const touch = e.pointerType === 'touch';
     const startValue = value;
     let moved = false;
     el.setPointerCapture(e.pointerId);
 
     function move(ev: PointerEvent) {
       if (ev.pointerId !== e.pointerId) return;
+      // A finger drag scrolls the panel. Tap to type; mouse scrubbing remains unchanged.
+      if (touch) { if (Math.hypot(ev.clientX-startX,ev.clientY-startY)>8) moved=true; return; }
       const dx = ev.clientX - startX;
       if (!moved && Math.abs(dx) < 3) return;
       moved = true;
@@ -93,6 +97,7 @@
     function up(ev: PointerEvent) {
       if (ev.pointerId !== e.pointerId) return;
       cleanup();
+      if (touch) { if (!moved) startEdit(); return; }
       if (moved) {
         const dx = ev.clientX - startX;
         const scale = ev.shiftKey ? 0.1 : 1;
@@ -168,6 +173,7 @@
     aria-valuenow={value}
     aria-valuemin={min}
     aria-valuemax={max}
+    aria-disabled={disabled}
     tabindex={disabled ? -1 : 0}
     {onpointerdown}
     {onkeydown}>{display}{unit}</span>
@@ -219,5 +225,6 @@
       padding-bottom: 12px;
       touch-action: pan-y;
     }
+    .number-input { min-height:44px; font-size:16px; }
   }
 </style>

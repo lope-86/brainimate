@@ -8,6 +8,7 @@
   import NewDoc from './dialogs/NewDoc.svelte';
   import DocSettings from './dialogs/DocSettings.svelte';
   import ImageAnimation from './dialogs/ImageAnimation.svelte';
+  import Interpolation from './dialogs/Interpolation.svelte';
   import Export from './dialogs/Export.svelte';
   import CommandPalette from './CommandPalette.svelte';
   import GettingStarted from './dialogs/GettingStarted.svelte';
@@ -48,6 +49,8 @@
       <DocSettings onclose={close} />
     {:else if $dialog.kind === 'image-animation'}
       <ImageAnimation onclose={close} />
+    {:else if $dialog.kind === 'interpolation'}
+      <Interpolation layerId={$dialog.layerId} onclose={close} />
     {:else if $dialog.kind === 'export'}
       <Export onclose={close} />
     {/if}

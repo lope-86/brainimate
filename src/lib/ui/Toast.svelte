@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { dismissToast as dismiss, toasts } from '$lib/stores/app';
+  import { dismissToast as dismiss, toasts, dialog } from '$lib/stores/app';
 
   const typeColors: Record<string, string> = {
     info: 'var(--accent)',
@@ -10,7 +10,7 @@
 </script>
 
 {#if $toasts.length > 0}
-  <div class="toast-container">
+  <div class="toast-container" class:behind-dialog={$dialog !== null}>
     {#each $toasts as toast (toast.id)}
       <div class="toast" role={toast.type === 'error' ? 'alert' : 'status'} aria-atomic="true" style="border-left-color: {typeColors[toast.type]}">
         <span>{toast.message}</span>
@@ -31,6 +31,8 @@
     gap: 4px;
     pointer-events: none;
   }
+  /* A transient notification must not cover modal actions, especially pinned phone footers. */
+  .toast-container.behind-dialog { z-index: 900; }
 
   .toast {
     pointer-events: auto;

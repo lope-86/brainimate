@@ -34,6 +34,7 @@ export type Dialog =
   | { kind: 'about' }
   | { kind: 'export' }
   | { kind: 'image-animation' }
+  | { kind: 'interpolation'; layerId?: string }
   | { kind: 'welcome' }
   | { kind: 'new-doc' }
   | { kind: 'doc-settings' }
@@ -69,6 +70,8 @@ export const toolOptions = writable<{ rectRadius: number; bucketMode: 'fill' | '
 // 0 based, the ui shows it 1 based
 export const frame = writable(0);
 export const playing = writable(false);
+// Session-only preview speed. Never changes project FPS, keyframe timing or export rate.
+export const playbackSpeed = writable(1);
 
 // frames picked in the timeline, the frame commands work on them
 export const frameSelection = writable<FrameRange | null>(null);

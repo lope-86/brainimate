@@ -1,12 +1,14 @@
 import { get } from 'svelte/store';
-import { frame, frameSelection, playing } from '$lib/stores/app';
+import { frame, frameSelection, playing, playbackSpeed } from '$lib/stores/app';
 import { preferences } from '$lib/stores/preferences';
 import { editor, hover } from '$lib/editor/editor';
 
 // whole frames that fit into the time that passed, what is left over carries to the next tick
 // after a hidden tab or a long stall it plays on from where it was instead of racing to catch up
-export function takeFrames(acc: number, dt: number, fps: number): { steps: number; acc: number } {
-  const step = 1000 / Math.max(1, fps);
+export const PLAYBACK_SPEEDS = [0.25, 0.5, 0.75, 1, 1.5, 2];
+export function takeFrames(acc: number, dt: number, fps: number, speed = 1): { steps: number; acc: number } {
+  const rate = PLAYBACK_SPEEDS.includes(speed) ? speed : 1;
+  const step = 1000 / (Math.max(1, fps) * rate);
   let total = acc + Math.max(0, dt);
   if (total > step * 8) total = step;
   const steps = Math.floor(total / step);
@@ -38,11 +40,17 @@ let raf = 0;
 let acc = 0;
 let last = 0;
 
+export function setPlaybackSpeed(speed: number) {
+  if (!PLAYBACK_SPEEDS.includes(speed)) return;
+  acc = 0; last = 0;
+  playbackSpeed.set(speed);
+}
+
 function tick(now: number) {
   raf = requestAnimationFrame(tick);
   const dt = last ? now - last : 0;
   last = now;
-  const taken = takeFrames(acc, dt, editor.doc.fps);
+  const taken = takeFrames(acc, dt, editor.doc.fps, get(playbackSpeed));
   acc = taken.acc;
   if (taken.steps === 0) return;
   const loop = get(preferences).timeline.loop;
