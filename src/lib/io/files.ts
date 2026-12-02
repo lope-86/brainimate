@@ -8,7 +8,7 @@ import { addToast, dialog, dirty } from '$lib/stores/app';
 import { preferences } from '$lib/stores/preferences';
 import { nameFromFile, parse, PROJECT_EXT, PROJECT_MIME, projectFileName, serialize } from './project';
 import { addRecent, loadRecent, removeRecent, type RecentFile } from './recent';
-import { autosaveOffer, beginRecoverySession, clearAutosave, findAutosave, recoveryPoint, type Snapshot } from './autosave';
+import { autosaveOffer, beginRecoverySession, checkpointBeforeSave, clearAutosave, findAutosave, recoveryPoint, type Snapshot } from './autosave';
 import { thumbnail } from './render';
 import { deliveryMessage } from './save';
 import { pickProjectFile } from './picker';
@@ -98,6 +98,7 @@ async function write(ask: boolean): Promise<boolean> {
     return false;
   }
   let picked: FileSystemFileHandle | null;
+  const checkpoint=checkpointBeforeSave(doc,recoveryPoint(),blob);
   try {
     picked = await fileSave(
       blob,
@@ -118,6 +119,7 @@ async function write(ask: boolean): Promise<boolean> {
     addToast(`Could not save: ${message(e, 'the file could not be written')}`, 'error', 6000);
     return false;
   }
+  await checkpoint;
   const sameDocument = session === documentSession;
   const changed = editor.doc !== doc;
   const savedDoc = picked ? { ...doc, name: nameFromFile(picked.name) } : doc;

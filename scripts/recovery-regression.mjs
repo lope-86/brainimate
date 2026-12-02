@@ -1,0 +1,50 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { unzipSync } from 'fflate';
+const {chromium,devices}=await import(process.env.PLAYWRIGHT_MODULE??'playwright');
+const base=process.env.BASE_URL??'http://127.0.0.1:3001';
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_EXECUTABLE??'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+try{
+ const ctx=await browser.newContext({...devices['iPhone 13'],acceptDownloads:true});
+ await ctx.addInitScript(()=>{delete window.showSaveFilePicker;delete window.showOpenFilePicker;});
+ let page=await ctx.newPage();await page.goto(`${base}/editor`);await page.getByRole('dialog').waitFor();await page.getByRole('button',{name:'Close',exact:true}).click();
+ const state=()=>page.evaluate(async()=>{const {editor}=await import('/src/lib/editor/editor.ts');return JSON.parse(JSON.stringify(editor.doc));});
+ const poll=async(fn)=>{for(let n=0;n<120;n++){if(await fn())return;await new Promise(r=>setTimeout(r,100));}throw Error('Timed out waiting for a completed current-revision checkpoint');};
+ const currentCopy=()=>poll(()=>page.evaluate(async()=>{const {recoveryStatus}=await import('/src/lib/io/autosave.ts');const {docVersion}=await import('/src/lib/editor/editor.ts');let s,v;const a=recoveryStatus.subscribe(x=>s=x),b=docVersion.subscribe(x=>v=x);a();b();return s.state==='ready'&&s.revision===v;}));
+ const open=async()=>{await page.getByRole('button',{name:'Image sequence animation',exact:true}).click();await page.getByRole('button',{name:'Local in-betweens…',exact:true}).click();return page.getByRole('dialog',{name:'Local in-betweens · Prototype',exact:true});};
+ const crashAndRestore=async(expectedLayers)=>{
+  const cdp=await ctx.newCDPSession(page),crashed=page.waitForEvent('crash');void cdp.send('Page.crash').catch(()=>{});await crashed;await page.close().catch(()=>{});
+  page=await ctx.newPage();await page.goto(`${base}/editor`);await page.getByRole('button',{name:'Restore browser copy Recovery source',exact:true}).waitFor();
+  const persisted=await page.evaluate(async()=>{const {findAutosave,listRecovery}=await import('/src/lib/io/autosave.ts'),{parse}=await import('/src/lib/io/project.ts');const list=await listRecovery();return await Promise.all(list.map(async s=>({id:s.id,time:s.time,layers:(await parse(s.blob)).doc.layers.length})));});
+  assert.equal(persisted[0].layers,expectedLayers,JSON.stringify(persisted));
+  await page.getByRole('button',{name:'Restore browser copy Recovery source',exact:true}).click();await page.waitForFunction(()=>document.title.includes('Recovery source'));
+ };
+ await page.evaluate(async()=>{
+  const {setGroup}=await import('/src/lib/stores/preferences.ts');setGroup('general',{autosave:true,autosaveDelay:2});
+  const {openFile}=await import('/src/lib/io/files.ts');await openFile(new File([await(await fetch('/examples/interpolation-pose.brainimate')).blob()],'Recovery.brainimate'));
+  const {editor}=await import('/src/lib/editor/editor.ts'),{prepareSequence}=await import('/src/lib/io/image-sequence.ts'),{placeSequence}=await import('/src/lib/editor/image-sequence.ts');
+  const c=document.createElement('canvas');c.width=c.height=24;c.getContext('2d').fillRect(0,0,24,24);const file=new File([await new Promise(r=>c.toBlob(r,'image/jpeg',.95))],'Reference.jpg',{type:'image/jpeg'});
+  const prepared=await prepareSequence([file]);const jpeg=placeSequence(prepared.images,{artworkFps:12,sceneFps:24,fit:true});
+  if(!editor.doc.layers.some(l=>l.id===jpeg))throw Error(JSON.stringify({jpeg,layers:editor.doc.layers.map(l=>l.id),prepared:prepared.images.length,errors:prepared.errors}));
+  editor.commit('Recovery fixture',d=>{d.name='Recovery source';d.layers.find(l=>l.id===jpeg).visible=false;});
+ });
+ await currentCopy();const source=await state();let d=await open();await d.getByRole('combobox',{name:'Interpolation source',exact:true}).selectOption({label:'Original pose artwork'});await d.getByRole('combobox',{name:'Interpolation method',exact:true}).selectOption('flow');
+ await d.getByRole('button',{name:'Generate preview',exact:true}).click();await d.getByRole('heading',{name:/Preview ready/}).waitFor({timeout:30000});await currentCopy();assert.deepEqual(await state(),source);
+ await crashAndRestore(source.layers.length);assert.deepEqual(await state(),source);
+ console.log('PASS abrupt renderer crash restores committed source edits including exact PNG/JPEG assets, hidden layer, timing and FPS; unreviewed/unapplied preview is intentionally absent');
+ d=await open();await d.getByRole('combobox',{name:'Interpolation source',exact:true}).selectOption({label:'Original pose artwork'});await d.getByRole('combobox',{name:'Interpolation method',exact:true}).selectOption('flow');await d.getByRole('button',{name:'Generate preview',exact:true}).click();await d.getByRole('heading',{name:/Preview ready/}).waitFor();await d.getByRole('checkbox').check();await d.getByRole('button',{name:'Apply result layer',exact:true}).click();await d.getByRole('status').filter({hasText:'Applied a new result layer'}).waitFor();const applied=await state();assert.equal(applied.layers.length,3);await currentCopy();
+ const beforeCrash=await page.evaluate(async()=>{const {listRecovery,recoveryStatus,recoveryPoint}=await import('/src/lib/io/autosave.ts'),{parse}=await import('/src/lib/io/project.ts');let status;const off=recoveryStatus.subscribe(s=>status=s);off();return {status,point:{id:recoveryPoint().session.id,revision:recoveryPoint().revision},list:await Promise.all((await listRecovery()).map(async s=>({id:s.id,revision:s.revision,layers:(await parse(s.blob)).doc.layers.length})))};});assert.equal(beforeCrash.list[0].layers,applied.layers.length,JSON.stringify(beforeCrash));
+ await crashAndRestore(applied.layers.length);assert.deepEqual(await state(),applied);
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Save project',exact:true}).click();await(await download).saveAs('/tmp/brainimate-3c-recovered.brainimate');
+ const zipped=unzipSync(readFileSync('/tmp/brainimate-3c-recovered.brainimate'));assert.ok(zipped['document.json']);
+ await page.evaluate(async()=>{const {createDocument}=await import('/src/lib/io/files.ts');createDocument(64,64,30);});
+ const picker=page.waitForEvent('filechooser');await page.getByRole('button',{name:'Open a file',exact:true}).click();await(await picker).setFiles({name:'Recovered.zip',mimeType:'application/zip',buffer:readFileSync('/tmp/brainimate-3c-recovered.brainimate')});await page.getByRole('status').filter({hasText:'Opened Recovery source'}).waitFor();assert.deepEqual(await state(),applied);
+ console.log('PASS applied result survives abrupt crash, download, document replacement and direct ZIP reopen with exact originals/generated PNGs, layers/holds/FPS');
+ await poll(()=>page.evaluate(async()=>{const {saving}=await import('/src/lib/io/files.ts');let value;const off=saving.subscribe(v=>value=v);off();return !value;}));
+ const saving=page.waitForEvent('download');
+ const newer=await page.evaluate(async()=>{const {editor}=await import('/src/lib/editor/editor.ts'),{save}=await import('/src/lib/io/files.ts'),{dirty}=await import('/src/lib/stores/app.ts');const before=editor.doc.bg,p=save();const committed=editor.commit('Edit during download',d=>{d.bg='#e0e0ff';});const saved=await p;let value;const off=dirty.subscribe(v=>value=v);off();return {dirty:value,committed,saved,before,doc:JSON.parse(JSON.stringify(editor.doc))};});
+ await(await saving).saveAs('/tmp/brainimate-3c-earlier-save.brainimate');assert.equal(newer.dirty,true,JSON.stringify({committed:newer.committed,saved:newer.saved,before:newer.before,after:newer.doc.bg}));await currentCopy();
+ const savedRevision=await page.evaluate(async()=>{const {findAutosave,listRecovery,recoveryPoint,recoveryStatus}=await import('/src/lib/io/autosave.ts'),{parse}=await import('/src/lib/io/project.ts');let status;const off=recoveryStatus.subscribe(v=>status=v);off();return {status,point:{id:recoveryPoint().session.id,revision:recoveryPoint().revision},list:await Promise.all((await listRecovery()).map(async s=>({id:s.id,time:s.time,bg:(await parse(s.blob)).doc.bg}))),doc:JSON.parse(JSON.stringify((await parse((await findAutosave()).blob)).doc))};});assert.deepEqual(savedRevision.doc,newer.doc);
+ d=await open();await d.getByRole('button',{name:'Recovery copies…',exact:true}).click();const recovery=page.getByRole('dialog',{name:'Browser recovery',exact:true});await recovery.getByRole('list',{name:'Recovery copies',exact:true}).waitFor();assert.ok(await recovery.locator('li').count()<=5);await recovery.getByRole('button',{name:'Keep browser copy now',exact:true}).click();await recovery.getByRole('button',{name:'Keep browser copy now',exact:true}).waitFor();
+ console.log('PASS browser download keeps recovery, edits made during Save stay dirty and newer checkpoint wins; recovery status/list/manual copy accessible. These are Chromium crash simulations, not physical Safari termination guarantees.');
+}finally{await browser.close();}

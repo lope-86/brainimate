@@ -12,6 +12,8 @@
   import { redo, undo } from '$lib/editor/commands';
   import { applyInterpolation, captureInterpolation, currentInterpolation, type InterpolationOptions, type InterpolationPreview } from '$lib/editor/interpolation';
   import { generateInterpolation } from '$lib/io/interpolation';
+  import { checkpointCommitted } from '$lib/io/autosave';
+  import RecoveryStatus from '../RecoveryStatus.svelte';
 
   let { onclose, layerId }: { onclose: () => void; layerId?: string } = $props();
   let target = $state('');
@@ -56,6 +58,9 @@
     busy = true;
     try {
       const request = captureInterpolation(source.id, options);
+      progress='Checkpointing committed project edits (the preview is transient)…';
+      await checkpointCommitted();
+      if(signal.aborted||id!==generation)return;
       const result = await generateInterpolation(request, signal, text => { if (id === generation) progress = text; });
       if (!signal.aborted && id === generation) { preview = result; selectedPair = 0; tick = 0; }
     } catch (e) { if (!signal.aborted && id === generation) error = e instanceof Error ? e.message : 'Could not generate a local preview.'; }
@@ -70,6 +75,7 @@
     playing = false; error = '';
     try {
       target = applyInterpolation(preview); preview = null; reviewed = false; start = 0;
+      void checkpointCommitted();
       notice = 'Applied a new result layer. The original sequence is kept and hidden. Undo restores its visibility and removes this result.';
     } catch (e) { error = e instanceof Error ? e.message : 'Could not apply the result.'; }
   }
@@ -79,6 +85,8 @@
 
 <Dialog title="Local in-betweens · Prototype" description="Generate intermediate PNGs on this device. No account, model download or remote processing." width={780} onclose={close}>
   <div class="interpolation">
+    <RecoveryStatus />
+    <p class="hint">An unapplied preview exists only in this dialog. Apply after review, then confirm the browser copy is current or download the project before leaving Safari. Closing this dialog discards its preview.</p>
     <p class="warning">Aligned motion moves a whole drawing. Local pose flow follows small independent movements on a matching flat or transparent background. Neither reconstructs hidden parts or guarantees faces or character consistency. Dissolve can ghost.</p>
     <div class="actions">
       <button class="btn" disabled={busy} onclick={()=>{close();openExample('interpolation-motion.brainimate');}}>Open motion demo</button>

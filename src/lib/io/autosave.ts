@@ -6,6 +6,7 @@ import { addToast, dirty } from '$lib/stores/app';
 import { preferences } from '$lib/stores/preferences';
 import { db } from './db';
 import { serialize } from './project';
+import type { Doc } from '$lib/core/types';
 
 // a copy of the document kept in the browser in case the tab goes away before a save
 export interface Snapshot {
@@ -26,13 +27,18 @@ interface RecoverySession { id: string; saved: number; restored?: Snapshot }
 export interface RecoveryPoint { session: RecoverySession; revision: number }
 let session: RecoverySession = { id: newId(24), saved: -1 };
 export const autosaveOffer = writable<Snapshot | null>(null);
+export interface RecoveryStatus { state:'idle'|'pending'|'saving'|'ready'|'error'|'disabled'|'unavailable'; message:string; revision?:number; time?:number }
+export const recoveryStatus = writable<RecoveryStatus>({state:'idle',message:'No browser checkpoint for this document yet.'});
 let timer: ReturnType<typeof setTimeout> | null = null;
 let warned = false;
+let queued=false,lastAttempt=-Infinity;
 
 export function beginRecoverySession(restored?: Snapshot) {
   if (timer) clearTimeout(timer);
   timer = null;
   session = { id: newId(24), saved: -1, restored };
+  lastAttempt=-Infinity;
+  recoveryStatus.set({state:'idle',message:'No browser checkpoint for this document yet.'});
 }
 
 export function recoveryPoint(): RecoveryPoint {
@@ -62,19 +68,46 @@ async function changeRecovery(change: (list: Snapshot[]) => Snapshot[]) {
   await update<Snapshot[]>(RECOVERY_KEY, (current) => change(Array.isArray(current) ? current.filter(valid) : legacy), store);
 }
 
-export async function takeSnapshot(): Promise<Snapshot | null> {
-  if (!db() || !read(dirty)) return null;
-  const point = recoveryPoint();
-  const doc = editor.doc;
-  const snap: Snapshot = { time: Date.now(), name: doc.name, blob: serialize(doc),
+function status(point:RecoveryPoint,state:RecoveryStatus['state'],message:string,time?:number){
+  if(point.session!==session)return;
+  const previous=read(recoveryStatus);if((previous.revision??-1)>point.revision)return;
+  recoveryStatus.set({state,message,revision:point.revision,...(time?{time}:{})});
+}
+async function storeSnapshot(doc:Doc,point:RecoveryPoint,blob:Blob):Promise<Snapshot|null>{
+  if(!db()){status(point,'unavailable','Browser recovery is unavailable. Download a project copy.');return null;}
+  status(point,'saving','Writing a browser copy of committed edits…');
+  if(point.session===session)lastAttempt=Date.now();
+  const snap: Snapshot = { time: Date.now(), name: doc.name, blob,
     id: `${point.session.id}:${point.revision}`, session: point.session.id, revision: point.revision };
-  await changeRecovery((list) => {
+  let stored=false;
+  try { await changeRecovery((list) => {
     // an earlier snapshot request may reach IDB after its save has already completed
     if (point.revision <= point.session.saved || list.some((old) => old.session === snap.session && (old.revision ?? -1) > point.revision)) return list;
-    return [snap, ...list.filter((old) => old.id !== snap.id)].slice(0, SLOTS);
-  });
+    stored=true;
+    return [snap, ...list.filter((old) => old.id !== snap.id)].sort((a,b)=>b.time-a.time).slice(0, SLOTS);
+  }); } catch(error){status(point,'error','Browser copy failed. Download your project to keep a copy.');throw error;}
   warned = false;
-  return snap;
+  if(stored){
+    if(point.session===session&&read(docVersion)===point.revision)status(point,'ready','Browser copy contains the current committed edits.',snap.time);
+    else status(point,'pending','An older browser copy exists; newer committed edits are still pending.',snap.time);
+  }
+  return stored?snap:null;
+}
+export async function takeSnapshot(force=false): Promise<Snapshot | null> {
+  if(!force&&!read(dirty))return null;
+  const point=recoveryPoint(),doc=editor.doc;
+  try{return await storeSnapshot(doc,point,serialize(doc));}
+  catch(error){status(point,'error','Browser copy failed. Download your project to keep a copy.');throw error;}
+}
+// Begin storage without awaiting before a native save picker: preserve the original tap gesture.
+// Use the already-packed payload, even when a browser download will immediately mark edits clean.
+export function checkpointBeforeSave(doc:Doc,point:RecoveryPoint,blob:Blob):Promise<Snapshot|null>{
+  if(!read(preferences).general.autosave){status(point,'disabled','Automatic browser recovery is off. Keep a downloaded project copy.');return Promise.resolve(null);}
+  return storeSnapshot(doc,point,blob).catch(()=>{recoveryFailed();return null;});
+}
+export function checkpointCommitted():Promise<Snapshot|null>{
+  if(!read(preferences).general.autosave){status(recoveryPoint(),'disabled','Automatic browser recovery is off. Previews are transient; download your project.');return Promise.resolve(null);}
+  return takeSnapshot(true).catch(()=>{recoveryFailed();return null;});
 }
 
 function recoveryFailed() {
@@ -85,20 +118,21 @@ function recoveryFailed() {
 
 // the delay and the switch come from the preferences, in seconds
 function schedule() {
-  if (timer) clearTimeout(timer);
-  const g = read(preferences).general;
-  if (!g.autosave) return;
-  timer = setTimeout(
-    () => {
-      timer = null;
-      void takeSnapshot().catch(recoveryFailed);
-    },
-    Math.max(1, g.autosaveDelay) * 1000
-  );
+  if(queued)return;queued=true;
+  // docVersion changes inside commit before dirty=true; inspect only after that commit finishes.
+  queueMicrotask(()=>{
+    queued=false;if(!read(dirty))return;
+    const point=recoveryPoint(),g=read(preferences).general;
+    if(!g.autosave){status(point,'disabled','Automatic browser recovery is off. Download your project.');return;}
+    status(point,'pending','New committed edits are waiting for a browser copy.');
+    if(timer)return;
+    // Leading checkpoint, then bounded periodic writes; continuous edits cannot defer it forever.
+    timer=setTimeout(()=>{timer=null;if(!read(preferences).general.autosave)return;const s=read(recoveryStatus);if(s.state==='ready'&&s.revision===read(docVersion))return;lastAttempt=Date.now();void takeSnapshot().catch(recoveryFailed);},Math.max(0,Math.max(1,g.autosaveDelay)*1000-(Date.now()-lastAttempt)));
+  });
 }
 
-// a snapshot comes 2 s after the last change. the document is read once the edit is done, never
-// from inside a commit
+// Checkpoint the first edit, then periodically while edits continue. Read the document
+// only after a commit has finished; pending writes never postpone recovery indefinitely.
 export function installAutosave(): () => void {
   let first = true;
   const off = docVersion.subscribe(() => {
@@ -109,16 +143,19 @@ export function installAutosave(): () => void {
     schedule();
   });
   // a tab that goes to the background or closes writes what is still waiting right away
-  const onhide = () => {
-    if (document.visibilityState !== 'hidden' || !timer) return;
-    clearTimeout(timer);
+  const flush = () => {
+    if(!read(preferences).general.autosave||!read(dirty))return;
+    if(timer)clearTimeout(timer);
     timer = null;
     void takeSnapshot().catch(recoveryFailed);
   };
+  const onhide=()=>{if(document.visibilityState==='hidden')flush();};
   document.addEventListener('visibilitychange', onhide);
+  if(typeof window!=='undefined')window.addEventListener('pagehide',flush);
   return () => {
     off();
     document.removeEventListener('visibilitychange', onhide);
+    if(typeof window!=='undefined')window.removeEventListener('pagehide',flush);
     if (timer) clearTimeout(timer);
     timer = null;
   };
@@ -131,6 +168,7 @@ export async function clearAutosave(point = recoveryPoint()) {
     if (timer) clearTimeout(timer);
     timer = null;
     autosaveOffer.set(null);
+    status(point,'idle','Current revision was written to a file; its browser recovery copy was retired.');
   }
   const restored = point.session.restored;
   await changeRecovery((list) => list.filter((snap) => {
@@ -144,3 +182,4 @@ export async function clearAutosave(point = recoveryPoint()) {
 export async function findAutosave(): Promise<Snapshot | null> {
   return (await recoveryList())[0] ?? null;
 }
+export async function listRecovery():Promise<Snapshot[]>{return recoveryList();}

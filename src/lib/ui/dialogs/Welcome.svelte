@@ -44,15 +44,16 @@
     <section class="col">
       {#if $autosaveOffer}
         {@const snap = $autosaveOffer}
-        <button class="restore" onclick={() => restoreAutosave(snap)}>
+        <button class="restore" aria-label="Restore browser copy {snap.name}" onclick={() => restoreAutosave(snap)}>
           <Icon name="undo" size={14} />
           <span class="restore-text">
             <span class="restore-title">{snap.name}</span>
-            <span class="restore-time">Autosaved {when(snap.time)}, not saved to a file</span>
+            <span class="restore-time">Browser copy from {when(snap.time)}. Check your downloaded project separately.</span>
           </span>
           <span class="restore-go">Restore</span>
         </button>
       {/if}
+      <button class="open" style="min-height:44px" onclick={()=>dialog.set({kind:'recovery'})}>All browser recovery copies…</button>
       <div class="col-head">
         <h3 class="section">Recent files</h3>
         <button class="open" onclick={openDocument}>
