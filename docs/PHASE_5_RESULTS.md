@@ -153,3 +153,32 @@ Existing 17 runtime package notices, 19 fonts/OFL and complete matching Mediabun
 
 Stop at **Phase 5 prototype completion for review**. Request owner approval before
 Phase 6 — Final Release. No main merge or release approval is implied.
+
+## Delivered review build
+
+- Application/validation commit `869fc03b81c116799f52c1442a104abec8b17761`,
+  branch `phase-5-local-automation`; subsequent commits add delivery records only.
+  [Draft PR #12](https://github.com/lope-86/brainimate/pull/12) targets approved 4D.
+- [Separate login-free HTTPS studio](https://brainimate-phase-5-automation.gwolajuh863.chatgpt.site/editor).
+  Images → Automation studio → Load Lantern Watch script → Generate editable episode.
+- [42-second example player, editable project, original script and JSON plan](https://brainimate-phase-5-automation.gwolajuh863.chatgpt.site/examples/automation/).
+  Press Load, then Play. Native PCM MP4, AAC compatibility MP4, WebM and WAV supplied.
+- Sites version 1, hosting commit `d9049307ca7f104e3622315a8367926719739e4c`,
+  successful deployment `appgdep_6b10ea72ed288191b1edb35eacb118c1`.
+  **187 anonymous routes/assets** returned exact tested bytes, HTTP 200 without
+  cookies/credentials/redirects/authentication. Hosted studio actually generated
+  the original seven-scene episode and played it; full-file AAC/PCM player has
+  audible sound/changing frames. TLS verification stayed enabled.
+  Previous approved 4D/4C/4B/Pro editor bytes remain unchanged.
+- Range requests still return full 200, not partial 206; the full-file Blob player
+  avoids that dependency. Physical Safari streaming/latency remains unverified.
+  Preview is public to anyone with its URL; user projects/processes stay local.
+- Portable distribution: `artifacts/brainimate-phase-5-iphone-test.zip`, SHA256
+  sidecar, per-file hashes, all original script/native/media/license/font/source
+  assets, design/protocol/results and preview receipt. Final CRC/readback/hash
+  verification is in `docs/test-results/phase-5/package-verification.json`.
+  Eleven older archives and the approved 4D backup remain intact; final full review
+  Git bundle is retained under `/workspace/backups/`.
+- **STOP at Phase 5 prototype review.** Phase 6 physical/consolidated validation,
+  optimization and release preparation require owner approval. No main merge or
+  expensive model/service operation is implied.

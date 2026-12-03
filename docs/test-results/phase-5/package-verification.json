@@ -1,0 +1,15 @@
+{
+  "archive": "brainimate-phase-5-iphone-test.zip",
+  "bytes": 40553590,
+  "sha256": "017f5166c083fe63687701c86d55bcb0bc3e1e0605596818f4d27da6c80abcde",
+  "zipCrcReadback": "PASS",
+  "buildFilesExactlyMatched": 188,
+  "checksumsVerified": 188,
+  "finalDocumentsAndReceiptMatch": true,
+  "allElevenPriorArchivesUnchanged": true,
+  "runtimePackagesAudited": 17,
+  "fontsVerified": 19,
+  "matchingMediabunnySource": "1.61.3",
+  "dependenciesAdded": 0,
+  "modelsAdded": 0
+}
