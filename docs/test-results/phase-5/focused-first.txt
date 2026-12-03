@@ -1,0 +1,13 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/automation
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+
+ Test Files  2 passed (2)
+      Tests  8 passed (8)
+   Start at  03:40:13
+   Duration  2.56s (transform 1.34s, setup 0ms, import 1.79s, tests 317ms, environment 1ms)
+

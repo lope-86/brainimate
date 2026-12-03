@@ -1,0 +1,9 @@
+PASS actual module-worker generation, two adjacent pairs/6 in-betweens, preview/playback/review guard, six viewports; atomic apply/undo/redo preserves original sequence/assets/times/FPS
+PASS source and generated PNGs, hidden original, complete layer/timing data and original bytes survive actual download/open round trip
+PASS cancel during deferred worker startup is prompt and late completion cannot add frames/assets
+PASS changed-expression stress case is rejected in Motion; Dissolve explicitly demonstrates duplicate-mouth ghosting {"old":[177,132,73,255],"fresh":[177,132,73,255],"skin":[240,180,100,255]}
+QUALITY {"motion":{"dx":24,"dy":0,"error":0,"mismatch":0,"localMismatch":0,"reliable":true},"expression":{"dx":0,"dy":0,"error":0.1278973517684381,"mismatch":0.10185185185185185,"localMismatch":0.75,"reliable":false},"alignedMSE":0,"dissolveMSE":405.7749938964844}
+PASS 512px worker preview (observed browser wall time 884ms; not an iPhone benchmark)
+PASS newer document edits invalidate apply; no stale result overwrites work
+PASS undecodable source pixels produce an error, never a silently blank generated result
+PASS no browser errors or external requests. Physical iPhone/Safari quality/performance remain unverified.

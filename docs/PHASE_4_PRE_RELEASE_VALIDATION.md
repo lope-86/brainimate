@@ -1,6 +1,6 @@
 # Phase 4 — consolidated pre-release validation gate
 
-Physical iPhone/iPad testing is **DEFERRED**, per user instruction, until the
+Physical iPhone/iPad testing is **DEFERRED**, per user instruction, until Phase 6
 consolidated pre-release. No Phase 4 physical pass is claimed from Chromium
 emulation, numerical constraints, rendered montages or desktop video playback.
 Do not request device retesting after each subphase.
@@ -21,7 +21,8 @@ Do not request device retesting after each subphase.
   desktop/browser results; physical acceptance remains PENDING.
 - An 18-second multi-shot/action/camera/spoken-audio example is available.
   Consolidated physical and perceptual acceptance remains PENDING; automated
-  success does not certify production quality. Phase 5 needs owner approval.
+  success does not certify production quality. The owner approved 4D and Phase 5. Phase 5 local structured-script automation
+  is implemented separately; see PHASE_5_RESULTS.md. Phase 6 requires owner approval.
 
 ## Retain for the consolidated session
 
@@ -62,7 +63,12 @@ origin cannot read recovery/artwork stored under Phase 3C's origin.
    full-file example player, completed checkpoint and crash/OS-kill recovery.
    Test the native AAC or PCM MP4 path that the device actually selects; compare
    WebM/WAV alternatives. Do not infer phoneme accuracy or native AAC from PCM.
-9. Decode/play exported MP4 and available alternatives in Safari and Files/Photos;
+9. Phase 5: test structured-script/JSON import and supported command edits, cast
+   mappings and unavailable-source errors, dialogue binding/fitting, storyboard
+   scene controls, cancellation, staged/current-work guards, native plan/source/media
+   reopen and manual corrections. Review the actual 42s sample and all new motion;
+   do not infer semantic AI or phoneme understanding from a compiled episode.
+10. Decode/play exported MP4 and available alternatives in Safari and Files/Photos;
    verify duration, visible motion, correct camera/scene order and synchronized sound.
    Mark production quality only from documented visual/audio/device review, not
    generation completion, a passing metric or automated tests alone.

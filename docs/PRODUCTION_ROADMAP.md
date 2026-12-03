@@ -28,7 +28,7 @@ Target a continuous 15–30s multi-shot demo with synchronized audio and editabl
 Use targeted tests while developing; run full regression and native-data/visual/audio
 checks at the milestone. Do not call it production quality from test counts.
 
-## Milestone 4D — Reliability and optimization (current approved milestone; stop after completion)
+## Milestone 4D — Reliability and optimization (completed; owner approved Phase 5)
 
 Consolidate memory/processing budgets, cancellation/progress, autosave/recovery,
 large-project/native round trips, older-feature regression and export checks across
@@ -40,9 +40,16 @@ Defer the following physical checks until consolidated pre-release: perform one 
 PASS/FAIL/NOT TESTED per case, heat/memory, Files/Downloads, codec/audio and OS-kill
 recovery evidence. Physical passes cannot be inferred from Chromium emulation.
 
-## Milestone 5 — AI automation (scope/cost approval required)
+## Milestone 5 — Local automation prototype (approved; stop before Phase 6)
 
-Prepare an optional local/free automation proposal only after 4D acceptance. Define
+The owner accepted 4D and approved the documented local/free design and prototype
+on 2026-12-03. Follow PHASE_5_DESIGN.md and AUTOMATION_PROTOCOL.md: structured
+script/command planning, editable storyboard, explicit cast, native source/Pro motion,
+Director cameras, bound dialogue/acoustic cues and editable episode assembly.
+The prototype uses deterministic rules/templates and no model inference. Preserve
+manual correction and stage all output behind review, stale guards and native Undo.
+Produce a 30–60s original-script demonstration and separate public review preview.
+Stop at Phase 5 completion and request approval before Phase 6. Define
 specific artist-controlled tasks, fallbacks, quality/evaluation samples, memory and
 latency budgets, model/software/weight licenses and download sizes first. No paid API,
 required account, large model download, GPU rental, hosted inference, or major compute
@@ -67,6 +74,7 @@ paid operations, substantial model downloads/training or other unusually costly 
 
 Phase 4C owner approval was received on 2026-12-02. Sole developer Codex continues
 from completed 4B `cea31a2` on `phase-4c-scene-episode-production`. 4C is complete (see PHASE_4C_RESULTS.md). The owner approved 4D on 2026-12-03,
-continuing from `b7606af` on `phase-4d-production-reliability`. Stop at 4D software
-completion for review and request Phase 5 approval. Physical validation remains
-deferred; no Phase 5/6 or main merge is implied.
+continuing from `b7606af` on `phase-4d-production-reliability`. 4D is accepted. Phase 5 now continues from `c78e0b3` on
+`phase-5-local-automation`. Stop at Phase 5 software completion for review and request
+Phase 6 approval. Physical iPhone/iPad tests are deferred until Phase 6; no main
+merge, final release, paid service or expensive model operation is implied.

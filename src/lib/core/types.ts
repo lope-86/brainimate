@@ -1,5 +1,6 @@
 import type { DirectorTrack } from '$lib/director/camera';
 import type { Episode } from '$lib/episode/model';
+import type { AutomationRecord } from '$lib/automation/model';
 
 export type Vec = { x: number; y: number };
 // a b c d e f, the order canvas setTransform takes
@@ -228,6 +229,8 @@ export interface Doc {
   director?: DirectorTrack;
   // Optional episode wrapper. The root stays the active native scene for existing tools.
   episode?: Episode;
+  // Reviewable automation provenance; native scenes stay authoritative for editing.
+  automation?: AutomationRecord;
 }
 
 export interface Guides {

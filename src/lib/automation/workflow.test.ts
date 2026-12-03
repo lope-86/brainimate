@@ -1,0 +1,11 @@
+import {it,expect,vi,beforeEach} from 'vitest';
+import {editor,makeDoc} from '$lib/editor/editor';
+import {createDocument} from '$lib/io/files';
+import {captureDirector} from '$lib/director/workflow';
+import {setGroup} from '$lib/stores/preferences';
+import {makeEpisode} from '$lib/episode/model';
+import {applyAutomation} from './workflow';
+vi.mock('$lib/io/autosave',async original=>({...await original<typeof import('$lib/io/autosave')>(),checkpointCommitted:vi.fn(async()=>null)}));
+beforeEach(()=>{createDocument(320,240,24);setGroup('general',{autosave:false});});
+it('applies an isolated generated episode as one Undo/Redo step without aliasing its source',()=>{const before=editor.doc,token=captureDirector(),draft=makeDoc(640,360,24);draft.name='Reviewed';draft.episode=makeEpisode(draft);applyAutomation(draft,token);expect(editor.doc.name).toBe('Reviewed');expect(editor.doc.layers).not.toBe(draft.layers);editor.undo();expect(editor.doc).toEqual(before);editor.redo();expect(editor.doc.name).toBe('Reviewed');});
+it('refuses late automation after newer edits, Undo or symbol editing',()=>{const draft=makeDoc(640,360,24),token=captureDirector();editor.commit('Keep newer work',d=>{d.name='Newer';});expect(()=>applyAutomation(draft,token)).toThrow(/Newer/);editor.undo();expect(()=>applyAutomation(draft,token)).toThrow(/Newer/);const next=captureDirector();editor.editStack=[{} as any];expect(()=>applyAutomation(draft,next)).toThrow();editor.editStack=[];});

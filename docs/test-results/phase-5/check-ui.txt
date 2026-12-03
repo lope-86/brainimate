@@ -1,0 +1,38 @@
+
+> brainimate@1.0.0 check /workspace/brainimate
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /workspace/brainimate
+Getting Svelte diagnostics...
+
+/workspace/brainimate/src/lib/ui/dialogs/AutomationStudio.svelte:25:109
+Warn: This reference only captures the initial value of `catalog`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+ const clone=<T,>(v:T):T=>JSON.parse(JSON.stringify(v));
+ let workspace=$state.raw<Doc>(editor.doc),catalog=$state.raw<Catalog>(catalogOf(editor.doc)),source=$state(catalog.sources[0]?.id??''),plan=$state<Plan|null>(editor.doc.automation?clone(editor.doc.automation.plan):null),script=$state(plan?.script??'TITLE: My episode\nSCENE: Opening\nDURATION: 6\nMOTION: hold\nCAMERA: wide'),bindings=$state<DialogueBinding[]>(clone(catalog.dialogue));
+ let instructions=$state(''),result=$state.raw<CompileResult|null>(null),resultInput=$state(''),request:DirectorRequest=captureDirector(),reviewed=$state(false),thumbs=$state<string[]>([]),busy=$state(false),status=$state(''),error=$state(''),progress=$state(''),format=$state<'mp4'|'webm'>('mp4');
+
+/workspace/brainimate/src/lib/ui/dialogs/AutomationStudio.svelte:25:236
+Warn: This reference only captures the initial value of `plan`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+ const clone=<T,>(v:T):T=>JSON.parse(JSON.stringify(v));
+ let workspace=$state.raw<Doc>(editor.doc),catalog=$state.raw<Catalog>(catalogOf(editor.doc)),source=$state(catalog.sources[0]?.id??''),plan=$state<Plan|null>(editor.doc.automation?clone(editor.doc.automation.plan):null),script=$state(plan?.script??'TITLE: My episode\nSCENE: Opening\nDURATION: 6\nMOTION: hold\nCAMERA: wide'),bindings=$state<DialogueBinding[]>(clone(catalog.dialogue));
+ let instructions=$state(''),result=$state.raw<CompileResult|null>(null),resultInput=$state(''),request:DirectorRequest=captureDirector(),reviewed=$state(false),thumbs=$state<string[]>([]),busy=$state(false),status=$state(''),error=$state(''),progress=$state(''),format=$state<'mp4'|'webm'>('mp4');
+
+/workspace/brainimate/src/lib/ui/dialogs/AutomationStudio.svelte:25:369
+Warn: This reference only captures the initial value of `catalog`. Did you mean to reference it inside a derived instead?
+https://svelte.dev/e/state_referenced_locally (svelte)
+ const clone=<T,>(v:T):T=>JSON.parse(JSON.stringify(v));
+ let workspace=$state.raw<Doc>(editor.doc),catalog=$state.raw<Catalog>(catalogOf(editor.doc)),source=$state(catalog.sources[0]?.id??''),plan=$state<Plan|null>(editor.doc.automation?clone(editor.doc.automation.plan):null),script=$state(plan?.script??'TITLE: My episode\nSCENE: Opening\nDURATION: 6\nMOTION: hold\nCAMERA: wide'),bindings=$state<DialogueBinding[]>(clone(catalog.dialogue));
+ let instructions=$state(''),result=$state.raw<CompileResult|null>(null),resultInput=$state(''),request:DirectorRequest=captureDirector(),reviewed=$state(false),thumbs=$state<string[]>([]),busy=$state(false),status=$state(''),error=$state(''),progress=$state(''),format=$state<'mp4'|'webm'>('mp4');
+
+/workspace/brainimate/src/lib/ui/dialogs/AutomationStudio.svelte:40:542
+Error: Property 'toDataURL' does not exist on type 'Surface'.
+  Property 'toDataURL' does not exist on type 'OffscreenCanvas'. (ts)
+ async function dialogueFile(event:Event,lineId:string){const input=event.currentTarget as HTMLInputElement,file=input.files?.[0];input.value='';if(!file)return;const line=lines.find(l=>l.id===lineId);if(!line)return;void task(async signal=>{const value=await importAudio(file,signal,session);if(signal.aborted||!alive)return;workspace={...workspace,assets:{...workspace.assets,[value.asset.id]:value.asset}};bindings=[...bindings.filter(b=>b.line!==lineId),{line:lineId,text:line.text,asset:value.asset.id,seconds:value.seconds}];reviewed=false;status='Original dialogue bytes bound to this line; automatic timing runs during generation.';});}
+ function generate(){if(!plan)return;const input=clone(plan),audio=clone(bindings),fingerprint=digest,token=captureDirector();void task(async signal=>{const value=await compilePlan(workspace,catalog,input,audio,signal,(done,total,label)=>progress=`${label} · ${done}/${total}`);const render=await prepareEpisodeRenderer(value.doc,undefined,320,signal,()=>editor.doc.symbols);const pictures:string[]=[];try{for(const row of episodeLayout(value.doc.episode!)){await render.prepare?.(row.from);render.draw(row.from);pictures.push(render.canvas.toDataURL('image/jpeg',.8));}}finally{render.dispose?.();}if(signal.aborted||!alive)return;request=token;result=value;resultInput=fingerprint;thumbs=pictures;reviewed=false;tick=0;status=`${value.seconds.toFixed(2)} seconds · ${value.scenes} editable scenes · ${value.spokenLines} spoken lines ready for review. Your open project is unchanged.`;});}
+ $effect(()=>{void digest;reviewed=false;});
+
+====================================
+svelte-check found 1 error and 3 warnings in 1 file
+ ELIFECYCLE  Command failed with exit code 1.

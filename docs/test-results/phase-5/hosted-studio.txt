@@ -1,0 +1,1 @@
+PASS anonymous hosted automation studio: original script, seven recordings/storyboard images, actual 42s native generation and sound-clock playback, responsive width, no authentication/external requests/browser errors; TLS verification enabled; physical Safari deferred to Phase 6

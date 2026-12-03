@@ -1,0 +1,13 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/automation src/lib/io/character-render.test.ts src/lib/io/character-profiles.test.ts
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+
+ Test Files  4 passed (4)
+      Tests  22 passed (22)
+   Start at  03:41:55
+   Duration  3.89s (transform 1.31s, setup 0ms, import 2.17s, tests 961ms, environment 2ms)
+

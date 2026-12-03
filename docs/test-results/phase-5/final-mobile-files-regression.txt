@@ -1,0 +1,8 @@
+PASS labeled 44px Onion Skin stays in view at 320/390/768px and 844/956/1024px landscape widths, works with hidden timeline, updates shared preference and pressed state
+PASS project download names exact .brainimate file and shows readable, dismissible completion-check guidance
+PASS unfiltered picker opens Mobile.brainimate with exact original PNG/JPEG bytes, dimensions, transforms, layers, holds and scene FPS
+PASS unfiltered picker opens Mobile.ZIP with exact original PNG/JPEG bytes, dimensions, transforms, layers, holds and scene FPS
+PASS unfiltered picker opens Mobile.brainimate.zip with exact original PNG/JPEG bytes, dimensions, transforms, layers, holds and scene FPS
+PASS unrelated ZIP is rejected with a visible error and current edits intact
+PASS existing SVG export uses the same accurate browser-download confirmation; no page overflow
+PASS no browser errors or external requests. Native iPhone Safari picker/Downloads behavior still requires physical retest.

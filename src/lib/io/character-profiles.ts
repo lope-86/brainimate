@@ -19,7 +19,7 @@ import {imageHeader} from './image-sequence';
 const MiB=1024*1024;
 export function validateCharacterAssets(doc:Doc){
  let bytes=0,pixels=0;
- for(const a of Object.values(pruneAssets({...doc,episode:undefined}).assets)){
+ for(const a of Object.values(pruneAssets({...doc,episode:undefined,automation:undefined}).assets)){
   if(typeof a.data!=='string'||!a.data.startsWith('data:')||!a.data.includes(';base64,'))throw new Error('Character assets must be embedded local images/fonts.');
   const body=a.data.slice(a.data.indexOf(',')+1);bytes+=body.length*.75;if(bytes>32*MiB)throw new Error('Character preview exceeds its 32 MiB embedded-asset budget. Use a smaller source copy.');
   if(a.type==='image'){
@@ -33,7 +33,7 @@ export function validateCharacterAssets(doc:Doc){
 export function characterRenderDoc(doc:Doc,layers:Layer[]):Doc{
  // Profiles contain editable paths/text/images/groups, not symbol instances.
  // Exclude unrelated scene/library assets before any native decode.
- return pruneAssets({...doc,episode:undefined,layers,symbols:{}});
+ return pruneAssets({...doc,episode:undefined,automation:undefined,layers,symbols:{}});
 }
 export function characterProfileProject(doc:Doc,profileId:string):Doc{
  const profile=doc.symbols[profileId];if(!profile)throw new Error('Choose a saved character profile.');const rig=profileRig(profile);characterLayers({...doc,layers:profile.layers},rig.id);
