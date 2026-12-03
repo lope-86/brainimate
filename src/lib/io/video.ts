@@ -4,6 +4,14 @@ import {abortable} from './interpolation';
 import type { Doc } from '$lib/core/types';
 import { abortError, breath, checkAbort, frameCanvas, prepareExport, scaledSize } from './render';
 import type { ExportRange, Progress, FrameCanvas } from './render';
+import type {VideoDestination} from './video-target';
+export interface AudioFeed {numberOfChannels:number;sampleRate:number;chunks():AsyncIterable<AudioBuffer>}
+export async function audioCodecFor(format:VideoFormat,channels:number,rate:number){
+ const config={numberOfChannels:channels,sampleRate:rate};
+ if(format==='webm'){if(await canEncodeAudio('opus',config))return 'opus' as const;}
+ else{if(await canEncodeAudio('aac',config))return 'aac' as const;if(await canEncodeAudio('pcm-s16',config))return 'pcm-s16' as const;}
+ throw new Error(`${format.toUpperCase()} audio encoding is unavailable in this browser. Try the other format or download the WAV soundtrack; audio was not silently omitted.`);
+}
 
 export type VideoFormat = 'webm' | 'mp4';
 
@@ -45,12 +53,13 @@ export async function exportVideo(doc: Doc, o: VideoOptions, signal?: AbortSigna
 }
 
 // Existing encoder loop, shared by single-scene and episode output.
-export async function exportRenderedVideo(out:FrameCanvas,fps:number,count:number,o:VideoOptions,audio?:AudioBuffer,signal?:AbortSignal,progress?:Progress,from=0):Promise<Blob>{
+export async function exportRenderedVideo(out:FrameCanvas,fps:number,count:number,o:VideoOptions,audio?:AudioBuffer|AudioFeed,signal?:AbortSignal,progress?:Progress,from=0,destination?:VideoDestination):Promise<Blob>{
   checkAbort(signal);
   const wait=<T>(work:Promise<T>)=>signal?abortable(work,signal):work;
   const {width,height}=out,alpha=o.format==='webm'&&o.transparent;
-  const target = new BufferTarget();
-  const format = o.format === 'mp4' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : new WebMOutputFormat();
+  const audioCodec=audio?await wait(audioCodecFor(o.format,audio.numberOfChannels,audio.sampleRate)):null;
+  const target = destination?.target??new BufferTarget();
+  const format = o.format === 'mp4' ? new Mp4OutputFormat({ fastStart: destination?'fragmented':'in-memory' }) : new WebMOutputFormat();
   const output = new Output({ format, target });
   const source = new CanvasSource(out.canvas, {
     codec: CODECS[o.format],
@@ -59,17 +68,16 @@ export async function exportRenderedVideo(out:FrameCanvas,fps:number,count:numbe
     latencyMode: 'quality'
   });
   output.addVideoTrack(source, { frameRate: fps });
-  const audioCodec=o.format==='mp4'?'aac':'opus';
-  if(audio&&!await canEncodeAudio(audioCodec,{numberOfChannels:audio.numberOfChannels,sampleRate:audio.sampleRate}))throw new Error(`${o.format.toUpperCase()} audio encoding is unavailable in this browser. Try the other format or download the WAV soundtrack; audio was not silently omitted.`);
-  const sound=audio?new AudioBufferSource({codec:audioCodec,bitrate:96000}):null;
+  const sound=audioCodec?new AudioBufferSource({codec:audioCodec,...(audioCodec==='pcm-s16'?{}:{bitrate:96000})}):null;
   if(sound)output.addAudioTrack(sound);
   try {
     await wait(output.start());
     let audioError:unknown;
-    const audioTask=sound&&audio?sound.add(audio).then(()=>sound.close()).catch(e=>{audioError=e;}):Promise.resolve();
+    const audioTask=sound&&audio?(async()=>{if('chunks' in audio){for await(const chunk of audio.chunks()){checkAbort(signal);await wait(sound.add(chunk));}}else await wait(sound.add(audio));sound.close();})().catch(e=>{audioError=e;}):Promise.resolve();
     for (let i = 0; i < count; i++) {
       checkAbort(signal);
       if(audioError)throw audioError;
+      if(out.prepare)await wait(out.prepare(from+i));
       out.draw(from + i);
       await wait(source.add(i / fps, 1 / fps));
       progress?.((i + 1) / count);
@@ -80,8 +88,10 @@ export async function exportRenderedVideo(out:FrameCanvas,fps:number,count:numbe
     await wait(output.finalize());
   } catch (e) {
     await output.cancel().catch(() => {});
+    await destination?.abort();
     throw signal?.aborted ? abortError() : e;
   }
-  if (!target.buffer) throw new Error('The video came out empty');
-  return new Blob([target.buffer], { type: format.mimeType });
+  if(destination)return destination.finish(format.mimeType);
+  if (!('buffer' in target)||!target.buffer) throw new Error('The video came out empty');
+  return new Blob([target.buffer as ArrayBuffer], { type: format.mimeType });
 }

@@ -1,4 +1,4 @@
-import { strFromU8, strToU8, unzipSync, zipSync, type Zippable } from 'fflate';
+import { strFromU8, strToU8, unzipSync, zipSync, zip, type Zippable } from 'fflate';
 import type { Asset, Doc } from '$lib/core/types';
 import { pruneAssets } from '$lib/core/assets';
 import { migrateDoc } from '$lib/core/migrate';
@@ -70,7 +70,7 @@ export function bytesDataUrl(bytes: Uint8Array, mime: string): string {
 
 // the zip bytes: the document with each asset's data swapped for its file name, assets nothing
 // uses are left behind. pictures and fonts are stored as they are, the json is compressed
-export function packDoc(doc: Doc): Uint8Array {
+function projectEntries(doc:Doc):Zippable {
   const pruned = pruneAssets(doc);
   const files: Zippable = {};
   const assets: Record<string, Asset> = {};
@@ -82,7 +82,15 @@ export function packDoc(doc: Doc): Uint8Array {
     assets[asset.id] = { ...asset, data: file };
   }
   files[DOC_FILE] = [strToU8(JSON.stringify({ ...pruned, assets })), { level: 6 }];
-  return zipSync({ ...files, ...stored });
+  return { ...files, ...stored };
+}
+export function packDoc(doc:Doc):Uint8Array{return zipSync(projectEntries(doc));}
+// fflate's existing worker path keeps large recovery JSON compression off the UI thread.
+export async function serializeAsync(doc:Doc,signal?:AbortSignal):Promise<Blob>{
+ if(signal?.aborted)throw new DOMException('Project packing cancelled','AbortError');
+ if(typeof Worker==='undefined')return serialize(doc);
+ const entries=projectEntries(doc);
+ return new Promise((resolve,reject)=>{const cancel=()=>{terminate();reject(new DOMException('Project packing cancelled','AbortError'));};const terminate=zip(entries,(error,bytes)=>{signal?.removeEventListener('abort',cancel);if(error)reject(error);else resolve(new Blob([bytes as Uint8Array<ArrayBuffer>],{type:PROJECT_MIME}));});signal?.addEventListener('abort',cancel,{once:true});});
 }
 
 export function serialize(doc: Doc): Blob {
@@ -146,12 +154,14 @@ function toDoc(raw: Record<string, unknown>): Parsed {
 
 // the zip or a plain json with the assets as data urls
 export function parseBytes(bytes: Uint8Array): Parsed {
+  if(bytes.length>96*1024*1024)throw new ProjectError('Project exceeds the 96 MiB mobile file budget. Keep the original and use a smaller scene copy.');
   if (!isZip(bytes)) return toDoc(readJson(strFromU8(bytes)));
   let files: Record<string, Uint8Array>;
   try {
-    files = unzipSync(bytes);
+    let count=0,total=0;
+    files = unzipSync(bytes,{filter:entry=>{count++;total+=entry.originalSize;if(count>4096||total>128*1024*1024||entry.name===DOC_FILE&&entry.originalSize>32*1024*1024)throw new ProjectError('Project exceeds the mobile unpacked-file budget. The original is retained.');return true;}});
   } catch {
-    throw new ProjectError('The file is damaged and cannot be read');
+    throw new ProjectError('The file is damaged or exceeds the mobile unpacked-file budget; keep the original.');
   }
   const json = files[DOC_FILE];
   if (!json) throw new ProjectError('There is no document in this file');
@@ -169,6 +179,7 @@ export function parseBytes(bytes: Uint8Array): Parsed {
 }
 
 export async function parse(file: Blob): Promise<Parsed> {
+  if(file.size>96*1024*1024)throw new ProjectError('Project exceeds the 96 MiB mobile file budget. Keep the original.');
   return parseBytes(new Uint8Array(await file.arrayBuffer()));
 }
 

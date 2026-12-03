@@ -1,0 +1,104 @@
+{
+  "browser_native": {
+    "video_codec": "h264",
+    "audio_codec": "pcm_s16le",
+    "frames": 432,
+    "width": 640,
+    "height": 360,
+    "duration": "18.000000",
+    "bytes": 2801838,
+    "sha256": "8b00c74bf676bb0136e8f1df228f1d6c480bcab9b8c238ab8410a0cd7beebb78",
+    "all_frames_and_audio_decode": true,
+    "rms": 0.058658573776483536,
+    "alignment_events_seconds": [
+      0.5,
+      4.5,
+      5.5416666667,
+      7.375,
+      11,
+      15
+    ],
+    "measured_audio_lag_seconds": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "within_one_24fps_frame": true,
+    "decoded_audio_seconds": 18.0
+  },
+  "aac_compatibility": {
+    "video_codec": "h264",
+    "audio_codec": "aac",
+    "frames": 432,
+    "width": 640,
+    "height": 360,
+    "duration": "18.000000",
+    "bytes": 2117193,
+    "sha256": "85d98efddbd2de83974ec6e5262277618249bbd9e328d7848beb8fef65eca615",
+    "all_frames_and_audio_decode": true,
+    "rms": 0.05859106779098511,
+    "alignment_events_seconds": [
+      0.5,
+      4.5,
+      5.5416666667,
+      7.375,
+      11,
+      15
+    ],
+    "measured_audio_lag_seconds": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "within_one_24fps_frame": true,
+    "decoded_audio_seconds": 18.005333333333333
+  },
+  "webm": {
+    "video_codec": "vp9",
+    "audio_codec": "opus",
+    "frames": 432,
+    "width": 640,
+    "height": 360,
+    "duration": "18.020000",
+    "bytes": 1805068,
+    "sha256": "96f97dfb39c9f71f44ccc152b083a356a97ebba0bd2335bc37de3bd252309d1c",
+    "all_frames_and_audio_decode": true,
+    "rms": 0.058547262102365494,
+    "alignment_events_seconds": [
+      0.5,
+      4.5,
+      5.5416666667,
+      7.375,
+      11,
+      15
+    ],
+    "measured_audio_lag_seconds": [
+      0.00325,
+      0.00325,
+      0.00325,
+      0.00325,
+      0.00325,
+      0.00325
+    ],
+    "within_one_24fps_frame": true,
+    "decoded_audio_seconds": 18.01675
+  },
+  "long_multi_scene": {
+    "video_codec": "h264",
+    "audio_codec": "pcm_s16le",
+    "frames": 1296,
+    "width": 320,
+    "height": 180,
+    "duration": "108.000000",
+    "bytes": 7779936,
+    "sha256": "e4431787b6c25875bb819fe9b66537c54d8a621268fd0bf1470c6748dfb373ff",
+    "all_frames_and_audio_decode": true,
+    "rms": 0.058658093214035034
+  }
+}

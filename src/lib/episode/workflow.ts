@@ -20,9 +20,9 @@ export function switchScene(id:string){editEpisode('Switch editable scene',(e,d)
 export function addScene(duplicate=false){let id='';editEpisode(duplicate?'Duplicate scene':'Add scene',(e,d)=>{
  if(e.scenes.length>=EPISODE_LIMITS.scenes)throw new Error('Episode supports up to 24 scenes.');
  const source=e.scenes.find(s=>s.id===e.active)!,doc=duplicate?sceneDoc(d,source):makeDoc(d.width,d.height,d.fps);id=newId();
- const s:EpisodeScene={id,name:duplicate?source.name+' copy':`Scene ${e.scenes.length+1}`,frames:duplicate?source.frames:e.fps*3,content:copy(contentOf(doc)),lips:duplicate?source.lips.map(c=>({...c,id:newId()})):[]};
+ const s:EpisodeScene={id,name:duplicate?source.name+' copy':`Scene ${e.scenes.length+1}`,frames:duplicate?source.frames:e.fps*3,content:copy(contentOf(doc)),lips:duplicate?copy(source.lips).map(c=>({...c,id:newId()})):[]};
  const at=e.scenes.findIndex(s=>s.id===e.active)+1;e.scenes.splice(at,0,s);
- for(const c of [...e.audio])if(duplicate&&c.sceneId===source.id)e.audio.push({...c,id:newId(),sceneId:id});
+ for(const c of [...e.audio])if(duplicate&&c.sceneId===source.id){const next=newId();e.audio.push({...c,id:next,sceneId:id});for(const cue of s.lips)if(cue.audio?.clipId===c.id)cue.audio.clipId=next;}
  if(e.audio.length>EPISODE_LIMITS.clips)throw new Error('Too many audio clips to duplicate this scene.');
  Object.assign(d,copy(s.content));if(!s.content.director)delete d.director;e.active=id;
  });frame.set(0);return id;}

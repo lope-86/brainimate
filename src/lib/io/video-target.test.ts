@@ -1,0 +1,4 @@
+import {it,expect} from 'vitest';
+import {VideoChunks} from './video-target';
+it('retains sparse writes and muxer header rewrites without a whole-file intermediate buffer',async()=>{const chunks=new VideoChunks(32,8);chunks.write(Uint8Array.from([1,2,3]),7);chunks.write(Uint8Array.from([9,8]),8);expect([...new Uint8Array(await chunks.blob('video/mp4').arrayBuffer())]).toEqual([0,0,0,0,0,0,0,1,9,8]);expect(chunks.chunks.size).toBe(2);chunks.clear();expect(chunks.length).toBe(0);expect(chunks.chunks.size).toBe(0);});
+it('rejects output above its mobile budget before allocating additional chunks',()=>{const chunks=new VideoChunks(16,8);chunks.write(new Uint8Array(8),0);expect(()=>chunks.write(new Uint8Array(9),8)).toThrow(/budget/);expect(chunks.chunks.size).toBe(1);expect(chunks.length).toBe(8);expect(()=>chunks.write(new Uint8Array(1),-1)).toThrow();});

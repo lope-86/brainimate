@@ -1,0 +1,8 @@
+{
+  "comparison": "prior 4C native example vs new spoken example; normalize corresponding newly generated IDs only",
+  "matched_full_action_scene_content": true,
+  "bones": 38,
+  "pose_keys": 288,
+  "renamed_ids": 309,
+  "source_artwork_and_native_camera_unchanged": true
+}

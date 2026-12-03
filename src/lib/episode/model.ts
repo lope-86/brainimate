@@ -7,7 +7,7 @@ import {layersLength} from '$lib/render/frame';
 import {sanitizeDirectorTrack} from '$lib/director/camera';
 
 export type SceneContent=Pick<Doc,'width'|'height'|'fps'|'bg'|'layers'|'symbols'|'swatches'|'guides'|'director'>;
-export interface LipCue {id:string;target:string;from:number;to:number;shape:'closed'|'open'|'wide'}
+export interface LipCue {id:string;target:string;from:number;to:number;shape:'closed'|'open'|'wide';audio?:{clipId:string;sourceFrom:number;sourceTo:number}}
 export interface EpisodeScene {id:string;name:string;frames:number;content:SceneContent;lips:LipCue[]}
 export interface LibraryEntry {id:string;name:string;kind:'character'|'background'|'animation';content:SceneContent}
 export interface AudioClip {id:string;name:string;asset:string;kind:'dialogue'|'music'|'sfx';sceneId:string|null;start:number;offset:number;duration:number;gain:number;muted:boolean}
@@ -51,7 +51,7 @@ export function sanitizeEpisode(value:unknown,doc:Doc):Episode {
  const scenes=e.scenes.map(raw=>{
   if(!object(raw)||!Number.isInteger(raw.frames)||!finite(raw.frames,1,EPISODE_LIMITS.seconds*e.fps)||!Array.isArray(raw.lips)||raw.lips.length>EPISODE_LIMITS.cues)throw new Error('Invalid scene duration or lip-sync cues.');
   const content=validContent(raw.content,doc),targets=new Set<string>();eachItem(content.layers,i=>targets.add(i.id));
-  const lips=raw.lips.map(c=>{if(!object(c)||typeof c.target!=='string'||!Number.isInteger(c.from)||!Number.isInteger(c.to)||!finite(c.from,0,36000)||!finite(c.to,c.from,36000)||!['closed','open','wide'].includes(String(c.shape)))throw new Error('Invalid lip-sync timing or mouth target.');return {...c,id:id(c.id)} as LipCue;});
+  const lips=raw.lips.map(c=>{if(!object(c)||typeof c.target!=='string'||!Number.isInteger(c.from)||!Number.isInteger(c.to)||!finite(c.from,0,36000)||!finite(c.to,c.from,36000)||!['closed','open','wide'].includes(String(c.shape)))throw new Error('Invalid lip-sync timing or mouth target.');if(c.audio&&(!object(c.audio)||typeof c.audio.clipId!=='string'||!finite(c.audio.sourceFrom,0,300)||!finite(c.audio.sourceTo,c.audio.sourceFrom,300)))throw new Error('Invalid linked dialogue timing.');return {...c,id:id(c.id)} as LipCue;});
   return {id:id(raw.id),name:name(raw.name),frames:raw.frames,content,lips} as EpisodeScene;
  });
  if(!scenes.some(s=>s.id===e.active)||episodeLength({...e,scenes})/e.fps>EPISODE_LIMITS.seconds)throw new Error('Episode active scene or total duration is invalid.');

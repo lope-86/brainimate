@@ -1,0 +1,16 @@
+
+> brainimate@1.0.0 check /workspace/brainimate
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /workspace/brainimate
+Getting Svelte diagnostics...
+
+/workspace/brainimate/src/lib/io/video.ts:96:20
+Error: Type '{}' is not assignable to type 'BlobPart'. 
+  if (!('buffer' in target)||!target.buffer) throw new Error('The video came out empty');
+  return new Blob([target.buffer], { type: format.mimeType });
+}
+
+====================================
+svelte-check found 1 error and 0 warnings in 1 file
+ ELIFECYCLE  Command failed with exit code 1.

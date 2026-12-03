@@ -1,0 +1,38 @@
+{
+  "mp4": {
+    "frames": 8,
+    "changed_rgba_channels_first_to_frame2": 1988,
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 96,
+          "height": 96,
+          "nb_read_frames": "8"
+        }
+      ],
+      "format": {
+        "duration": "0.333333"
+      }
+    }
+  },
+  "webm": {
+    "frames": 8,
+    "changed_rgba_channels_first_to_frame2": 1958,
+    "probe": {
+      "programs": [],
+      "stream_groups": [],
+      "streams": [
+        {
+          "width": 96,
+          "height": 96,
+          "nb_read_frames": "8"
+        }
+      ],
+      "format": {
+        "duration": "0.334000"
+      }
+    }
+  }
+}

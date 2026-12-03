@@ -1,0 +1,25 @@
+{
+  "baseline": {
+    "focusedTests": 35,
+    "files": 6,
+    "check": "0 errors/0 warnings",
+    "build": "PASS",
+    "priorFull4c": "667 tests/97 files"
+  },
+  "final": {
+    "tests": 690,
+    "files": 103,
+    "check": "0 errors/0 warnings",
+    "productionBuild": "PASS",
+    "browserSuitesWithPassingResults": 22,
+    "browserInitialPassed": 21,
+    "browserInitialTotal": 22,
+    "targetedRerun": "production-advanced-smoke; presentation timestamp sampler fixed, all assertions retained; app/build unchanged"
+  },
+  "dependenciesAdded": 0,
+  "dependencySetsAndLockfileUnchanged": true,
+  "runtimePackagesAudited": 17,
+  "fontsVerified": 19,
+  "physicalIphoneIpad": "DEFERRED",
+  "nextGate": "STOP at 4D; owner approval required before Phase 5"
+}

@@ -1,0 +1,41 @@
+{"case": "mobile-files-regression", "exit": 0, "seconds": 14.6, "log": "/tmp/brainimate-4d-final-mobile-files-regression.log"}
+{"case": "mobile-regression", "exit": 0, "seconds": 8.0, "log": "/tmp/brainimate-4d-final-mobile-regression.log"}
+{"case": "image-sequence-regression", "exit": 0, "seconds": 8.9, "log": "/tmp/brainimate-4d-final-image-sequence-regression.log"}
+{"case": "interpolation-regression", "exit": 0, "seconds": 11.2, "log": "/tmp/brainimate-4d-final-interpolation-regression.log"}
+{"case": "advanced-motion-regression", "exit": 0, "seconds": 13.8, "log": "/tmp/brainimate-4d-final-advanced-motion-regression.log"}
+{"case": "border-regression", "exit": 0, "seconds": 5.0, "log": "/tmp/brainimate-4d-final-border-regression.log"}
+{"case": "recovery-regression", "exit": 0, "seconds": 13.0, "log": "/tmp/brainimate-4d-final-recovery-regression.log"}
+{"case": "scene-regression", "exit": 0, "seconds": 17.1, "log": "/tmp/brainimate-4d-final-scene-regression.log"}
+{"case": "settings-regression", "exit": 0, "seconds": 8.7, "log": "/tmp/brainimate-4d-final-settings-regression.log"}
+{"case": "character-regression", "exit": 0, "seconds": 19.9, "log": "/tmp/brainimate-4d-final-character-regression.log"}
+{"case": "production-sequence-smoke", "exit": 0, "seconds": 4.7, "log": "/tmp/brainimate-4d-final-production-sequence-smoke.log"}
+{"case": "production-interpolation-smoke", "exit": 0, "seconds": 5.7, "log": "/tmp/brainimate-4d-final-production-interpolation-smoke.log"}
+{"case": "production-advanced-smoke", "exit": 1, "seconds": 6.1, "log": "/tmp/brainimate-4d-final-production-advanced-smoke.log"}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(videos[format].changed>100)
+
+    at file:///workspace/brainimate/scripts/production-advanced-smoke.mjs:71:141 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3
+
+{"case": "production-scene-smoke", "exit": 0, "seconds": 10.8, "log": "/tmp/brainimate-4d-final-production-scene-smoke.log"}
+{"case": "production-character-smoke", "exit": 0, "seconds": 6.6, "log": "/tmp/brainimate-4d-final-production-character-smoke.log"}
+{"case": "pro-regression", "exit": 0, "seconds": 11.9, "log": "/tmp/brainimate-4d-final-pro-regression.log"}
+{"case": "production-pro-smoke", "exit": 0, "seconds": 6.4, "log": "/tmp/brainimate-4d-final-production-pro-smoke.log"}
+{"case": "director-regression", "exit": 0, "seconds": 6.8, "log": "/tmp/brainimate-4d-final-director-regression.log"}
+{"case": "production-director-smoke", "exit": 0, "seconds": 11.6, "log": "/tmp/brainimate-4d-final-production-director-smoke.log"}
+{"case": "production-episode-smoke", "exit": 0, "seconds": 36.4, "log": "/tmp/brainimate-4d-final-production-episode-smoke.log"}
+{"case": "production-reliability-smoke", "exit": 0, "seconds": 18.3, "log": "/tmp/brainimate-4d-final-production-reliability-smoke.log"}
+{"case": "production-reliability-player-smoke", "exit": 0, "seconds": 3.2, "log": "/tmp/brainimate-4d-final-production-reliability-player-smoke.log"}

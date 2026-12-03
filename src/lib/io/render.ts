@@ -50,6 +50,9 @@ export interface FrameCanvas {
   height: number;
   // draws frame of the main timeline, posed rigs included, guides and onion skins left out
   draw(frame: number): void;
+  prepare?(frame:number):Promise<void>;
+  ready?(frame:number):boolean;
+  dispose?():void;
 }
 
 // readback asks for a canvas that is cheap to read pixels from, the gif reads every frame
@@ -150,9 +153,9 @@ export async function loadFonts(doc: Doc) {
 }
 
 // pictures decoded and fonts loaded, so the first frame already shows everything
-export async function prepareExport(doc: Doc) {
+export async function prepareExport(doc: Doc, strictImages=false) {
   setLibrary(doc.symbols);
-  await Promise.all([loadImages(doc.assets), loadFonts(doc)]);
+  await Promise.all([loadImages(doc.assets,strictImages), loadFonts(doc)]);
 }
 
 export function canvasBlob(canvas: Surface, type = 'image/png'): Promise<Blob> {

@@ -1,0 +1,29 @@
+{
+  "cancelledWithoutPartialExport": true,
+  "reviewFrames": [
+    18,
+    36,
+    95,
+    96,
+    112,
+    133,
+    177,
+    239,
+    250,
+    278,
+    335,
+    368,
+    431
+  ],
+  "stress": {
+    "seconds": 108,
+    "frames": 1296,
+    "scenes": 18,
+    "audioClips": 42,
+    "peakDecodedSamples": 571329,
+    "disposedSessions": 1,
+    "outputBytes": 7779936,
+    "resolution": 320
+  },
+  "physicalDevice": "deferred"
+}

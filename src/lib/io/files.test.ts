@@ -6,7 +6,7 @@ import { makePathItem } from '$lib/core/items';
 import { rectPath } from '$lib/core/shapes';
 import { defaultStyle } from '$lib/core/style';
 import { dialog, dirty, toasts } from '$lib/stores/app';
-import { closeDocument, confirmDiscard, createDocument, isProjectFile, openDocument, openFile, restoreAutosave, save, saveAs } from './files';
+import { closeDocument, confirmDiscard, createDocument, isProjectFile, openDocument, openFile, openRecent, restoreAutosave, save, saveAs } from './files';
 import { bytesDataUrl, packDoc, parse, serialize } from './project';
 import { makeAsset } from '$lib/core/assets';
 import { makeImageItem } from '$lib/core/items';
@@ -28,6 +28,7 @@ function pendingSave() {
 function edit() {
   editor.insertItem(editor.activeLayer()!.id, makePathItem('Rect', rectPath(0, 0, 10, 10), defaultStyle()));
 }
+it('keeps newer edits when a slow project read finishes after them',async()=>{createDocument(320,240,24);const bytes=packDoc(makeDoc(640,360,24));let finish!:(v:ArrayBuffer)=>void;const file={name:'Slow.brainimate',arrayBuffer:()=>new Promise<ArrayBuffer>(r=>finish=r)} as File,pending=openFile(file);edit();const newer=editor.doc;finish(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer);expect(await pending).toBe(false);expect(editor.doc).toBe(newer);});
 
 function confirmNow() {
   const d = get(dialog);
@@ -272,3 +273,6 @@ describe('document files', () => {
     expect(get(dirty)).toBe(true);
   });
 });
+
+it('keeps edits made while recent-file permission/read is pending',async()=>{createDocument(320,240,24);let finish!:(f:File)=>void;const handle={queryPermission:async()=> 'granted',getFile:()=>new Promise<File>(r=>finish=r)} as unknown as FileSystemFileHandle;openRecent({name:'Slow',time:1,thumbnail:'',handle});await vi.waitFor(()=>expect(finish).toBeTypeOf('function'));edit();const newer=editor.doc;finish(new File([packDoc(makeDoc(640,360,24)) as Uint8Array<ArrayBuffer>],'Slow.brainimate'));await vi.waitFor(()=>expect(get(toasts).at(-1)?.message).toContain('Newer work was kept'));expect(editor.doc).toBe(newer);});
+it('keeps newer work while an older recovery copy is unpacking',async()=>{createDocument(320,240,24);let finish!:(b:ArrayBuffer)=>void;const bytes=packDoc(makeDoc(640,360,24)),pending=restoreAutosave({time:1,name:'Old',blob:{arrayBuffer:()=>new Promise<ArrayBuffer>(r=>finish=r)} as Blob});edit();const newer=editor.doc;finish(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength) as ArrayBuffer);expect(await pending).toBe(false);expect(editor.doc).toBe(newer);});

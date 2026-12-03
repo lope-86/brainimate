@@ -15,8 +15,13 @@ Do not request device retesting after each subphase.
 - 4C: native scenes, continuous episode, reusable assets, audio tracks, manual
   mouth cues and scene/combined export implemented on the separate 4C branch.
   Review records in PHASE_4C_RESULTS.md; physical validation remains DEFERRED.
-- 4D: final reliability/performance consolidation and physical acceptance PENDING.
-- Final 15–30s multi-shot/camera/synchronized-audio target NOT COMPLETE.
+- 4D: local recording/automatic acoustic lip timing, source sync, MP4 sound,
+  windowed audio/lazy scenes/bounded output and recovery/load guards implemented
+  on `phase-4d-production-reliability`. See PHASE_4D_RESULTS.md for measured
+  desktop/browser results; physical acceptance remains PENDING.
+- An 18-second multi-shot/action/camera/spoken-audio example is available.
+  Consolidated physical and perceptual acceptance remains PENDING; automated
+  success does not certify production quality. Phase 5 needs owner approval.
 
 ## Retain for the consolidated session
 
@@ -52,7 +57,12 @@ origin cannot read recovery/artwork stored under Phase 3C's origin.
    generated pose; judge identity/anatomy, ghosting, double limbs, faces and temporal
    motion. Check audio sync on real playback and actual scene/combined exports.
    A silent two-second Phase 4A cutout clip is not this acceptance demonstration.
-8. Decode/play exported MP4 and available alternatives in Safari and Files/Photos;
+8. Check the 4D recorded/imported dialogue path, automatic activity cues and manual
+   correction, stale Apply/Undo, source start/trim/mute, output-latency buffering,
+   full-file example player, completed checkpoint and crash/OS-kill recovery.
+   Test the native AAC or PCM MP4 path that the device actually selects; compare
+   WebM/WAV alternatives. Do not infer phoneme accuracy or native AAC from PCM.
+9. Decode/play exported MP4 and available alternatives in Safari and Files/Photos;
    verify duration, visible motion, correct camera/scene order and synchronized sound.
    Mark production quality only from documented visual/audio/device review, not
    generation completion, a passing metric or automated tests alone.

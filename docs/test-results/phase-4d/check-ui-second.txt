@@ -1,0 +1,16 @@
+
+> brainimate@1.0.0 check /workspace/brainimate
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /workspace/brainimate
+Getting Svelte diagnostics...
+
+/workspace/brainimate/src/lib/ui/dialogs/EpisodeStudio.svelte:31:205
+Error: 'autoDraft' is possibly 'null'. (ts)
+ let autoDraft=$state.raw<{request:DirectorRequest;sceneId:string;clipId:string;result:LipAnalysis}|null>(null),autoPreview=$state(true),dialogueId=$state(''),sensitivity=$state(1),minimumHold=$state(2),recording=$state(false),recorder:DialogueRecording|null=null,pendingRecording=$state.raw<File|null>(null),resolution=$state('1280');
+ const monitorDoc=$derived.by(()=>{if(demo||!autoDraft||!autoPreview||!currentDirector(autoDraft.request))return doc;const e=currentEpisode(doc);return {...doc,episode:{...e,scenes:e.scenes.map(s=>s.id===autoDraft.sceneId?{...s,lips:[...s.lips.filter(c=>c.audio?.clipId!==autoDraft!.clipId),...autoDraft!.result.cues]}:s)}};});
+ const dialogueClips=$derived(episode?.audio.filter(c=>c.kind==='dialogue')??[]);
+
+====================================
+svelte-check found 1 error and 0 warnings in 1 file
+ ELIFECYCLE  Command failed with exit code 1.

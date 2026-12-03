@@ -22,6 +22,15 @@ let documentSession = 0;
 export function documentSessionToken(): number { return documentSession; }
 export const saving = writable(false);
 
+function loadGuard() {
+  const doc=editor.doc,session=documentSession;
+  return () => {
+    if(doc===editor.doc&&session===documentSession)return true;
+    addToast('The project changed while loading. Newer work was kept; open the source again.','warning',8000);
+    return false;
+  };
+}
+
 function aborted(e: unknown): boolean {
   return e instanceof DOMException && e.name === 'AbortError';
 }
@@ -143,6 +152,7 @@ async function write(ask: boolean): Promise<boolean> {
 
 // a document read from a file takes over the editor
 export async function openFile(file: File, fileHandle: FileSystemFileHandle | null = null): Promise<boolean> {
+  const sourceDoc=editor.doc,sourceSession=documentSession;
   let parsed;
   try {
     parsed = await parse(file);
@@ -151,6 +161,7 @@ export async function openFile(file: File, fileHandle: FileSystemFileHandle | nu
     return false;
   }
   const doc = parsed.doc;
+  if(editor.doc!==sourceDoc||documentSession!==sourceSession){addToast('The project changed while the file was loading. Newer work was kept; choose the file again.','warning',8000);return false;}
   if (doc.name === 'Untitled') doc.name = nameFromFile(file.name);
   // Generic ZIP/JSON files reopen normally; only a canonical project is saved in place.
   takeOver(doc, file.name.toLowerCase().endsWith(PROJECT_EXT) ? fileHandle : null);
@@ -162,12 +173,14 @@ export async function openFile(file: File, fileHandle: FileSystemFileHandle | nu
 }
 
 async function pickAndOpen() {
+  const source=editor.doc,session=documentSession;
   try {
     // Safari's Files picker can disable unknown custom extensions when accept is set.
     // Leave legacy inputs unfiltered; project contents, never MIME/extension alone, decide validity.
     const file: FileWithHandle = nativeFilePicker
       ? await fileOpen({ ...OPEN_TYPES, description: 'brainIMATE project (.brainimate, .zip or .json)', id: 'brainimate-project' })
       : await pickProjectFile();
+    if(source!==editor.doc||session!==documentSession){addToast('Newer work was kept while choosing a file. Choose the file again.','warning',8000);return;}
     if (file) await openFile(file, file.handle ?? null);
   } catch (e) {
     if (aborted(e)) addToast('Open cancelled. Your current project is unchanged.', 'info', 5000);
@@ -192,6 +205,7 @@ async function allowed(h: FileSystemFileHandle): Promise<boolean> {
 }
 
 async function reopen(entry: RecentFile) {
+  const current=loadGuard();
   if (!entry.handle) {
     addToast('This browser cannot open the file again by itself, pick it with Open', 'info', 5000);
     await pickAndOpen();
@@ -202,7 +216,8 @@ async function reopen(entry: RecentFile) {
       addToast(`No permission to open ${entry.name}`, 'warning', 5000);
       return;
     }
-    await openFile(await entry.handle.getFile(), entry.handle);
+    const file=await entry.handle.getFile();
+    if(current())await openFile(file, entry.handle);
   } catch {
     addToast(`${entry.name} is not there anymore`, 'warning', 5000);
     await removeRecent(entry);
@@ -235,6 +250,7 @@ export function closeDocument() {
 
 // a bundled example opens clean and belongs to no file, the first save asks where it goes
 async function loadExample(file: string) {
+  const current=loadGuard();
   let parsed;
   try {
     const res = await fetch(`/examples/${file}`);
@@ -244,6 +260,7 @@ async function loadExample(file: string) {
     addToast(`Could not open the example: ${message(e, 'it could not be loaded')}`, 'error', 6000);
     return;
   }
+  if(!current())return;
   takeOver(parsed.doc, null);
   if (get(dialog)?.kind === 'welcome') dialog.set(null);
   addToast(`Opened the ${parsed.doc.name} example`, 'success', 2000);
@@ -255,6 +272,7 @@ export function openExample(file: string) {
 
 // the copy from the autosave takes over, it still has to be saved
 export async function restoreAutosave(snap: Snapshot): Promise<boolean> {
+  const current=loadGuard();
   let parsed;
   try {
     parsed = await parse(snap.blob);
@@ -262,6 +280,7 @@ export async function restoreAutosave(snap: Snapshot): Promise<boolean> {
     addToast(`Could not restore: ${message(e, 'the copy is damaged')}`, 'error', 6000);
     return false;
   }
+  if(!current())return false;
   takeOver(parsed.doc, null, snap);
   dirty.set(true);
   autosaveOffer.set(null);
@@ -280,6 +299,7 @@ export async function showWelcome() {
 // the last file opens by itself only while the browser still lets the app read it, else the recent
 // list is one click away
 async function openLast() {
+  const current=loadGuard();
   const [last] = await loadRecent().catch(() => [] as RecentFile[]);
   if (!last?.handle) return;
   const mode: FileSystemHandlePermissionDescriptor = { mode: 'readwrite' };
@@ -289,7 +309,8 @@ async function openLast() {
     return;
   }
   try {
-    await openFile(await last.handle.getFile(), last.handle);
+    const file=await last.handle.getFile();
+    if(current())await openFile(file, last.handle);
   } catch {
     addToast(`${last.name} is not there anymore`, 'warning', 4000);
   }

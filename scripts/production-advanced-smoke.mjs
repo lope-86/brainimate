@@ -63,10 +63,12 @@ try {
    const v=document.createElement('video');v.muted=true;v.src=`data:${mime};base64,${data}`;
    await new Promise((resolve,reject)=>{v.onloadeddata=resolve;v.onerror=()=>reject(Error('Video could not decode'));});
    const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const g=c.getContext('2d');
-   const frame=async t=>{v.currentTime=t;await new Promise(r=>{v.onseeked=r;});g.drawImage(v,0,0);return g.getImageData(0,0,c.width,c.height).data;};
+   // seeked may fire before the decoded frame reaches the compositor.
+   v.playsInline=true;v.playbackRate=.1;v.style.cssText='position:fixed;left:0;top:0;width:96px;height:96px;pointer-events:none';document.body.appendChild(v);const sampleTimes=[];
+   const frame=t=>new Promise((resolve,reject)=>{let settled=false,id;const timer=setTimeout(()=>{settled=true;v.pause();if(id)v.cancelVideoFrameCallback(id);reject(Error('Timed out waiting for a presented frame'));},10000);const next=()=>{id=v.requestVideoFrameCallback((_,meta)=>{if(settled)return;if(v.seeking||Math.abs(meta.mediaTime-t)>1/24+.004){next();return;}settled=true;clearTimeout(timer);v.pause();sampleTimes.push({target:t,actual:meta.mediaTime});g.drawImage(v,0,0);resolve(g.getImageData(0,0,c.width,c.height).data);});};v.pause();next();v.currentTime=t;v.play().catch(reject);});
    const first=await frame(.01),mid=await frame(.1);let changed=0;
    for(let i=0;i<first.length;i++)if(Math.abs(first[i]-mid[i])>20)changed++;
-   return {duration:v.duration,width:v.videoWidth,height:v.videoHeight,changed};
+   v.remove();return {duration:v.duration,width:v.videoWidth,height:v.videoHeight,changed,sampleTimes};
   },{data:bytes.toString('base64'),mime:format==='mp4'?'video/mp4':'video/webm'});
   assert.equal(videos[format].width,96);assert.equal(videos[format].height,96);assert.ok(Math.abs(videos[format].duration-8/24)<.03);assert.ok(videos[format].changed>100);
  }

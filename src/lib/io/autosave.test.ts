@@ -3,7 +3,7 @@ import { getMany, update } from 'idb-keyval';
 import { get } from 'svelte/store';
 import { editor } from '$lib/editor/editor';
 import { dirty, toasts } from '$lib/stores/app';
-import { beginRecoverySession, checkpointBeforeSave, clearAutosave, findAutosave, installAutosave, recoveryPoint, recoveryStatus, takeSnapshot } from './autosave';
+import { beginRecoverySession, checkpointBeforeSave, checkpointCommitted, boundedRecovery, clearAutosave, findAutosave, installAutosave, recoveryPoint, recoveryStatus, takeSnapshot } from './autosave';
 import { serialize,parse } from './project';
 import { setGroup } from '$lib/stores/preferences';
 
@@ -30,6 +30,8 @@ beforeEach(() => {
 afterEach(() => { vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 describe('revision-scoped recovery', () => {
+  it('coalesces a burst of committed requests and persists the newest native edits',async()=>{edit();const a=checkpointCommitted();edit();const b=checkpointCommitted();editor.commit('Keep newest',d=>{d.name='Newest episode';});const c=checkpointCommitted();await Promise.all([a,b,c]);const saved=await findAutosave();expect((await parse(saved!.blob)).doc.name).toBe('Newest episode');expect(get(recoveryStatus).state).toBe('ready');});
+  it('bounds recovery bytes without evicting another session latest copy to keep old versions',()=>{const snap=(id:string,session:string,time:number,size:number)=>({id,session,time,name:id,blob:new Blob([new Uint8Array(size)])});const current=snap('a2','a',3,10),older=snap('a1','a',1,10),other=snap('b1','b',2,10);expect(boundedRecovery([current,older,other],21).map(s=>s.id)).toEqual(['a2','b1']);expect(()=>boundedRecovery([current,other],19)).toThrow(/retained/);expect(older.blob.size).toBe(10);});
   it('keeps a download checkpoint even if the document becomes clean before the delayed autosave',async()=>{
     edit();const doc=editor.doc,point=recoveryPoint(),work=checkpointBeforeSave(doc,point,serialize(doc));dirty.set(false);
     await work;const saved=await findAutosave();expect(saved).not.toBeNull();expect((await parse(saved!.blob)).doc).toEqual(doc);expect(get(recoveryStatus).state).toBe('ready');

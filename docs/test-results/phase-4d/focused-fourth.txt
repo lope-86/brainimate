@@ -1,0 +1,13 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/episode src/lib/io/video-pipeline.test.ts src/lib/io/video-target.test.ts src/lib/io/autosave.test.ts src/lib/io/files.test.ts src/lib/io/project.test.ts src/lib/render/image-cache.test.ts --testTimeout=30000 --maxWorkers=2
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+
+ Test Files  14 passed (14)
+      Tests  79 passed (79)
+   Start at  02:35:53
+   Duration  6.50s (transform 2.28s, setup 0ms, import 6.24s, tests 2.85s, environment 8ms)
+
