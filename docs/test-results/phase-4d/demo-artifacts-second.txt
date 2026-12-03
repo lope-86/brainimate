@@ -1,0 +1,12 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Error: Mobile output/cache budget exceeded
+    at eval (eval at evaluate (:311:30), <anonymous>:17:88)
+    at async <anonymous>:337:30
+    at /workspace/brainimate/scripts/reliability-demo-artifacts.mjs:8:329 {
+  log: []
+}
+
+Node.js v24.22.3

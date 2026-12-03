@@ -1,0 +1,16 @@
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://brainimate-phase-4d-reliability.gwolajuh863.chatgpt.site/editor
+Call log:
+[2m  - navigating to "https://brainimate-phase-4d-reliability.gwolajuh863.chatgpt.site/editor", waiting until "load"[22m
+
+    at /workspace/brainimate/[eval1]:4:260 {
+  log: [
+    '  - navigating to "https://brainimate-phase-4d-reliability.gwolajuh863.chatgpt.site/editor", waiting until "load"'
+  ],
+  name: 'Error'
+}
+
+Node.js v24.22.3

@@ -1,0 +1,14 @@
+{
+  "archive": "brainimate-phase-4d-iphone-test.zip",
+  "bytes": 20291810,
+  "sha256": "b5353849487125810901d650dbca84058b20c62518a95a5afa05cf93abe9121b",
+  "zipCrcReadback": "PASS",
+  "buildFilesExactlyMatched": 168,
+  "checksumsVerified": 168,
+  "finalDocumentsAndReceiptMatch": true,
+  "allTenPriorArchivesUnchanged": true,
+  "runtimePackagesAudited": 17,
+  "fontsVerified": 19,
+  "matchingMediabunnySource": "1.61.3",
+  "dependenciesAdded": 0
+}

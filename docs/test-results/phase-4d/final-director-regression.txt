@@ -1,0 +1,7 @@
+PASS all 38 bone records /288 editable poses and all 144 no-camera frames match reused Pro motion {
+  sameNative: true,
+  framesCompared: 144,
+  changedChannelsWithoutCamera: 0,
+  disabledChangedChannels: 0
+}
+PASS stale draft Apply/download guard after edit+undo, reload, and native library restoration

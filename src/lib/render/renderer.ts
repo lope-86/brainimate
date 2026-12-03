@@ -1,4 +1,5 @@
 import type { Asset, Doc, ImageItem, InstanceItem, Item, Layer, Mat, PathItem, TextItem } from '$lib/core/types';
+import {hashString} from '$lib/core/assets';
 import { gridPoints, triangleMatrix } from '$lib/pro/mesh';
 import { multiply, multiplyInto, scaleFactor } from '$lib/core/mat';
 import { canvasPaint, compositeOp, needsBox, type Ctx2D } from '$lib/core/style';
@@ -82,6 +83,10 @@ interface DrawState {
 }
 
 const images = new Map<string, HTMLImageElement>();
+const imageKeys=new WeakMap<Asset,{data:string;key:string}>();
+export function imageCacheKey(asset:Asset){let value=imageKeys.get(asset);if(!value||value.data!==asset.data){value={data:asset.data,key:asset.id+':'+hashString(asset.data)};imageKeys.set(asset,value);}return value.key;}
+export function imageCacheStats(){return {entries:images.size,pixels:[...images.values()].reduce((n,img)=>n+img.naturalWidth*img.naturalHeight,0)};}
+export function releaseImagesExcept(keep:Set<string>){for(const [id,img]of images)if(!keep.has(id)){img.onload=null;img.onerror=null;images.delete(id);} }
 let onImageLoad: (() => void) | null = null;
 
 // the stage asks to be redrawn once an image has decoded
@@ -91,7 +96,7 @@ export function setImageLoaded(fn: (() => void) | null) {
 
 function imageFor(asset: Asset): HTMLImageElement | null {
   if (typeof Image === 'undefined') return null;
-  let img = images.get(asset.id);
+  const key=imageCacheKey(asset);let img = images.get(key);
   if (!img) {
     img = new Image();
     img.onload = () => {
@@ -99,21 +104,22 @@ function imageFor(asset: Asset): HTMLImageElement | null {
       onImageLoad?.();
     };
     img.src = asset.data;
-    images.set(asset.id, img);
+    images.set(key, img);
   }
   return img.complete && img.naturalWidth > 0 ? img : null;
 }
 
 // exports wait for every picture to decode, the stage just draws again when one arrives
-export async function loadImages(assets: Record<string, Asset>) {
+export async function loadImages(assets: Record<string, Asset>,strict=false) {
   const waits: Promise<unknown>[] = [];
   for (const asset of Object.values(assets)) {
     if (asset.type !== 'image') continue;
     imageFor(asset);
-    const img = images.get(asset.id);
-    if (img && !img.complete) waits.push(img.decode().catch(() => {}));
+    const img = images.get(imageCacheKey(asset));
+    if (img && !img.complete) waits.push(img.decode().catch(() => {if(strict)throw new Error(`Image ${asset.name} could not be decoded. Original project data is retained.`);}));
   }
   await Promise.all(waits);
+  if(strict)for(const asset of Object.values(assets))if(asset.type==='image'){const img=images.get(imageCacheKey(asset));if(!img?.naturalWidth)throw new Error(`Image ${asset.name} is missing or damaged. Original project data is retained.`);}
 }
 
 function setMatrix(ctx: Ctx2D, m: Mat) {

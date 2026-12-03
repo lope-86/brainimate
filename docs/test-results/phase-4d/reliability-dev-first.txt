@@ -1,0 +1,19 @@
+PASS actual spoken demo, four source-linked dialogue tracks, original 38 bones/288 action keys, seeking and sound-clock playback in multiple scenes, mobile layouts
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(await button('Apply generated lip-sync').isDisabled())
+
+    at file:///workspace/brainimate/scripts/production-reliability-smoke.mjs:21:471 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.22.3

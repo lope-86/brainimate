@@ -1,0 +1,43 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/episode src/lib/io/video-pipeline.test.ts src/lib/io/autosave.test.ts src/lib/io/files.test.ts src/lib/io/project.test.ts --testTimeout=30000 --maxWorkers=2
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+ ❯ src/lib/episode/render.test.ts (2 tests | 2 failed) 28ms
+   × restores the latest library during async preparation and every draw, reusing one renderer between frames 21ms
+   × aborts delayed decoding and restores the open project without installing a stale renderer 4ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/episode/render.test.ts > restores the latest library during async preparation and every draw, reusing one renderer between frames
+AssertionError: expected {} to be {} // Object.is equality
+
+If it should pass with deep equality, replace "toBe" with "toStrictEqual"
+
+Expected: {}
+Received: serializes to the same string
+
+
+Compared values have no visual difference.
+
+ ❯ src/lib/episode/render.test.ts:10:479
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/episode/render.test.ts > aborts delayed decoding and restores the open project without installing a stale renderer
+TypeError: finish is not a function
+ ❯ src/lib/episode/render.test.ts:11:446
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 7 passed (8)
+      Tests  2 failed | 58 passed (60)
+   Start at  02:26:13
+   Duration  4.74s (transform 2.36s, setup 0ms, import 5.04s, tests 1.89s, environment 8ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

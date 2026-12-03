@@ -1,0 +1,1209 @@
+{
+  "url": "https://brainimate-phase-4d-reliability.gwolajuh863.chatgpt.site/editor",
+  "demo_url": "https://brainimate-phase-4d-reliability.gwolajuh863.chatgpt.site/examples/reliability/",
+  "demo_movie_url": "https://brainimate-phase-4d-reliability.gwolajuh863.chatgpt.site/examples/reliability/synchronized-dialogue.mp4",
+  "anonymous_checks": 167,
+  "all_status_200": true,
+  "all_bytes_match": true,
+  "no_redirects_or_authentication": true,
+  "credentials_or_cookies_sent": false,
+  "prior_previews_preserved": [
+    "https://brainimate-phase-4c-episode.gwolajuh863.chatgpt.site/editor",
+    "https://brainimate-phase-4b-cinematic.gwolajuh863.chatgpt.site/editor",
+    "https://brainimate-phase-4a-pro.gwolajuh863.chatgpt.site/editor"
+  ],
+  "mp4_range": {
+    "status": 200,
+    "supported": false,
+    "content_range": null,
+    "content_type": "video/mp4"
+  },
+  "app_commit": "3b91008d1c2fc70d5bc09919ea9757a434cff79c",
+  "branch": "phase-4d-production-reliability",
+  "site_project_id": "appgprj_6b10db4a8d08819192a70a5a747a25d4",
+  "site_version": 1,
+  "saved_version_id": "appgprj_6b10db4a8d08819192a70a5a747a25d4~appgver_c95d631cb66c81918be76b2054a3a55c",
+  "hosting_commit_sha": "a4b336e130498fe9a187e0c0b11fd90210a93cf2",
+  "deployment_id": "appgdep_6b10dc913c388191b87fbe648f888bec",
+  "physical_validation": "DEFERRED",
+  "checks": [
+    {
+      "path": "/CNAME",
+      "bytes": 24,
+      "sha256": "40ac4d7fdaad3c1289f3ddc45389e5f7f39dd082edfbc88f709dab8d0deef295",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/sitemap.xml",
+      "bytes": 652,
+      "sha256": "fee44af70deaf2939c87d4076c3dad155135f61983a9ee6e5c81f9aac1109d61",
+      "status": 200,
+      "content_type": "text/xml"
+    },
+    {
+      "path": "/privacy",
+      "bytes": 8148,
+      "sha256": "ea41b64c772cc5bb5acc6f550db2ddf07d58d1bb186830876e8cf4aa4a7b605c",
+      "status": 200,
+      "content_type": "text/html"
+    },
+    {
+      "path": "/favicon.svg",
+      "bytes": 239,
+      "sha256": "070430cd52ef91748491ce88f65ea593b413fefd90874011fcf5c6ebd5eeedb5",
+      "status": 200,
+      "content_type": "image/svg+xml"
+    },
+    {
+      "path": "/service-worker.js",
+      "bytes": 8189,
+      "sha256": "c45f761f8528608c548a20ec802ab784b44d9ee0ce236bb6ac6628d589031a07",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/brainimate-logo-readme.svg",
+      "bytes": 247,
+      "sha256": "e95384bb56cb707c39950f0d26300dca20d13d30cfcb7ee538b40a21a1c445b3",
+      "status": 200,
+      "content_type": "image/svg+xml"
+    },
+    {
+      "path": "/robots.txt",
+      "bytes": 77,
+      "sha256": "bf40cc0004a47d6a659345af0927df3b0d7b1890e4a145c93d5c2fd968686481",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/og-image.png",
+      "bytes": 55144,
+      "sha256": "5f80cd96a3eef53ac0718524a01da0a6f213c4c4ab31c5c33419a3496eb5fbdc",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/imprint",
+      "bytes": 5916,
+      "sha256": "f025a24210d1d979d8192b7612b1136d8215bacb59cbad637c8a967d7cb0c620",
+      "status": 200,
+      "content_type": "text/html"
+    },
+    {
+      "path": "/terms",
+      "bytes": 7394,
+      "sha256": "28cae43a1843783c3a271f2751b4475ded5096141d5865d0044f1d01e2a885ed",
+      "status": 200,
+      "content_type": "text/html"
+    },
+    {
+      "path": "/editor",
+      "bytes": 3672,
+      "sha256": "b5008a370289e225596cb002122600054683e72953d48eb097fd4b6d637d4b5f",
+      "status": 200,
+      "content_type": "text/html"
+    },
+    {
+      "path": "/manifest.json",
+      "bytes": 424,
+      "sha256": "5de9c1d2aa9b2fd7b31ac5cb93425193161be571b2612de72bdb905b575e6432",
+      "status": 200,
+      "content_type": "application/json"
+    },
+    {
+      "path": "/",
+      "bytes": 13813,
+      "sha256": "1ff476f3d3aedebf9f7da631d0ff8ecd229f6b3b0b5b29053321bca1cbb5919e",
+      "status": 200,
+      "content_type": "text/html"
+    },
+    {
+      "path": "/licenses/jetbrains-mono-OFL.txt",
+      "bytes": 4533,
+      "sha256": "fca6d8b97276d0aabe6eccde329794e15d1987f001d409de8f9deee2295df9ca",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/licenses/poppins-OFL.txt",
+      "bytes": 6184,
+      "sha256": "2ddf4136520a8916490deeeb2acfe5f0a998b59910724809a496be5e58f39e36",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/licenses/inter-OFL.txt",
+      "bytes": 4486,
+      "sha256": "110f4e16a37c91e6f688ee312efd9044d696d8b8a2cedfd7c8a7190103531516",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/licenses/bebas-neue-OFL.txt",
+      "bytes": 4400,
+      "sha256": "ef197cfdc5faf5bd9d68c79dc099f9fdd105515a86c25af9b97dffeeb40ac0d1",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/licenses/lora-OFL.txt",
+      "bytes": 4572,
+      "sha256": "1d818b0425909b368a6092667300df91e3ea429039b0ca59ef580140bf91e0db",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/licenses/brainimate-MIT.txt",
+      "bytes": 1069,
+      "sha256": "f12f763ba04f5d17cbdfc3dd20db92879b233bf5cde527eaaa67150cf73d36ea",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/licenses/SOURCE.txt",
+      "bytes": 692,
+      "sha256": "c1dc247e92052d90fe33f011f2df5d359ce7d057c1bd57af4f31a241f2ab68f3",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/licenses/instrument-serif-OFL.txt",
+      "bytes": 4541,
+      "sha256": "af78f00e712419e0ec8ab0fe446e9e9cc72690dc79161c726f560607e64a5648",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/licenses/bundled-packages.json",
+      "bytes": 989,
+      "sha256": "2a1fcd65fe00ab4ecb258a24c142a2d70761b663a849a3b0d14694f4f248bd41",
+      "status": 200,
+      "content_type": "application/json"
+    },
+    {
+      "path": "/licenses/mediabunny-1.61.3-source.zip",
+      "bytes": 492615,
+      "sha256": "f677e909ffe4c474c5a4b677cf66031194c0b718faed18bc325ff5b86faf8020",
+      "status": 200,
+      "content_type": "application/zip"
+    },
+    {
+      "path": "/licenses/THIRD_PARTY_NOTICES.txt",
+      "bytes": 81859,
+      "sha256": "c416feb21833b080d0b0929c6debc3a3501ab0f15bfcd19274a241cf46db9b76",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/licenses/",
+      "bytes": 856,
+      "sha256": "a85d20d75c9884c4fab082802c7dd34a2af84e3513820b5aef8dab2575caecc4",
+      "status": 200,
+      "content_type": "text/html"
+    },
+    {
+      "path": "/licenses/packages.json",
+      "bytes": 2186,
+      "sha256": "05f1a82c7d10ca303115e15e81450e310adabf1ab435d203cc467d5dd00cc178",
+      "status": 200,
+      "content_type": "application/json"
+    },
+    {
+      "path": "/examples/interpolation-anime-walk.brainimate",
+      "bytes": 4832,
+      "sha256": "dd39c08c70ff17b77b2af7d2e5846dbcd0141bb84122b1db829b2056dcc4f47b",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/wave.brainimate",
+      "bytes": 10839,
+      "sha256": "f6134d971d3b0c0a01fa38f03dc1cb141b6c7c302419a15515707f7a02318646",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/interpolation-anime-action.brainimate",
+      "bytes": 4815,
+      "sha256": "d04070ab0e3cd045a08fb2917323fa849845d0ad2df67e7b36e1c5099fcae607",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/wave.png",
+      "bytes": 9298,
+      "sha256": "11222cfbc88d8e0bcbfd1389258af68f08673706bb419cde82d069861bf08770",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/logo.png",
+      "bytes": 13900,
+      "sha256": "84db23250a1f4fa82595854263ed4e161630b7da809d67ff93534f8c65e8ddfc",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/interpolation-motion.brainimate",
+      "bytes": 2824,
+      "sha256": "7d5a0987549087109b95c83caa0d9d2fcba9078b0df51d746f63386173fd89f8",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/safari-five-seconds.brainimate",
+      "bytes": 919,
+      "sha256": "1889d3370ae4d988b47cc8c74ff6ec4b6837af376eaf2616b8d992b66cf85c39",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/interpolation-expression.brainimate",
+      "bytes": 2060,
+      "sha256": "0a3fd868838a1df9f750d88c78a4c609bd3901abb568cc2515305f95abdc313a",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/bounce.png",
+      "bytes": 5162,
+      "sha256": "c398752348f81a44b2f1fc39ac1327d0893fd6bbd9e22ea71c370d49c4684160",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/logo.brainimate",
+      "bytes": 1121,
+      "sha256": "97e74e724607cd28e87d79e86911960337fdbfdfa0d1a6af293c68c5215e4133",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/image-sequence.zip",
+      "bytes": 1224,
+      "sha256": "a1a09589406605571f6c4f99008065200721cabf938a05049c38760a4ac86231",
+      "status": 200,
+      "content_type": "application/zip"
+    },
+    {
+      "path": "/examples/interpolation-pose.brainimate",
+      "bytes": 2024,
+      "sha256": "367bb4be0e2f7e1298e5a0a838ec9db76a96442671b957ba05eff3fa09e605fb",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/interpolation-anime-run.brainimate",
+      "bytes": 4960,
+      "sha256": "8aa1c3c8183b97be3e43cda2add62ac2308d0e5f7a96ae9d5c5e565dbeb374d9",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/bounce.brainimate",
+      "bytes": 906,
+      "sha256": "87dd050563ae1310e31dafea9be3ebb03ea42f012bf95469e8d298a5f36e2364",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/_app/version.json",
+      "bytes": 27,
+      "sha256": "48148a5f2c52e2dcb5ba20cc540cf151951eabc1bbc3cf54a1f0fc799ff59f3f",
+      "status": 200,
+      "content_type": "application/json"
+    },
+    {
+      "path": "/fonts/lora-700-normal.woff",
+      "bytes": 25940,
+      "sha256": "543af1e069e40ba4f031fba3d12e5a3a75f7a0962698fbdda00e04d98fd722de",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/poppins-700-normal.woff",
+      "bytes": 10432,
+      "sha256": "927ba66258ea405f06205be694080f1126d186633c3c69cb839cfd0cfc5ee8ff",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/inter-400-italic.woff",
+      "bytes": 32420,
+      "sha256": "12681b899450301b8dca13b077faf770d7f117844fafa84caea94771a513eed9",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/poppins-700-italic.woff",
+      "bytes": 11420,
+      "sha256": "dfd035c776de475166e806b9a74bc27981afd570c88cc8c7cd6472de96cfb977",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/inter-400-normal.woff",
+      "bytes": 30696,
+      "sha256": "e20fa0b4fd2dd26e4d14b3ac3cc922509c3a63fa5e910e90c614544aa042dd45",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/inter-700-normal.woff",
+      "bytes": 31320,
+      "sha256": "7c5ed5655730de337704d3fc94628515cd7e3d8d32368871709bf56ac0397e7a",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/jetbrains-mono-700-normal.woff",
+      "bytes": 28208,
+      "sha256": "5e7319f25a5ef89d2c01c323029ef0bedefad204108e601455ff6f8ae12ca3ff",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/instrument-serif-400-normal.woff",
+      "bytes": 18336,
+      "sha256": "6d0b022af858becb27f1a033de5d3c0604fc6f2191a7f3ff4dba5d3515e95051",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/instrument-serif-400-italic.woff",
+      "bytes": 19264,
+      "sha256": "9bc25f743ba6bf9091d37de465dedb2d2cb0c0614738bec1c551922fb2794d1d",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/poppins-400-normal.woff",
+      "bytes": 10532,
+      "sha256": "6076b418803564833cde2aece96c51b29927ab0a98dfbe727774d1a6c6e6c445",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/poppins-400-italic.woff",
+      "bytes": 11472,
+      "sha256": "062874b44470eccaca03ca514941618f2e8a03195467fffa968568aed034cc22",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/lora-400-normal.woff",
+      "bytes": 25960,
+      "sha256": "5c813f4975bc7267f6b5a2086370e8651144b26b107a1d71c3f4ba287ad143f1",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/jetbrains-mono-700-italic.woff",
+      "bytes": 29780,
+      "sha256": "9642fb36f87f0ea3d47ca0fbf682c32a2deea743a3b1db111f3d062b69f9e0d5",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/jetbrains-mono-400-italic.woff",
+      "bytes": 29004,
+      "sha256": "1f57b3b70a6e688905d8c05ecdd27c33e239c5e1189bfd9f700cc7e4cd9de6bc",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/inter-700-italic.woff",
+      "bytes": 33160,
+      "sha256": "9324da63027012e29f278b01637641014a039cdcfbf8968cb940b9a792d21400",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/lora-400-italic.woff",
+      "bytes": 27728,
+      "sha256": "76be671f89ee79e378064c08e112fec82b4fc573958f9e876fd4a9a82a3bedc2",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/lora-700-italic.woff",
+      "bytes": 27248,
+      "sha256": "92596e7dd9d62e1672aebbf6f4b3ce626d55921593560db4f6b54a1771792e73",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/jetbrains-mono-400-normal.woff",
+      "bytes": 27496,
+      "sha256": "658b9ee07b0249cf910a8d6f3d812d46c962bae81d7379a0355b1db35c61586f",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/fonts/bebas-neue-400-normal.woff",
+      "bytes": 11180,
+      "sha256": "144f4a2feb4f333e5960703ef6a09bfe6633abbfe1b204e3ee512803eeffeb67",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/reliability/soundtrack.wav",
+      "bytes": 864044,
+      "sha256": "be6075961bae1cfda514dd8d1d903c01270fc937ecbe61d260cd7df7fb48451b",
+      "status": 200,
+      "content_type": "audio/x-wav"
+    },
+    {
+      "path": "/examples/reliability/SPEECH_NOTICE.txt",
+      "bytes": 2159,
+      "sha256": "241a68640cbd3f965f2ce7e54be7bf19d26721709804c480366ab7cbd7a302d7",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/examples/reliability/browser-native.mp4",
+      "bytes": 2801838,
+      "sha256": "8b00c74bf676bb0136e8f1df228f1d6c480bcab9b8c238ab8410a0cd7beebb78",
+      "status": 200,
+      "content_type": "video/mp4"
+    },
+    {
+      "path": "/examples/reliability/synchronized-dialogue.webm",
+      "bytes": 1805068,
+      "sha256": "96f97dfb39c9f71f44ccc152b083a356a97ebba0bd2335bc37de3bd252309d1c",
+      "status": 200,
+      "content_type": "video/webm"
+    },
+    {
+      "path": "/examples/reliability/dialogue-ren-closing.wav",
+      "bytes": 46158,
+      "sha256": "67df6e8c4b5470f1467a3323ed04905c6c87214423e361f16d7fc946247101ab",
+      "status": 200,
+      "content_type": "audio/x-wav"
+    },
+    {
+      "path": "/examples/reliability/dialogue-aki-opening.wav",
+      "bytes": 64758,
+      "sha256": "6aea1722efc0de71fc0e3fe6da4fa07762b57447cd7d50994f8ce6127d5b39a1",
+      "status": 200,
+      "content_type": "audio/x-wav"
+    },
+    {
+      "path": "/examples/reliability/dialogue-ren-action.wav",
+      "bytes": 39678,
+      "sha256": "c9d27e787c6b2549089b22c220f7cb4c75b246b264b3ab6cf7a9fef967c8660b",
+      "status": 200,
+      "content_type": "audio/x-wav"
+    },
+    {
+      "path": "/examples/reliability/dialogue-aki-closing.wav",
+      "bytes": 99576,
+      "sha256": "16fa5730159948f44f1b7605809aa2c55cf0f001b10df7ef06b61e86e3b95daa",
+      "status": 200,
+      "content_type": "audio/x-wav"
+    },
+    {
+      "path": "/examples/reliability/synchronized-dialogue.brainimate",
+      "bytes": 1366171,
+      "sha256": "9cef6de3df703feaec2e1d01babe4887c7305bd834bca49604581970e66222cc",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/reliability/synchronized-dialogue.mp4",
+      "bytes": 2117193,
+      "sha256": "85d98efddbd2de83974ec6e5262277618249bbd9e328d7848beb8fef65eca615",
+      "status": 200,
+      "content_type": "video/mp4"
+    },
+    {
+      "path": "/examples/reliability/",
+      "bytes": 4370,
+      "sha256": "2ae5bc5895272361c3ac3500197df3fbca00b1cd4937d92c61a1b07c03c44596",
+      "status": 200,
+      "content_type": "text/html"
+    },
+    {
+      "path": "/examples/pro/moonlit-exchange.brainimate",
+      "bytes": 59277,
+      "sha256": "9047e85382321f42bec9907d709da0bed41310d29c66f0ff152c04cd73527423",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/pro/README.txt",
+      "bytes": 893,
+      "sha256": "bb8446dc2501a6a6fe0c22da807aadbbf49f872415489a1d1bad5f68f3f4583f",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/examples/pro/moonlit-exchange.webm",
+      "bytes": 430549,
+      "sha256": "b6059d8c2bfc440ca751bd49af21c4985dcf3d35d615264f3d15b0c480fab7da",
+      "status": 200,
+      "content_type": "video/webm"
+    },
+    {
+      "path": "/examples/pro/moonlit-exchange.mp4",
+      "bytes": 534067,
+      "sha256": "9965a84d539fcc3d416998a997c9768712861561c25e5f99ad285609e1ff9c67",
+      "status": 200,
+      "content_type": "video/mp4"
+    },
+    {
+      "path": "/examples/episode/moonlit-exchange-episode.webm",
+      "bytes": 1798908,
+      "sha256": "b373a122eaa5b497ab8506b44f15d696ad56cfbedadfcf99f0155505a877ccb3",
+      "status": 200,
+      "content_type": "video/webm"
+    },
+    {
+      "path": "/examples/episode/moonlit-exchange-episode.mp4",
+      "bytes": 2101541,
+      "sha256": "d6dabfa344369af6f162765741031b0ca5413f3c2096f0c7b58b6966fa76ffb8",
+      "status": 200,
+      "content_type": "video/mp4"
+    },
+    {
+      "path": "/examples/episode/README.txt",
+      "bytes": 1028,
+      "sha256": "c590fd444cd4cd31f7be2ab05c05cd8e6c11f3f0535fc48f628e27c4664b372d",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/examples/episode/moonlit-exchange-episode.brainimate",
+      "bytes": 1220778,
+      "sha256": "d51720f5467a32e81f13fa864e62c06dc340415ba3867357cae5ab53f30c7c03",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/episode/moonlit-exchange-episode.wav",
+      "bytes": 864044,
+      "sha256": "4d5e74e4eb27547e2f23c2c67c8efaab7b99765ef20fbbb010211acc5ffc2c8b",
+      "status": 200,
+      "content_type": "audio/x-wav"
+    },
+    {
+      "path": "/examples/director/moonlit-exchange-director.brainimate",
+      "bytes": 63168,
+      "sha256": "d2fe5e6f94b3a2d24f7cf467a60977d24fcb9bbe06ca50664863c74c8cd0c6b8",
+      "status": 200,
+      "content_type": "application/octet-stream"
+    },
+    {
+      "path": "/examples/director/moonlit-exchange-director.mp4",
+      "bytes": 616894,
+      "sha256": "bea44a1064bb4f10fecd4508566036ab537f7e7b2f297ae1e5d1cf5214e7275a",
+      "status": 200,
+      "content_type": "video/mp4"
+    },
+    {
+      "path": "/examples/director/README.txt",
+      "bytes": 689,
+      "sha256": "348e924d2bba1d0b90a6726d5026ce6526fd44261e5a86609d8b10e5c6e14fcc",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/examples/image-sequence/art1.png",
+      "bytes": 246,
+      "sha256": "d664730fa087fc482e169355cedfa7f0451506e2db638741ef43ee384ef19571",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/image-sequence/art10.png",
+      "bytes": 285,
+      "sha256": "43b43a93782b8cf6e95e7fd2fa67067fb20bc8ab0300fbcfb6a32e870a1ec7d7",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/image-sequence/art2.png",
+      "bytes": 279,
+      "sha256": "19b0ec056d95c3da707f2bdeb9081613c4ab40de1673afa3679546540802a91e",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/action-mid-1.png",
+      "bytes": 1361,
+      "sha256": "62732789118467c995b570af339946330c87e215f6216347612a2521ec0a5dc4",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/walk-2.png",
+      "bytes": 1179,
+      "sha256": "764b6dd82f334ec31ec674a548d538b4866afc1f2b33c8c51e19bf8e730fc613",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/run-mid-2.png",
+      "bytes": 1271,
+      "sha256": "6c7ecf2abcdd6a943c0026dc676868e937228df03101fc049afa808e471e083b",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/walk-1.png",
+      "bytes": 1169,
+      "sha256": "6be1b3eeb8cb5facc0bc1f0a188288d4030c68505542ac074e68aa61366cb353",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/walk-3.png",
+      "bytes": 1338,
+      "sha256": "4d92a4fe4feadf29c6b4d39558659f2a4f4946fbac75e5d235df99b63923eb25",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/action-0.png",
+      "bytes": 1179,
+      "sha256": "764b6dd82f334ec31ec674a548d538b4866afc1f2b33c8c51e19bf8e730fc613",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/walk-4.png",
+      "bytes": 1179,
+      "sha256": "764b6dd82f334ec31ec674a548d538b4866afc1f2b33c8c51e19bf8e730fc613",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/walk-mid-3.png",
+      "bytes": 1314,
+      "sha256": "9a56f6d8a262a477421dafd1468e1c09f90f4f9107884cd9af8cddbf0c25e607",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/run-3.png",
+      "bytes": 1284,
+      "sha256": "f3ab2ce25fde4ea1d6cc31c04df51914a8798ac774fd49898859158d9e97158e",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/run-mid-1.png",
+      "bytes": 1308,
+      "sha256": "896e0eecf57e5f15deef8d64e01f49f2f1395d34a81d2362ea93477d1fb1a150",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/walk-mid-1.png",
+      "bytes": 1183,
+      "sha256": "a0d87a8aa3f2a282b55130c7891d72cdb5d789cd10d083739a92c6fa3fa69967",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/run-mid-3.png",
+      "bytes": 1271,
+      "sha256": "6c7ecf2abcdd6a943c0026dc676868e937228df03101fc049afa808e471e083b",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/README.txt",
+      "bytes": 308,
+      "sha256": "18da9f7e9e70d2ff6437dce46a5c5f7912e9291a2320fcda8baa80eda821652a",
+      "status": 200,
+      "content_type": "text/plain"
+    },
+    {
+      "path": "/examples/anime/walk-0.png",
+      "bytes": 1179,
+      "sha256": "764b6dd82f334ec31ec674a548d538b4866afc1f2b33c8c51e19bf8e730fc613",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/action-mid-0.png",
+      "bytes": 1361,
+      "sha256": "62732789118467c995b570af339946330c87e215f6216347612a2521ec0a5dc4",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/run-2.png",
+      "bytes": 1179,
+      "sha256": "764b6dd82f334ec31ec674a548d538b4866afc1f2b33c8c51e19bf8e730fc613",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/action-2.png",
+      "bytes": 1179,
+      "sha256": "764b6dd82f334ec31ec674a548d538b4866afc1f2b33c8c51e19bf8e730fc613",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/action-mid-3.png",
+      "bytes": 1273,
+      "sha256": "a41c9f3280ba0d2548c1957f7b84ceb7b59f0321e0cd6bf626a61b91662e1f0a",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/run-1.png",
+      "bytes": 1348,
+      "sha256": "4072a34c6a91216648889d7d36589835fc55fa6b61213c5455983781f1a1ec6b",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/action-4.png",
+      "bytes": 1179,
+      "sha256": "764b6dd82f334ec31ec674a548d538b4866afc1f2b33c8c51e19bf8e730fc613",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/walk-mid-2.png",
+      "bytes": 1314,
+      "sha256": "9a56f6d8a262a477421dafd1468e1c09f90f4f9107884cd9af8cddbf0c25e607",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/run-4.png",
+      "bytes": 1179,
+      "sha256": "764b6dd82f334ec31ec674a548d538b4866afc1f2b33c8c51e19bf8e730fc613",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/action-3.png",
+      "bytes": 1180,
+      "sha256": "15cf313ffeef14fc76f5c489208ad9c0b0c675ff2fad226349f8e5f94b62c094",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/walk-mid-0.png",
+      "bytes": 1183,
+      "sha256": "a0d87a8aa3f2a282b55130c7891d72cdb5d789cd10d083739a92c6fa3fa69967",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/action-mid-2.png",
+      "bytes": 1273,
+      "sha256": "a41c9f3280ba0d2548c1957f7b84ceb7b59f0321e0cd6bf626a61b91662e1f0a",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/run-mid-0.png",
+      "bytes": 1308,
+      "sha256": "896e0eecf57e5f15deef8d64e01f49f2f1395d34a81d2362ea93477d1fb1a150",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/action-1.png",
+      "bytes": 1304,
+      "sha256": "ad64b2ed6fd9fdb82d66c5b1c3b0b36c68ee0eb6f67561d744162f1df4a39521",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/anime/run-0.png",
+      "bytes": 1179,
+      "sha256": "764b6dd82f334ec31ec674a548d538b4866afc1f2b33c8c51e19bf8e730fc613",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/pose/b.png",
+      "bytes": 533,
+      "sha256": "eea235bee2f2c29c0755bd36a49c911a32578315d8ee895e2ac2a803a3997177",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/pose/mid.png",
+      "bytes": 583,
+      "sha256": "ef5bb8a6e7fe28da8aa81b3c88b61532597de6306f8ee9c70a8c521460867fb2",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/examples/pose/a.png",
+      "bytes": 598,
+      "sha256": "1675bf683684997ac50341ba1951bfd057843f7f115be232b982702cc66107ee",
+      "status": 200,
+      "content_type": "image/png"
+    },
+    {
+      "path": "/_app/immutable/workers/interpolation.worker-CtCLnmMC.js",
+      "bytes": 18903,
+      "sha256": "6e3f0f6becfa807df6e688c8ba7163270f930ef0b2a1d21eba773599b54337a7",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/assets/4.BKz9K1mX.css",
+      "bytes": 1430,
+      "sha256": "57bfbe7f276869604ae591a42e287cf5731928e7813ec1a669c3e04acc5a88c1",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/2.DtZ7vvWh.css",
+      "bytes": 8153,
+      "sha256": "dd9ef2093f8705e70ea7adb1b53640a5d462a882445e23a6eecb174b7466ae58",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/0.BGXACJIL.css",
+      "bytes": 15943,
+      "sha256": "3d2ab6674906fed4ac1950a658cd78f49daeab307579db6942fd46bf81c05fb5",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/3.Bo93j0pe.css",
+      "bytes": 89121,
+      "sha256": "fc9a68540957e54befd7681f373cfc9fea9e2f61c4b8bf4a15fabb040eb0dc15",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/5.CIT8G97_.css",
+      "bytes": 1816,
+      "sha256": "e958cce84f1c86ffaca3e329350e3ffa9e538fb04e289670093050f733a415db",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/DirectorStudio.CyWxz_j7.css",
+      "bytes": 3907,
+      "sha256": "cfae0e816c8980c191eb80350dd073f24b95b813ee3fd1ca8a8cd9ae02428ed1",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/CharacterStudio.BusxKMnA.css",
+      "bytes": 2112,
+      "sha256": "a2b2c493b6ea46f5dc940f0f974abb32be7919b7e45f5fd26bdc95710f212537",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/ProStudio.Br9ooM_i.css",
+      "bytes": 2205,
+      "sha256": "b8374d67aeaa0eee39ff7a865e3b45ef5615a2bec525930ce80afabe9e9accca",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/1.Dpxe-GUM.css",
+      "bytes": 639,
+      "sha256": "3733933bbdd4dddcae908fa3d2724cf3487c86a3a80fce24f15ce240511e21f0",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/EpisodeStudio.DZIn1ebs.css",
+      "bytes": 2028,
+      "sha256": "a2d377db7048ebc60b2e0663308cfaac451800308883fd739db7e60200518f8c",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/assets/6.W3JJp9pj.css",
+      "bytes": 1561,
+      "sha256": "5bd8a2a4c98dc562126ae99d2661cba3175a7fb5b6a838a0b0e4f33037f12f6d",
+      "status": 200,
+      "content_type": "text/css"
+    },
+    {
+      "path": "/_app/immutable/entry/start.DOV9RJWZ.js",
+      "bytes": 118,
+      "sha256": "a941c99cf2f43d53f483cc5d7077aaf85e66c7cc748f5d91f3b9330a464bd2da",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/entry/app.CUv7_Dku.js",
+      "bytes": 6315,
+      "sha256": "b36e4508eb673496fc27267e300e53174ad31d936b2c872514f76deecbe89b39",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/B72Q12ZW.js",
+      "bytes": 22944,
+      "sha256": "1b76e3d7c06293434a6a159bf5444ae6f8cfa66e91941eddbeaae9d788017f25",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/C60Llo1N.js",
+      "bytes": 6536,
+      "sha256": "c7300cecadcda479b0f41bd4bea97acde72484838bc67b3620d6a6a18fb71439",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/DjFs1mly.js",
+      "bytes": 549163,
+      "sha256": "bf9fc105c07ad3c8564605b33da740602e18b4496cf9d730ac18e6afecad30b0",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/wbPk3Yxo.js",
+      "bytes": 1368,
+      "sha256": "5de7f8b5c08f95a02035798b4130a56f17ae31392b8ec5f959da12e29ac3d045",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/CCycx6f-.js",
+      "bytes": 16210,
+      "sha256": "fd49f2ead0429ee42194aa4669951d1cc2cfb512823f2efaee501b87966d53c7",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/sIwCvnl0.js",
+      "bytes": 61419,
+      "sha256": "69f57b4e2781b44a4cbc2f498d82c2fd1a46a532d9056cf53af1e737674247f3",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/Cb_61gkP.js",
+      "bytes": 25462,
+      "sha256": "496588dfdb29c98d806edbcf7ad0cf7541bc9f016ce55692da7aff7c3e6e7389",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/BKmgzGCO.js",
+      "bytes": 19499,
+      "sha256": "5cca12ecdbc3198a9416011a1336375b9067eb9f5a389818135b01b303883432",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/BVjOSDM1.js",
+      "bytes": 5063,
+      "sha256": "e9096cf679c1d0500055c8a76e815290be9e41998fb3c1c5f96faab295985736",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/CZz9ktsz.js",
+      "bytes": 720,
+      "sha256": "b68676c5091cdafdb80d2e49cbd241a4fb252701d077db225687219b9988a45e",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/Dsjuuvqo.js",
+      "bytes": 39,
+      "sha256": "2c0e05d70a043ece8401907173039cb2a32b8ee44948f8ed6b59b3cac3ec088f",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/gQc5Wpxz.js",
+      "bytes": 4519,
+      "sha256": "a217bf83793bd193b2a3aa8131a7a764d1e52dfa63fe42634b0fda71c7f43386",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/DkAyNjbO.js",
+      "bytes": 9583,
+      "sha256": "5019e8a53751b7d0459b42bd900beea10328da358a36ff7e2968c6d6b73233f3",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/CBTEj-12.js",
+      "bytes": 1457,
+      "sha256": "ff856793c6e012b3efd4bb4c5762879b09477a202b792361d8bb248925038b2d",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/xPUETp97.js",
+      "bytes": 12749,
+      "sha256": "4b67f16582a1c77fe07be577c2a0e4d482f55011d6b15f63e111b5058b774c50",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/CppiE4Z6.js",
+      "bytes": 2086,
+      "sha256": "47c63a31f13c6f73014c01a435ca1f6b7360354cb54f51777082500bd7399b53",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/C1OtmSfv.js",
+      "bytes": 2557,
+      "sha256": "79f257be1fc5dd61a699caf43d9fe18afd4da783ee8ed030f8fb0375ed112570",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/BuEhHK9q.js",
+      "bytes": 950,
+      "sha256": "f7892c940c3c54cd05b2196d3510d8f62e8b430c32b3e1cc11c5dfc4a8efa4b5",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/Daw9Ne-d.js",
+      "bytes": 22801,
+      "sha256": "426ac3258e1505bccfe3988c7bc2b3f496e8db15904c4ad2f95cec2127a1741f",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/Dse1QE5q.js",
+      "bytes": 730,
+      "sha256": "f44b2f1db7df4cb9351ff80e22701f0f6156cef52eb315427c1fe518869c5cc9",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/eD-OnR9x.js",
+      "bytes": 725149,
+      "sha256": "469d43f5a93656f2f0b4877f055be419570a0ba6f5faedba7887225bb8829728",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/CpXiXx76.js",
+      "bytes": 31599,
+      "sha256": "521990ce88e17e5ab049a699c557efd81a9763c802fa3625672a0d61f495d846",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/Rcu52S29.js",
+      "bytes": 1248,
+      "sha256": "8dc06477c47d2c0e5b70a5196e14e0a4d96bd3e4db8d0c00ff65b631082065c6",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/DGhntMpX.js",
+      "bytes": 1007,
+      "sha256": "20261c1a6aee9eb46f29a9a7a835fa3adaf839f1b10a6c1dd72bf56b9dcdf176",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/mzzzXzJM.js",
+      "bytes": 243407,
+      "sha256": "caf42e23859f8b44696824340787affd36f9b84ddc38540c3ab69b0e83b7dbe2",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/BLJ4kY3A.js",
+      "bytes": 212171,
+      "sha256": "54fa895b6e0c7f6bbf9678e6f6ac09012ba6920cab34654ad951547ee1ad013e",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/und1eWNs.js",
+      "bytes": 29403,
+      "sha256": "3c0978a0770d0d74a4eb1846da70ad2d763d3831bc95826e998f0193d6af129e",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/BEy38Pol.js",
+      "bytes": 176,
+      "sha256": "b790fb0671a1d0aabc442f78c379614b3de6136bc34d934471a4923606df16f6",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/chunks/cV6jF-6S.js",
+      "bytes": 2842,
+      "sha256": "4fcf9d41e586e91ff423d7c6e192c67beac7b89d3c9abeb09c58d142e7ef7d1f",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/nodes/0.B-d_wF0u.js",
+      "bytes": 1994,
+      "sha256": "0f9fd175060f46fda2638d5ffad3669f7ed169f4c607e929414da4d5f888831a",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/nodes/2.tgAfVivV.js",
+      "bytes": 10041,
+      "sha256": "67a1b2c98b1afe518bb15918089c9b75f09ddf826fbf045f17ea37e7173c408f",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/nodes/6.CSWTG9i0.js",
+      "bytes": 4089,
+      "sha256": "3eb2762c164abb115e642d93d4482f47bb4dd048da5b5bbb78788d796b564d18",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/nodes/1.D89IYPe5.js",
+      "bytes": 1003,
+      "sha256": "979b563915b9a80289e90093703595611216d4b08b52f7b7f3305c692cba68ff",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/nodes/5.BnqEQttb.js",
+      "bytes": 4843,
+      "sha256": "ae87fa6f75c6a5eaff71a149fbd3763c108524cf40bb237b4972bec709bb6bd0",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/nodes/3.DMdXPHuI.js",
+      "bytes": 90,
+      "sha256": "c007ed3951fb5b00c7c54ab06d15cbfe1c818acf5044123b8ba43ac5bf8af327",
+      "status": 200,
+      "content_type": "text/javascript"
+    },
+    {
+      "path": "/_app/immutable/nodes/4.D3-lm99V.js",
+      "bytes": 2611,
+      "sha256": "18c123a386fc643f371fc2dcac21fcf09cffb1675bba459b1cfabba7bc69b66f",
+      "status": 200,
+      "content_type": "text/javascript"
+    }
+  ],
+  "hosted_studio": "PASS actual anonymous demo generation/playback and recording/analysis controls in Chromium",
+  "hosted_player": "PASS full-file AAC/PCM playback with measured nonzero sound and changing frames in Chromium",
+  "http_range_workaround": "full-file fetch to Blob player; Range responses remain HTTP 200",
+  "browser_tls": {
+    "initial": "NSS database write access blocked by shell sandbox; ERR_CERT_AUTHORITY_INVALID",
+    "rerun": "PASS with normal access to existing /home/agent/.pki/nssdb",
+    "verification_disabled": false,
+    "new_trust_anchor_added": false
+  }
+}

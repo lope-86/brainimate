@@ -104,3 +104,5 @@ describe('project files', () => {
     expect(projectFileName('a', '.png')).toBe('a.png');
   });
 });
+
+it('rejects an oversized project before allocating its file bytes',async()=>{let read=false;const file={size:97*1024*1024,arrayBuffer:async()=>{read=true;return new ArrayBuffer(0);}} as Blob;await expect(parse(file)).rejects.toThrow(/96 MiB/);expect(read).toBe(false);});

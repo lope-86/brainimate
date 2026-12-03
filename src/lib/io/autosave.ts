@@ -5,7 +5,7 @@ import { docVersion, editor } from '$lib/editor/editor';
 import { addToast, dirty } from '$lib/stores/app';
 import { preferences } from '$lib/stores/preferences';
 import { db } from './db';
-import { serialize } from './project';
+import { serialize,serializeAsync } from './project';
 import type { Doc } from '$lib/core/types';
 
 // a copy of the document kept in the browser in case the tab goes away before a save
@@ -24,7 +24,7 @@ const LEGACY_KEYS = Array.from({ length: SLOTS }, (_, i) => `autosave-${i}`);
 
 // each tab/document owns a revision range; wall-clock timestamps never decide what a save removes
 interface RecoverySession { id: string; saved: number; restored?: Snapshot }
-export interface RecoveryPoint { session: RecoverySession; revision: number }
+export interface RecoveryPoint { session: RecoverySession; revision: number; requested?:number }
 let session: RecoverySession = { id: newId(24), saved: -1 };
 export const autosaveOffer = writable<Snapshot | null>(null);
 export interface RecoveryStatus { state:'idle'|'pending'|'saving'|'ready'|'error'|'disabled'|'unavailable'; message:string; revision?:number; time?:number }
@@ -42,7 +42,7 @@ export function beginRecoverySession(restored?: Snapshot) {
 }
 
 export function recoveryPoint(): RecoveryPoint {
-  return { session, revision: read(docVersion) };
+  return { session, revision: read(docVersion),requested:Date.now() };
 }
 
 function valid(value: unknown): value is Snapshot {
@@ -77,14 +77,14 @@ async function storeSnapshot(doc:Doc,point:RecoveryPoint,blob:Blob):Promise<Snap
   if(!db()){status(point,'unavailable','Browser recovery is unavailable. Download a project copy.');return null;}
   status(point,'saving','Writing a browser copy of committed edits…');
   if(point.session===session)lastAttempt=Date.now();
-  const snap: Snapshot = { time: Date.now(), name: doc.name, blob,
+  const snap: Snapshot = { time: point.requested??Date.now(), name: doc.name, blob,
     id: `${point.session.id}:${point.revision}`, session: point.session.id, revision: point.revision };
   let stored=false;
   try { await changeRecovery((list) => {
     // an earlier snapshot request may reach IDB after its save has already completed
     if (point.revision <= point.session.saved || list.some((old) => old.session === snap.session && (old.revision ?? -1) > point.revision)) return list;
     stored=true;
-    return [snap, ...list.filter((old) => old.id !== snap.id)].sort((a,b)=>b.time-a.time).slice(0, SLOTS);
+    return boundedRecovery([snap, ...list.filter((old) => old.id !== snap.id)]);
   }); } catch(error){status(point,'error','Browser copy failed. Download your project to keep a copy.');throw error;}
   warned = false;
   if(stored){
@@ -107,7 +107,21 @@ export function checkpointBeforeSave(doc:Doc,point:RecoveryPoint,blob:Blob):Prom
 }
 export function checkpointCommitted():Promise<Snapshot|null>{
   if(!read(preferences).general.autosave){status(recoveryPoint(),'disabled','Automatic browser recovery is off. Previews are transient; download your project.');return Promise.resolve(null);}
-  return takeSnapshot(true).catch(()=>{recoveryFailed();return null;});
+  const point=recoveryPoint(),doc=editor.doc;return queueCommitted(doc,point).catch(()=>{recoveryFailed();return null;});
+}
+export function boundedRecovery(list:Snapshot[],budget=96*1024*1024):Snapshot[]{
+ const sorted=[...list].sort((a,b)=>b.time-a.time),latest:Snapshot[]=[],older:Snapshot[]=[],sessions=new Set<string>();
+ for(const snap of sorted){const key=snap.session??snap.id??`legacy:${snap.time}`;if(sessions.has(key))older.push(snap);else{sessions.add(key);latest.push(snap);}}
+ const protectedCopies=latest.slice(0,SLOTS);let bytes=protectedCopies.reduce((n,s)=>n+s.blob.size,0);if(bytes>budget)throw new Error('Browser recovery budget is full. Existing copies are retained; download your project.');
+ for(const snap of older)if(protectedCopies.length<SLOTS&&bytes+snap.blob.size<=budget){protectedCopies.push(snap);bytes+=snap.blob.size;}return protectedCopies.sort((a,b)=>b.time-a.time);
+}
+interface QueuedCheckpoint {doc:Doc;point:RecoveryPoint;resolve:((s:Snapshot|null)=>void)[];reject:((e:unknown)=>void)[]}
+const committedQueues=new Map<string,{active:boolean;next:QueuedCheckpoint|null}>();
+function queueCommitted(doc:Doc,point:RecoveryPoint):Promise<Snapshot|null>{
+ let queue=committedQueues.get(point.session.id);if(!queue){queue={active:false,next:null};committedQueues.set(point.session.id,queue);}const q=queue;
+ const promise=new Promise<Snapshot|null>((resolve,reject)=>{if(q.next){q.next.doc=doc;q.next.point=point;q.next.resolve.push(resolve);q.next.reject.push(reject);}else q.next={doc,point,resolve:[resolve],reject:[reject]};});
+ if(!q.active){q.active=true;queueMicrotask(()=>{void(async()=>{while(q.next){const next=q.next;q.next=null;try{const blob=await serializeAsync(next.doc),snap=await storeSnapshot(next.doc,next.point,blob);next.resolve.forEach(r=>r(snap));}catch(error){status(next.point,'error','Browser copy failed. Download your project to keep a copy.');next.reject.forEach(r=>r(error));}}q.active=false;committedQueues.delete(point.session.id);})();});}
+ return promise;
 }
 
 function recoveryFailed() {
@@ -127,7 +141,7 @@ function schedule() {
     status(point,'pending','New committed edits are waiting for a browser copy.');
     if(timer)return;
     // Leading checkpoint, then bounded periodic writes; continuous edits cannot defer it forever.
-    timer=setTimeout(()=>{timer=null;if(!read(preferences).general.autosave)return;const s=read(recoveryStatus);if(s.state==='ready'&&s.revision===read(docVersion))return;lastAttempt=Date.now();void takeSnapshot().catch(recoveryFailed);},Math.max(0,Math.max(1,g.autosaveDelay)*1000-(Date.now()-lastAttempt)));
+    timer=setTimeout(()=>{timer=null;if(!read(preferences).general.autosave)return;const s=read(recoveryStatus);if(s.state==='ready'&&s.revision===read(docVersion))return;lastAttempt=Date.now();void checkpointCommitted().catch(recoveryFailed);},Math.max(0,Math.max(1,g.autosaveDelay)*1000-(Date.now()-lastAttempt)));
   });
 }
 

@@ -1,0 +1,46 @@
+
+> brainimate@1.0.0 check /workspace/brainimate
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /workspace/brainimate
+Getting Svelte diagnostics...
+
+/workspace/brainimate/src/lib/io/video.ts:96:20
+Error: Type '{}' is not assignable to type 'BlobPart'. 
+  if (!('buffer' in target)||!target.buffer) throw new Error('The video came out empty');
+  return new Blob([target.buffer], { type: format.mimeType });
+}
+
+/workspace/brainimate/src/lib/episode/playback.ts:4:114
+Error: 'stamp.contextTime' is possibly 'undefined'. 
+import {currentEpisode,episodeLength} from './model';
+export function audibleContextTime(ctx:AudioContext,now:number){const stamp=ctx.getOutputTimestamp?.();if(stamp&&stamp.contextTime>0&&stamp.performanceTime>0&&now-stamp.performanceTime<1000)return Math.min(ctx.currentTime,stamp.contextTime+Math.max(0,now-stamp.performanceTime)/1000);return Math.max(0,ctx.currentTime-(ctx.outputLatency??0));}
+export class EpisodePlayback {
+
+/workspace/brainimate/src/lib/episode/playback.ts:4:135
+Error: 'stamp.performanceTime' is possibly 'undefined'. 
+import {currentEpisode,episodeLength} from './model';
+export function audibleContextTime(ctx:AudioContext,now:number){const stamp=ctx.getOutputTimestamp?.();if(stamp&&stamp.contextTime>0&&stamp.performanceTime>0&&now-stamp.performanceTime<1000)return Math.min(ctx.currentTime,stamp.contextTime+Math.max(0,now-stamp.performanceTime)/1000);return Math.max(0,ctx.currentTime-(ctx.outputLatency??0));}
+export class EpisodePlayback {
+
+/workspace/brainimate/src/lib/episode/playback.ts:4:164
+Error: 'stamp.performanceTime' is possibly 'undefined'. 
+import {currentEpisode,episodeLength} from './model';
+export function audibleContextTime(ctx:AudioContext,now:number){const stamp=ctx.getOutputTimestamp?.();if(stamp&&stamp.contextTime>0&&stamp.performanceTime>0&&now-stamp.performanceTime<1000)return Math.min(ctx.currentTime,stamp.contextTime+Math.max(0,now-stamp.performanceTime)/1000);return Math.max(0,ctx.currentTime-(ctx.outputLatency??0));}
+export class EpisodePlayback {
+
+/workspace/brainimate/src/lib/episode/playback.ts:4:223
+Error: 'stamp.contextTime' is possibly 'undefined'. 
+import {currentEpisode,episodeLength} from './model';
+export function audibleContextTime(ctx:AudioContext,now:number){const stamp=ctx.getOutputTimestamp?.();if(stamp&&stamp.contextTime>0&&stamp.performanceTime>0&&now-stamp.performanceTime<1000)return Math.min(ctx.currentTime,stamp.contextTime+Math.max(0,now-stamp.performanceTime)/1000);return Math.max(0,ctx.currentTime-(ctx.outputLatency??0));}
+export class EpisodePlayback {
+
+/workspace/brainimate/src/lib/episode/playback.ts:4:256
+Error: 'stamp.performanceTime' is possibly 'undefined'. 
+import {currentEpisode,episodeLength} from './model';
+export function audibleContextTime(ctx:AudioContext,now:number){const stamp=ctx.getOutputTimestamp?.();if(stamp&&stamp.contextTime>0&&stamp.performanceTime>0&&now-stamp.performanceTime<1000)return Math.min(ctx.currentTime,stamp.contextTime+Math.max(0,now-stamp.performanceTime)/1000);return Math.max(0,ctx.currentTime-(ctx.outputLatency??0));}
+export class EpisodePlayback {
+
+====================================
+svelte-check found 6 errors and 0 warnings in 2 files
+ ELIFECYCLE  Command failed with exit code 1.

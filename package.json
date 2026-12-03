@@ -20,7 +20,8 @@
     "package:characters": "node scripts/iphone-build.js --phase-4a",
     "package:pro": "node scripts/iphone-build.js --phase-4a-pro",
     "package:director": "node scripts/iphone-build.js --phase-4b",
-    "package:episode": "node scripts/iphone-build.js --phase-4c"
+    "package:episode": "node scripts/iphone-build.js --phase-4c",
+    "package:reliability": "node scripts/iphone-build.js --phase-4d"
   },
   "engines": {
     "node": ">=20"

@@ -1,3 +1,4 @@
+import {releaseImagesExcept} from '$lib/render/renderer';
 import { get, writable } from 'svelte/store';
 import { produceWithPatches, type Patch } from 'immer';
 import type { Bone, Doc, GroupItem, Item, Layer, Mat } from '$lib/core/types';
@@ -147,6 +148,7 @@ class Editor {
 
   // a document from a file or an autosave takes over, there is nothing to undo back into
   loadDoc(doc: Doc) {
+    releaseImagesExcept(new Set());
     if (doc.layers.length === 0) doc.layers.push(makeLayer('Layer 1', LAYER_COLORS[0]));
     this.doc = doc;
     this.setStack([]);
