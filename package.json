@@ -21,7 +21,8 @@
     "package:pro": "node scripts/iphone-build.js --phase-4a-pro",
     "package:director": "node scripts/iphone-build.js --phase-4b",
     "package:episode": "node scripts/iphone-build.js --phase-4c",
-    "package:reliability": "node scripts/iphone-build.js --phase-4d"
+    "package:reliability": "node scripts/iphone-build.js --phase-4d",
+    "package:automation": "node scripts/iphone-build.js --phase-5"
   },
   "engines": {
     "node": ">=20"

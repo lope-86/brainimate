@@ -1,0 +1,82 @@
+{
+  "native": {
+    "video": "h264",
+    "audio": "pcm_s16le",
+    "frames": 1008,
+    "seconds": "42.000000",
+    "size": 6542618,
+    "sha256": "0ac86de3a46aa819c439bb6b76966735683017b50d91011b0004d82e6557b4dc",
+    "all_frames_and_sound_decode": true,
+    "rms": 0.056318558752536774,
+    "speech_and_impact_lags_seconds": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "within_one_24fps_frame": true
+  },
+  "aac_compatibility": {
+    "video": "h264",
+    "audio": "aac",
+    "frames": 1008,
+    "seconds": "42.000000",
+    "size": 4957294,
+    "sha256": "67b80e3e5543462e8f63f1f4020afcb140f632a80c5eb6673edc5bf1de8f2b84",
+    "all_frames_and_sound_decode": true,
+    "rms": 0.05621171370148659,
+    "speech_and_impact_lags_seconds": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "within_one_24fps_frame": true
+  },
+  "webm": {
+    "video": "vp9",
+    "audio": "opus",
+    "frames": 1008,
+    "seconds": "42.020000",
+    "size": 4338673,
+    "sha256": "970bea6260e9c9b4c8c625e1fa1d3269eb443064c6d3bd287a3a7dd90fb49740",
+    "all_frames_and_sound_decode": true,
+    "rms": 0.05627766251564026,
+    "speech_and_impact_lags_seconds": [
+      0.00325,
+      0.00325,
+      0.00325,
+      0.00325,
+      0.00325,
+      0.00325,
+      0.00325,
+      0.00325,
+      0.00325
+    ],
+    "within_one_24fps_frame": true
+  },
+  "native_preservation": {
+    "full_approved_action_scene_exact_match": true,
+    "bones": 38,
+    "pose_keys": 288,
+    "scenes": 7,
+    "spoken_lines": 7,
+    "source_templates": 1,
+    "motion_seconds": {
+      "approved_action": 6,
+      "walk": 4,
+      "jump": 2
+    },
+    "other_time": "dialogue/camera holds; no new general AI acting"
+  }
+}

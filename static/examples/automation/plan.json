@@ -1,0 +1,162 @@
+{
+  "protocol": "brainimate.automation.v1",
+  "title": "Lantern Watch",
+  "script": "# Original brainIMATE script. The local prototype uses explicit scene directions.\nTITLE: Lantern Watch\nSCENE: The last watch\nDURATION: 6\nMOTION: hold\nCAMERA: wide\nAKI: The lamps will go dark at dawn.\nSCENE: Along the wall\nDURATION: 6\nMOTION: walk\nMOTION DURATION: 4\nACTOR: Aki\nCAMERA: track\nAKI: I will check the far wall.\nSCENE: A quiet signal\nDURATION: 6\nMOTION: hold\nCAMERA: close\nREN: Wait. Listen to the wind.\nSCENE: One practice round\nDURATION: 6\nMOTION: source\nCAMERA: source\nREN: One practice round. Stay ready.\nSCENE: Reach for the light\nDURATION: 6\nMOTION: jump\nMOTION DURATION: 2\nACTOR: Aki\nCAMERA: medium\nAKI: I can reach the lantern.\nSCENE: Find your balance\nDURATION: 6\nMOTION: hold\nCAMERA: medium\nREN: Easy. Keep your feet beneath you.\nSCENE: Until dawn\nDURATION: 6\nMOTION: hold\nCAMERA: wide\nAKI: Then we keep watch together.\n",
+  "fps": 24,
+  "fitDialogue": true,
+  "cast": [
+    {
+      "source": "lkfc4h55aj",
+      "rig": "akkjoko920",
+      "name": "Aki"
+    },
+    {
+      "source": "lkfc4h55aj",
+      "rig": "75ik2dcjxq",
+      "name": "Ren"
+    },
+    {
+      "source": "0slbge1nh1",
+      "rig": "akkjoko920",
+      "name": "Aki"
+    },
+    {
+      "source": "0slbge1nh1",
+      "rig": "75ik2dcjxq",
+      "name": "Ren"
+    },
+    {
+      "source": "lmkduxxmup",
+      "rig": "akkjoko920",
+      "name": "Aki"
+    },
+    {
+      "source": "lmkduxxmup",
+      "rig": "75ik2dcjxq",
+      "name": "Ren"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "5gl00hw1wi",
+      "name": "The last watch",
+      "source": "0slbge1nh1",
+      "seconds": 6,
+      "motion": "hold",
+      "actor": "",
+      "camera": "wide",
+      "transition": "move",
+      "lines": [
+        {
+          "id": "m29fjjg4jj",
+          "speaker": "Aki",
+          "text": "The lamps will go dark at dawn."
+        }
+      ]
+    },
+    {
+      "id": "k1j4ssgb4r",
+      "name": "Along the wall",
+      "source": "0slbge1nh1",
+      "seconds": 6,
+      "motion": "walk",
+      "actor": "Aki",
+      "camera": "track",
+      "transition": "move",
+      "lines": [
+        {
+          "id": "9bsd5kydqr",
+          "speaker": "Aki",
+          "text": "I will check the far wall."
+        }
+      ],
+      "motionSeconds": 4
+    },
+    {
+      "id": "mp3e3m09l6",
+      "name": "A quiet signal",
+      "source": "0slbge1nh1",
+      "seconds": 6,
+      "motion": "hold",
+      "actor": "",
+      "camera": "close",
+      "transition": "move",
+      "lines": [
+        {
+          "id": "ujfubpgrwr",
+          "speaker": "Ren",
+          "text": "Wait. Listen to the wind."
+        }
+      ]
+    },
+    {
+      "id": "vxxfz7w81n",
+      "name": "One practice round",
+      "source": "0slbge1nh1",
+      "seconds": 6,
+      "motion": "source",
+      "actor": "",
+      "camera": "source",
+      "transition": "move",
+      "lines": [
+        {
+          "id": "xvplkqv0zw",
+          "speaker": "Ren",
+          "text": "One practice round. Stay ready."
+        }
+      ]
+    },
+    {
+      "id": "67nseuc6vu",
+      "name": "Reach for the light",
+      "source": "0slbge1nh1",
+      "seconds": 6,
+      "motion": "jump",
+      "actor": "Aki",
+      "camera": "medium",
+      "transition": "move",
+      "lines": [
+        {
+          "id": "x257i3praj",
+          "speaker": "Aki",
+          "text": "I can reach the lantern."
+        }
+      ],
+      "motionSeconds": 2
+    },
+    {
+      "id": "gaas6qcgaq",
+      "name": "Find your balance",
+      "source": "0slbge1nh1",
+      "seconds": 6,
+      "motion": "hold",
+      "actor": "",
+      "camera": "medium",
+      "transition": "move",
+      "lines": [
+        {
+          "id": "psn0zokcpz",
+          "speaker": "Ren",
+          "text": "Easy. Keep your feet beneath you."
+        }
+      ]
+    },
+    {
+      "id": "mzmur3sc61",
+      "name": "Until dawn",
+      "source": "0slbge1nh1",
+      "seconds": 6,
+      "motion": "hold",
+      "actor": "",
+      "camera": "wide",
+      "transition": "move",
+      "lines": [
+        {
+          "id": "not9kin8nr",
+          "speaker": "Aki",
+          "text": "Then we keep watch together."
+        }
+      ]
+    }
+  ]
+}

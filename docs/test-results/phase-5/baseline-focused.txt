@@ -1,0 +1,13 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/episode src/lib/director/workflow.test.ts src/lib/io/project.test.ts src/lib/io/autosave.test.ts
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+
+ Test Files  11 passed (11)
+      Tests  57 passed (57)
+   Start at  03:31:51
+   Duration  8.43s (transform 1.52s, setup 0ms, import 4.11s, tests 2.23s, environment 6ms)
+

@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync, zip, type Zippable } from 'fflate';
 import type { Asset, Doc } from '$lib/core/types';
+import {validateRecord} from '$lib/automation/model';
 import { pruneAssets } from '$lib/core/assets';
 import { migrateDoc } from '$lib/core/migrate';
 import { sanitizeDirectorTrack } from '$lib/director/camera';
@@ -144,6 +145,7 @@ function toDoc(raw: Record<string, unknown>): Parsed {
   }
   const migrated = migrateDoc(doc);
   if (migrated.episode !== undefined) migrated.episode = sanitizeEpisode(migrated.episode, migrated);
+  if (migrated.automation !== undefined) migrated.automation = validateRecord(migrated.automation,migrated);
   if (migrated.director !== undefined) {
     const director = sanitizeDirectorTrack(migrated.director, migrated);
     if (director) migrated.director = director;

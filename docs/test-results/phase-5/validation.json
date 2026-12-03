@@ -1,0 +1,30 @@
+{
+  "baseline": {
+    "focusedTests": 57,
+    "files": 11,
+    "check": "0 errors/0 warnings",
+    "build": "PASS",
+    "approved4dTests": 690,
+    "approved4dFiles": 103
+  },
+  "final": {
+    "tests": 702,
+    "files": 106,
+    "check": "0 errors/0 warnings",
+    "build": "PASS",
+    "browserSuites": 24,
+    "allBrowserExitZero": true,
+    "newAutomationWorkflow": "actual original script \u2192 7 cards/42s/7 recordings; review/history/cancel/ZIP/recompile and MP4+sound",
+    "videoPlayer": "actual AAC/PCM decoded sound and changing source-action frames"
+  },
+  "dependenciesAdded": 0,
+  "modelsInstalled": 0,
+  "dependencySetsAndLockfileUnchanged": true,
+  "motionRigDirectorDrawSourceUnchanged": true,
+  "runtimePackagesAudited": 17,
+  "fontsVerified": 19,
+  "bundledExampleBytes": 38612732,
+  "inheritedServiceWorker": "precaches examples; initial cache/download footprint needs Phase 6 mobile/network validation",
+  "physicalIphoneIpad": "DEFERRED until Phase 6",
+  "stop": "Phase 5 prototype review; owner approval before Phase 6"
+}

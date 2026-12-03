@@ -120,6 +120,7 @@
       <button class="btn" disabled={busy} onclick={()=>dialog.set({kind:'pro-studio'})}>Pro Mode…</button>
       <button class="btn" disabled={busy} onclick={()=>dialog.set({kind:'director-studio'})}>Director Mode…</button>
       <button class="btn" disabled={busy} onclick={()=>dialog.set({kind:'episode-studio'})}>Episode studio…</button>
+      <button class="btn" disabled={busy} onclick={()=>dialog.set({kind:'automation-studio'})}>Automation studio…</button>
       {#if busy}<button class="btn" onclick={() => controller?.abort()}>Cancel loading</button>{/if}
       <button class="btn" onclick={undo} disabled={!$historyState.canUndo || busy}>Undo</button>
       <button class="btn" onclick={redo} disabled={!$historyState.canRedo || busy}>Redo</button>

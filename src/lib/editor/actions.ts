@@ -169,6 +169,7 @@ function build(): Command[] {
     { id: 'file.interpolation', label: 'Local in-betweens prototype', group: 'File', keys: [], run: () => dialog.set({ kind: 'interpolation' }) },
     { id: 'pro.studio', label: 'Pro Mode · flexible animation', group: 'Animation', keys: [], run: () => dialog.set({kind:'pro-studio'}) },
     { id: 'director.studio', label: 'Director Mode · cinematic camera', group: 'Animation', keys: [], run: () => dialog.set({kind:'director-studio'}) },
+    { id: 'automation.studio', label: 'Automation studio · local script planning', group: 'Animation', keys: [], run: () => dialog.set({kind:'automation-studio'}) },
     { id: 'episode.studio', label: 'Episode studio · scenes and sound', group: 'Animation', keys: [], run: () => dialog.set({kind:'episode-studio'}) },
     { id: 'character.studio', label: 'Character studio', group: 'Animation', keys: [], run: () => dialog.set({kind:'character-studio'}) },
     { id: 'file.recovery', label: 'Browser recovery copies', group: 'File', keys: [], run: () => dialog.set({kind:'recovery'}) },

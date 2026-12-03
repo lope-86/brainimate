@@ -40,6 +40,7 @@ export type Dialog =
   | { kind: 'pro-studio' }
   | { kind: 'director-studio' }
   | { kind: 'episode-studio' }
+  | { kind: 'automation-studio' }
   | { kind: 'welcome' }
   | { kind: 'new-doc' }
   | { kind: 'doc-settings' }

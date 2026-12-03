@@ -1,0 +1,25 @@
+
+  VITE v6.4.4  ready in 1484 ms
+
+  ➜  Local:   http://localhost:3020/
+  ➜  Network: http://172.26.91.253:3020/
+  ➜  Network: http://172.31.11.94:3020/
+3:50:04 AM [vite] (client) page reload src/lib/automation/compiler.test.ts
+3:50:06 AM [vite] (client) page reload .svelte-kit/generated/client/nodes/0.js
+3:50:06 AM [vite] (client) page reload .svelte-kit/generated/client/nodes/1.js
+3:50:06 AM [vite] (client) page reload .svelte-kit/generated/client/nodes/3.js
+3:50:06 AM [vite] (client) page reload .svelte-kit/generated/client/app.js
+3:50:06 AM [vite] (client) page reload .svelte-kit/generated/client/matchers.js
+3:50:06 AM [vite] (ssr) page reload .svelte-kit/generated/shared/error-template.js
+3:50:06 AM [vite] (ssr) page reload .svelte-kit/generated/server/internal.js
+3:50:06 AM [vite] (client) page reload .svelte-kit/generated/root.js
+3:50:06 AM [vite] (ssr) page reload .svelte-kit/generated/root.js
+3:51:02 AM [vite] (client) page reload .svelte-kit/generated/client/nodes/0.js
+3:51:02 AM [vite] (client) page reload .svelte-kit/generated/client/nodes/1.js
+3:51:02 AM [vite] (client) page reload .svelte-kit/generated/client/nodes/3.js
+3:51:02 AM [vite] (client) page reload .svelte-kit/generated/client/app.js
+3:51:02 AM [vite] (client) page reload .svelte-kit/generated/client/matchers.js
+3:51:02 AM [vite] (ssr) page reload .svelte-kit/generated/shared/error-template.js
+3:51:02 AM [vite] (ssr) page reload .svelte-kit/generated/server/internal.js
+3:51:02 AM [vite] (client) page reload .svelte-kit/generated/root.js
+3:51:02 AM [vite] (ssr) page reload .svelte-kit/generated/root.js

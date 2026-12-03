@@ -1,0 +1,41 @@
+# Original brainIMATE script. The local prototype uses explicit scene directions.
+TITLE: Lantern Watch
+SCENE: The last watch
+DURATION: 6
+MOTION: hold
+CAMERA: wide
+AKI: The lamps will go dark at dawn.
+SCENE: Along the wall
+DURATION: 6
+MOTION: walk
+MOTION DURATION: 4
+ACTOR: Aki
+CAMERA: track
+AKI: I will check the far wall.
+SCENE: A quiet signal
+DURATION: 6
+MOTION: hold
+CAMERA: close
+REN: Wait. Listen to the wind.
+SCENE: One practice round
+DURATION: 6
+MOTION: source
+CAMERA: source
+REN: One practice round. Stay ready.
+SCENE: Reach for the light
+DURATION: 6
+MOTION: jump
+MOTION DURATION: 2
+ACTOR: Aki
+CAMERA: medium
+AKI: I can reach the lantern.
+SCENE: Find your balance
+DURATION: 6
+MOTION: hold
+CAMERA: medium
+REN: Easy. Keep your feet beneath you.
+SCENE: Until dawn
+DURATION: 6
+MOTION: hold
+CAMERA: wide
+AKI: Then we keep watch together.

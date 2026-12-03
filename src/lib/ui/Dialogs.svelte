@@ -61,6 +61,10 @@
       {#await import('./dialogs/DirectorStudio.svelte')}
         <Dialog title="Opening Director Mode" onclose={close}><p role="status">Loading local camera tools…</p></Dialog>
       {:then loaded}<loaded.default onclose={close}/>{:catch}<Dialog title="Director Mode could not open" onclose={close}><p role="alert">Camera tools could not load. Your project is retained.</p></Dialog>{/await}
+    {:else if $dialog.kind === 'automation-studio'}
+      {#await import('./dialogs/AutomationStudio.svelte')}
+        <Dialog title="Opening Automation studio" onclose={close}><p role="status">Loading local automation tools…</p></Dialog>
+      {:then loaded}<loaded.default onclose={close}/>{:catch}<Dialog title="Automation studio could not open" onclose={close}><p role="alert">Automation tools could not load. Your project is retained.</p></Dialog>{/await}
     {:else if $dialog.kind === 'episode-studio'}
       {#await import('./dialogs/EpisodeStudio.svelte')}
         <Dialog title="Opening Episode studio" onclose={close}><p role="status">Loading local scene and audio tools…</p></Dialog>
