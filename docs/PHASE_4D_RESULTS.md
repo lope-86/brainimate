@@ -139,3 +139,33 @@ was added. All processing/project data remains local, free and account-free.
 Stop at **Phase 4D software completion for review**. Consolidated physical acceptance
 and final release remain pending. **Phase 5 requires the owner's approval**; no AI
 model, automation implementation, main merge or release is authorized by this delivery.
+
+## Delivered review build
+
+- Application and tests: `3b91008d1c2fc70d5bc09919ea9757a434cff79c` on
+  `phase-4d-production-reliability`; later commits add delivery records only.
+  [Draft PR #11](https://github.com/lope-86/brainimate/pull/11) targets completed 4C.
+- [Separate login-free HTTPS studio](https://brainimate-phase-4d-reliability.gwolajuh863.chatgpt.site/editor).
+  Images → Episode studio → Preview synchronized dialogue demo.
+- [Full-file demonstration player and editable project](https://brainimate-phase-4d-reliability.gwolajuh863.chatgpt.site/examples/reliability/).
+  Press Load, then Play. Actual hosted AAC and browser-native PCM sound/changing
+  frames passed in Chromium. No account, login or payment is required.
+- Site version 1 /hosting commit `a4b336e130498fe9a187e0c0b11fd90210a93cf2`,
+  successful deployment `appgdep_6b10dc913c388191b87fbe648f888bec`.
+  **167 anonymous routes/assets** returned exact tested bytes, HTTP 200 without
+  credentials, cookies, redirects or authentication. Hosted studio generated and
+  played the dialogue example and displayed recording/automatic lip controls.
+  Previous 4C/4B/Pro preview editor bytes remain unchanged. Initial hosted Chromium
+  checks hit sandboxed access to the existing NSS certificate database; reruns
+  with normal database access passed, without disabling TLS or adding a CA.
+- Hosting still ignores byte-Range requests (200, not 206). The full-file Blob player
+  avoids this dependency, with load progress/cancel. Direct movie progressive
+  streaming/seeking on physical Safari remains unverified. Preview is public to
+  anyone with its URL; user artwork stays local to that origin.
+- Portable package: `artifacts/brainimate-phase-4d-iphone-test.zip` with SHA256
+  sidecar, every built file's checksums, original native/video/audio example,
+  speech/package/font/source notices and review documents. Exact readback is in
+  `docs/test-results/phase-4d/package-verification.json`. Ten older archives are
+  unchanged. Full review Git backups are retained in `/workspace/backups/`.
+- **STOP at Phase 4D software completion.** Physical acceptance is deferred. Ask the
+  owner before Phase 5; no new AI implementation, main merge or release is implied.

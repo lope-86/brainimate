@@ -1,0 +1,1 @@
+PASS anonymous hosted studio, four spoken sources, actual local demo generation/playback, recording/automatic lip-sync controls, MP4 audio options, mobile width, no sign-in or browser errors; physical Safari deferred

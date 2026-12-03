@@ -1,0 +1,1 @@
+PASS complete-file mobile player, actual AAC/PCM MP4 sound and changing action frames in Chromium; physical Safari deferred {"compatibility":{"duration":18,"rms":0.03967149279759764,"framesDiffer":true,"blobSource":true},"native":{"duration":18,"rms":0.03437420738828122,"framesDiffer":true,"blobSource":true}}
