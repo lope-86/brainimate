@@ -167,6 +167,7 @@ function build(): Command[] {
     { id: 'file.import-image', label: 'Import image', group: 'File', keys: [], run: () => openImport(IMAGE_ACCEPT) },
     { id: 'file.image-animation', label: 'Image sequence animation', group: 'File', keys: [], run: () => dialog.set({ kind: 'image-animation' }) },
     { id: 'file.interpolation', label: 'Local in-betweens prototype', group: 'File', keys: [], run: () => dialog.set({ kind: 'interpolation' }) },
+    { id: 'character.prepare', label: 'Character preparation', group: 'Animation', keys: [], run: () => dialog.set({kind:'character-preparation'}) },
     { id: 'pro.studio', label: 'Pro Mode · flexible animation', group: 'Animation', keys: [], run: () => dialog.set({kind:'pro-studio'}) },
     { id: 'director.studio', label: 'Director Mode · cinematic camera', group: 'Animation', keys: [], run: () => dialog.set({kind:'director-studio'}) },
     { id: 'automation.studio', label: 'Automation studio · local script planning', group: 'Animation', keys: [], run: () => dialog.set({kind:'automation-studio'}) },

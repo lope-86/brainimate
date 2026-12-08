@@ -37,6 +37,7 @@ export type Dialog =
   | { kind: 'interpolation'; layerId?: string }
   | { kind: 'recovery' }
   | { kind: 'app-setup' }
+  | { kind: 'character-preparation' }
   | { kind: 'character-studio' }
   | { kind: 'pro-studio' }
   | { kind: 'director-studio' }

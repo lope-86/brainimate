@@ -1,0 +1,2 @@
+PASS compiled mobile import/isolation/manual review, two-finger correction rollback, independent native pivots/test pose, Undo/Redo and byte-exact original/mask/cutout alpha ZIP roundtrip
+PASS compiled OpenRaster layer import, correct offsets/order/native rig review and three phone/tablet widths

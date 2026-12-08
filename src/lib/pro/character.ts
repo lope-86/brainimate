@@ -66,15 +66,19 @@ export function defaultLandmarks(width:number,height:number):Landmarks{
  const coords=[[.5,.08],[.5,.25],[.5,.31],[.5,.56],[.4,.31],[.32,.43],[.27,.55],[.6,.31],[.68,.43],[.73,.55],[.44,.56],[.43,.74],[.42,.94],[.56,.56],[.57,.74],[.58,.94]];
  return Object.fromEntries(LANDMARK_NAMES.map((n,i)=>[n,{x:coords[i][0]*width,y:coords[i][1]*height}])) as Landmarks;
 }
-export function guidedImageRig(source:ImageItem,marks:Landmarks):{layers:Layer[];rigId:string}{
+export function landmarkSkeleton(source:ImageItem,marks:Landmarks){
  if(source.skin||source.mesh)throw new Error('Choose an unbound image; keep the source original.');
  if(source.width*source.height>24000000)throw new Error('Use a source of at most 24 megapixels.');
  for(const n of LANDMARK_NAMES){const p=marks[n];if(!p||![p.x,p.y].every(Number.isFinite)||p.x<0||p.y<0||p.x>source.width||p.y>source.height)throw new Error('Place all landmarks inside the image.');}
- const rig=proLayer(source.name+' · guided rig','rig'),art=proLayer(source.name+' · guided image mesh'),by=new Map<string,Bone>(),toWorld=(p:Vec)=>applyPoint(source.transform,p);
+ const rig=proLayer(source.name+' · guided rig','rig'),by=new Map<string,Bone>(),toWorld=(p:Vec)=>applyPoint(source.transform,p);
  const add=(name:string,parent:string|null,a:Vec,b:Vec)=>{if(Math.hypot(a.x-b.x,a.y-b.y)<Math.min(source.width,source.height)*.01)throw new Error('Separate adjacent joint landmarks before rigging.');const bone=addBone(rig.bones,parent?by.get(parent)!.id:null,toWorld(a),toWorld(b),{},{name,color:'#80cfc4',reach:.7});by.set(name,bone);};
  const m=marks,mid={x:(m.hip.x+m.chest.x)/2,y:(m.hip.y+m.chest.y)/2};
  add('Hip',null,m.hip,mid);add('Spine','Hip',mid,m.chest);add('Chest','Spine',m.chest,{x:(m.chest.x+m.neck.x)/2,y:(m.chest.y+m.neck.y)/2});add('Neck','Chest',by.get('Chest')?{x:(m.chest.x+m.neck.x)/2,y:(m.chest.y+m.neck.y)/2}:m.chest,m.neck);add('Head','Neck',m.neck,m.headTop);
  for(const s of ['L','R'] as const){add(`Upper arm ${s}`,'Chest',m[`shoulder${s}`],m[`elbow${s}`]);add(`Lower arm ${s}`,`Upper arm ${s}`,m[`elbow${s}`],m[`wrist${s}`]);add(`Hand ${s}`,`Lower arm ${s}`,m[`wrist${s}`],{x:m[`wrist${s}`].x,y:m[`wrist${s}`].y+source.height*.025});add(`Upper leg ${s}`,'Hip',m[`hip${s}`],m[`knee${s}`]);add(`Lower leg ${s}`,`Upper leg ${s}`,m[`knee${s}`],m[`ankle${s}`]);add(`Foot ${s}`,`Lower leg ${s}`,m[`ankle${s}`],{x:m[`ankle${s}`].x+source.width*.04,y:m[`ankle${s}`].y});}
+ return{rig,by};
+}
+export function guidedImageRig(source:ImageItem,marks:Landmarks):{layers:Layer[];rigId:string}{
+ const{rig,by}=landmarkSkeleton(source,marks),art=proLayer(source.name+' · guided image mesh'),m=marks;
  const image=structuredClone(source);image.id=newId();image.mesh={columns:12,rows:16};
  const points=gridPoints(image),head=by.get('Head')!,faceBottom=m.neck.y,faceTop=m.headTop.y,faceRadius=Math.abs(faceBottom-faceTop)*.7;
  image.skin={rigid:null,weights:points.map(p=>{

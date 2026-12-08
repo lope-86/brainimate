@@ -34,11 +34,12 @@ export function usedAssets(doc: Doc): Set<string> {
     if (item.type === 'image') used.add(item.asset);
     else if (item.type === 'text') families.add(item.font);
   };
-  eachItem(doc.layers, visit);
-  for (const symbol of Object.values(doc.symbols)) eachItem(symbol.layers, visit);
+  const collect=(layers:Doc['layers'])=>{eachItem(layers,visit);for(const layer of layers)for(const id of layer.character?.sourceAssets??[])used.add(id);};
+  collect(doc.layers);
+  for (const symbol of Object.values(doc.symbols)) collect(symbol.layers);
   for (const entry of [...(doc.episode?.scenes ?? []), ...(doc.episode?.library ?? [])]) {
-    eachItem(entry.content.layers, visit);
-    for (const symbol of Object.values(entry.content.symbols)) eachItem(symbol.layers, visit);
+    collect(entry.content.layers);
+    for (const symbol of Object.values(entry.content.symbols)) collect(symbol.layers);
   }
   for (const clip of doc.episode?.audio ?? []) used.add(clip.asset);
   for(const clip of [...(doc.automation?.music??[]),...(doc.automation?.sources.flatMap(s=>s.audio)??[])])used.add(clip.asset);

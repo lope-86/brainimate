@@ -1,0 +1,12 @@
+{
+  "fixture": "Synthetic pixels only; not a quality acceptance movie",
+  "originalPixelsRetained": true,
+  "cutoutAlpha": 128,
+  "parts": 16,
+  "bones": 33,
+  "gestureRollback": true,
+  "openRaster": "two original PNG layers/offsets/order",
+  "projectRoundtrip": true,
+  "physicalDevice": "NOT TESTED",
+  "pageErrors": []
+}

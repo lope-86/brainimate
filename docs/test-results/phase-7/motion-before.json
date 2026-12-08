@@ -1,0 +1,57 @@
+{
+  "engine": "unchanged approved Phase 6 Pro motion; original Aki test geometry",
+  "measures": [
+    {
+      "duration": 3,
+      "keys": 72,
+      "rootTravel": 33.599999999999994,
+      "auditedTicks": 72,
+      "maximumContactError": 8.038873388460929e-14,
+      "maximumIKError": 8.038873388460929e-14,
+      "maximumJointStep": 4.569407736864731,
+      "secondaryPeak": 0.017045335501622537,
+      "milliseconds": 121.3999999994412,
+      "warnings": [
+        "Original local 2D study; natural motion and production anatomy are not certified.",
+        "Weighted vector outlines bend continuously. Extreme bends can pinch; image meshes can fold, stretch or expose seams.",
+        "Faces remain rigid in this view; new expressions, turns, hidden surfaces and garment collisions are not generated.",
+        "Planted-foot targets are audited at every scene tick. Reach/limit errors are reported, not hidden.",
+        "Fight timing is authored, not automatic opponent understanding or collision/force physics.",
+        "Hair and coat use bounded spring follow-through, not full strand/cloth dynamics."
+      ]
+    },
+    {
+      "duration": 6,
+      "keys": 144,
+      "rootTravel": 33.599999999999994,
+      "auditedTicks": 144,
+      "maximumContactError": 8.038873388460929e-14,
+      "maximumIKError": 8.038873388460929e-14,
+      "maximumJointStep": 2.273509803970665,
+      "secondaryPeak": 0.00846306867563077,
+      "milliseconds": 193.59999999962747,
+      "warnings": [
+        "Original local 2D study; natural motion and production anatomy are not certified.",
+        "Weighted vector outlines bend continuously. Extreme bends can pinch; image meshes can fold, stretch or expose seams.",
+        "Faces remain rigid in this view; new expressions, turns, hidden surfaces and garment collisions are not generated.",
+        "Planted-foot targets are audited at every scene tick. Reach/limit errors are reported, not hidden.",
+        "Fight timing is authored, not automatic opponent understanding or collision/force physics.",
+        "Hair and coat use bounded spring follow-through, not full strand/cloth dynamics."
+      ]
+    }
+  ],
+  "scene": {
+    "seconds": 25,
+    "motionSeconds": 3,
+    "lastMotionKey": 71,
+    "remainingHeldTicks": 528,
+    "class": "source motion exhaustion; artistic hold intent requires script/artist context, not an inferred playback stall"
+  },
+  "isolation": {
+    "pixels": 1048576,
+    "milliseconds": 271.90000000037253,
+    "removed": 722944
+  },
+  "physicalDevice": "NOT TESTED",
+  "quality": "Baseline geometry/timing only; no professional or Black Sword Knights acceptance claim"
+}

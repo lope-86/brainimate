@@ -167,6 +167,9 @@ export type CharacterRole = 'hip'|'body'|'chest'|'neck'|'head'|'upperArmL'|'lowe
 export interface JointLimit { min:number;max:number }
 export interface CharacterDefinition {
   version:1;
+  // Immutable originals and correction provenance, retained by project/profile I/O.
+  sourceAssets?:string[];
+  preparation?:{version:1;source:string;mask:string;width:number;height:number;landmarks:Record<string,Vec>;parts:{name:string;role:string;asset:string;original?:string;polygon:Vec[];pivot:Vec}[]};
   roles:Partial<Record<CharacterRole,string>>;
   limits:Record<string,JointLimit>;
   artworkLayers:string[];

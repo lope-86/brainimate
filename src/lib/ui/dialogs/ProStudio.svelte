@@ -40,6 +40,7 @@
  onMount(()=>pauseWhenHidden(()=>{playing=false;}));
 </script>
 <Dialog title="Pro Mode · flexible character animation" description="Local deformation, contact-aware motion and editable action studies. Standard animation mode remains available." width={920} onclose={close}>
+ <button style="min-height:44px;padding:10px 14px;margin:8px 0" onclick={()=>dialog.set({kind:'character-preparation'})}>Character preparation…</button>
  <div class="pro">
   <p class="note">Experimental 2D tools. Review faces, contours, foot sliding, overlap and timing. No automatic hidden-surface generation or production-quality guarantee. Physical iPhone/iPad testing remains deferred to consolidated validation.</p>
   <RecoveryStatus/>

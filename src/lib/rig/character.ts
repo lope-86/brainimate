@@ -61,6 +61,7 @@ function owned(item:Item,ids:Set<string>,inherited=false,rigid=false):boolean{
 export function characterLayers(doc:Doc,rigId:string,requireRigid=false):Layer[]{
  const rig=doc.layers.find(l=>l.id===rigId),def=rig?.character;
  if(!rig||rig.type!=='rig'||!def||def.version!==1)throw new Error('Choose a configured character rig.');
+ if(def.sourceAssets&&(!Array.isArray(def.sourceAssets)||def.sourceAssets.length>128||def.sourceAssets.some(id=>typeof id!=='string'||!doc.assets[id])))throw Error('Character originals are missing or invalid. Preserve the source project.');
  validateSkeleton(rig.bones);
  const ids=new Set(rig.bones.map(b=>b.id)),roleIds=Object.values(def.roles??{});
  if(roleIds.some(id=>!ids.has(id))||new Set(roleIds).size!==roleIds.length)throw new Error('Character roles must name distinct bones in this rig.');

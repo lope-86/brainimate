@@ -59,7 +59,9 @@ export function mergeCharacterProfile(current:Doc,source:Doc,profile:Symbol):{pr
   if(a.type==='font'&&Object.values(current.assets).some(b=>b.type==='font'&&b.name===a.name&&b.data!==a.data))throw new Error(`Font ${a.name} conflicts with an existing project font. No profile was imported.`);
   const canonical=makeAsset(a.type,a.name,a.data);if(current.assets[canonical.id]&&current.assets[canonical.id].data!==a.data)canonical.id=newId();mapping.set(old,canonical.id);if(!current.assets[canonical.id])assets[canonical.id]=canonical;
  }
- eachItem(next.layers,item=>{if(item.type==='image')item.asset=mapping.get(item.asset)??item.asset;});return{profile:next,assets};
+ eachItem(next.layers,item=>{if(item.type==='image')item.asset=mapping.get(item.asset)??item.asset;});
+ for(const layer of next.layers)if(layer.character){const def=layer.character;if(def.sourceAssets)def.sourceAssets=def.sourceAssets.map(id=>mapping.get(id)??id);if(def.preparation){const p=def.preparation;p.source=mapping.get(p.source)??p.source;p.mask=mapping.get(p.mask)??p.mask;for(const part of p.parts){part.asset=mapping.get(part.asset)??part.asset;if(part.original)part.original=mapping.get(part.original)??part.original;}}}
+ return{profile:next,assets};
 }
 export async function chooseCharacterProfile(signal=new AbortController().signal):Promise<string>{
  const session=documentSessionToken(),before=editor.doc,file=await abortable(pickProjectFile(),signal);checkAbort(signal);if(file.size>16*MiB)throw new Error('Profile files are limited to 16 MiB.');const loaded=readCharacterProfile(new Uint8Array(await abortable(file.arrayBuffer(),signal)));checkAbort(signal);
