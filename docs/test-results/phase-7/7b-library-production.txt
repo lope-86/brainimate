@@ -1,0 +1,1 @@
+PASS compiled lazy rig library,13 distinct topologies, local custom revision/save/export,16-joint hand, native Undo/Redo and three mobile/tablet widths; physical/visual acceptance not claimed

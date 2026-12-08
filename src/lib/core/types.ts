@@ -169,6 +169,7 @@ export interface CharacterDefinition {
   version:1;
   // Immutable originals and correction provenance, retained by project/profile I/O.
   sourceAssets?:string[];
+  universal?:{version:1;assetId:string;revision:number;license?:{spdx:string;attribution:string;source?:string};semantics:Record<string,string>;sockets:{id:string;joint:string;point:Vec;accepts:string[];orientation?:'bone'|'world'}[];capabilities:string[]};
   preparation?:{version:1;source:string;mask:string;width:number;height:number;landmarks:Record<string,Vec>;parts:{name:string;role:string;asset:string;original?:string;polygon:Vec[];pivot:Vec}[]};
   roles:Partial<Record<CharacterRole,string>>;
   limits:Record<string,JointLimit>;

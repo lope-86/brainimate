@@ -26,8 +26,8 @@ export function inferredDefinition(rig:Layer,artworkLayers:string[]):CharacterDe
 export function assertJointLimit(limit:JointLimit){
  if(!limit||!Number.isFinite(limit.min)||!Number.isFinite(limit.max)||limit.min>0||limit.max<0||limit.min< -Math.PI||limit.max>Math.PI||limit.max-limit.min>Math.PI+1e-9)throw new Error('Joint limits must include rest (0°), lie within ±180° and span at most 180° so native in-betweens stay inside the limits.');
 }
-export function validateSkeleton(bones:Bone[]){
- if(!Array.isArray(bones)||!bones.length||bones.length>CHARACTER_LIMITS.bones)throw new Error('A character needs 1–64 native bones.');
+export function validateSkeleton(bones:Bone[],maximum=CHARACTER_LIMITS.bones){
+ if(!Array.isArray(bones)||!bones.length||bones.length>Math.min(128,maximum))throw new Error(`A character needs 1–${Math.min(128,maximum)} native bones.`);
  const ids=new Set(bones.map(b=>b.id));if(ids.size!==bones.length||bones.some(b=>typeof b.id!=='string'||!b.id))throw new Error('Character bone IDs must be unique.');
  for(const b of bones){
   if(![b.x,b.y,b.length,b.rotation,b.radius,...(b.bind??[])].every(Number.isFinite)||b.length<=.001||b.length>100000||b.radius<0||b.bind?.length!==6||Math.abs(b.bind[0]*b.bind[3]-b.bind[1]*b.bind[2])<1e-9)throw new Error('A character bone has invalid or singular geometry.');
@@ -62,7 +62,7 @@ export function characterLayers(doc:Doc,rigId:string,requireRigid=false):Layer[]
  const rig=doc.layers.find(l=>l.id===rigId),def=rig?.character;
  if(!rig||rig.type!=='rig'||!def||def.version!==1)throw new Error('Choose a configured character rig.');
  if(def.sourceAssets&&(!Array.isArray(def.sourceAssets)||def.sourceAssets.length>128||def.sourceAssets.some(id=>typeof id!=='string'||!doc.assets[id])))throw Error('Character originals are missing or invalid. Preserve the source project.');
- validateSkeleton(rig.bones);
+ validateSkeleton(rig.bones,def.universal?.version===1?128:CHARACTER_LIMITS.bones);
  const ids=new Set(rig.bones.map(b=>b.id)),roleIds=Object.values(def.roles??{});
  if(roleIds.some(id=>!ids.has(id))||new Set(roleIds).size!==roleIds.length)throw new Error('Character roles must name distinct bones in this rig.');
  if(!def.roles.hip||!def.roles.head)throw new Error('Map at least the hip and head roles before using a character.');
@@ -107,7 +107,7 @@ export function cloneCharacterLayers(layers:Layer[],rigId:string,offset:Vec={x:0
    for(const item of k.items)item.transform=multiply(multiply(translate(offset.x,offset.y),scale(factor)),item.transform);
    walkItems(k.items,item=>{if(!itemIds.has(item.id))itemIds.set(item.id,newId());item.id=itemIds.get(item.id)!;if(item.skin){if(item.skin.rigid)item.skin.rigid=boneIds.get(item.skin.rigid)??item.skin.rigid;for(const row of item.skin.weights)for(const w of row)w.bone=boneIds.get(w.bone)??w.bone;}});
   }
-  if(l.character){l.character.roles=Object.fromEntries(Object.entries(l.character.roles).map(([role,id])=>[role,boneIds.get(id)!]));l.character.limits=Object.fromEntries(Object.entries(l.character.limits).map(([id,limit])=>[boneIds.get(id)!,limit]));l.character.artworkLayers=l.character.artworkLayers.map(id=>layerIds.get(id)!);}
+  if(l.character){if(l.character.universal){l.character.universal.semantics=Object.fromEntries(Object.entries(l.character.universal.semantics).map(([r,id])=>[r,boneIds.get(id)??id]));l.character.universal.sockets=l.character.universal.sockets.map(s=>({...s,joint:boneIds.get(s.joint)??s.joint,point:{x:s.point.x*factor,y:s.point.y*factor}}));}l.character.roles=Object.fromEntries(Object.entries(l.character.roles).map(([role,id])=>[role,boneIds.get(id)!]));l.character.limits=Object.fromEntries(Object.entries(l.character.limits).map(([id,limit])=>[boneIds.get(id)!,limit]));l.character.artworkLayers=l.character.artworkLayers.map(id=>layerIds.get(id)!);}
  }
  return{layers:copies,rigId:layerIds.get(rigId)!};
 }

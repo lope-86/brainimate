@@ -1,0 +1,443 @@
+{
+  "schema": "brainimate.rig.v1",
+  "id": "custom.5eczhwa4qy",
+  "revision": 2,
+  "name": "Custom compact test rig revised",
+  "category": "humanoid",
+  "tags": [
+    "full-body",
+    "anime",
+    "custom-proportions",
+    "child-to-adult"
+  ],
+  "description": "Original editable skeleton/control schematic. Bind suitable artwork and review motion; this is not automatic anatomy reconstruction.",
+  "license": {
+    "spdx": "MIT",
+    "attribution": "brainIMATE contributors; original data-driven rig schematics."
+  },
+  "joints": [
+    {
+      "id": "hip",
+      "name": "hip",
+      "parent": null,
+      "from": {
+        "x": 0.5,
+        "y": 0.52
+      },
+      "to": {
+        "x": 0.5,
+        "y": 0.44
+      },
+      "limit": {
+        "min": -0.4363323129985824,
+        "max": 0.4363323129985824
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "body",
+      "name": "body",
+      "parent": "hip",
+      "from": {
+        "x": 0.5,
+        "y": 0.44
+      },
+      "to": {
+        "x": 0.5,
+        "y": 0.32
+      },
+      "limit": {
+        "min": -0.5235987755982988,
+        "max": 0.5235987755982988
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "chest",
+      "name": "chest",
+      "parent": "body",
+      "from": {
+        "x": 0.5,
+        "y": 0.32
+      },
+      "to": {
+        "x": 0.5,
+        "y": 0.28500000000000003
+      },
+      "limit": {
+        "min": -0.6108652381980153,
+        "max": 0.6108652381980153
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "neck",
+      "name": "neck",
+      "parent": "chest",
+      "from": {
+        "x": 0.5,
+        "y": 0.28500000000000003
+      },
+      "to": {
+        "x": 0.5,
+        "y": 0.25
+      },
+      "limit": {
+        "min": -0.5235987755982988,
+        "max": 0.5235987755982988
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "head",
+      "name": "head",
+      "parent": "neck",
+      "from": {
+        "x": 0.5,
+        "y": 0.25
+      },
+      "to": {
+        "x": 0.5,
+        "y": 0.09
+      },
+      "limit": {
+        "min": -0.7853981633974483,
+        "max": 0.7853981633974483
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "upperArmL",
+      "name": "upper Arm L",
+      "parent": "chest",
+      "from": {
+        "x": 0.37,
+        "y": 0.32
+      },
+      "to": {
+        "x": 0.29,
+        "y": 0.44
+      },
+      "limit": {
+        "min": -1.7453292519943295,
+        "max": 1.3962634015954636
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "lowerArmL",
+      "name": "lower Arm L",
+      "parent": "upperArmL",
+      "from": {
+        "x": 0.29,
+        "y": 0.44
+      },
+      "to": {
+        "x": 0.21499999999999997,
+        "y": 0.5700000000000001
+      },
+      "limit": {
+        "min": 0,
+        "max": 2.356194490192345
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "handL",
+      "name": "hand L",
+      "parent": "lowerArmL",
+      "from": {
+        "x": 0.21499999999999997,
+        "y": 0.5700000000000001
+      },
+      "to": {
+        "x": 0.19499999999999998,
+        "y": 0.61
+      },
+      "limit": {
+        "min": -1.2217304763960306,
+        "max": 1.2217304763960306
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "upperLegL",
+      "name": "upper Leg L",
+      "parent": "hip",
+      "from": {
+        "x": 0.44,
+        "y": 0.52
+      },
+      "to": {
+        "x": 0.44,
+        "y": 0.6435000000000001
+      },
+      "limit": {
+        "min": -1.3962634015954636,
+        "max": 1.3962634015954636
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "lowerLegL",
+      "name": "lower Leg L",
+      "parent": "upperLegL",
+      "from": {
+        "x": 0.44,
+        "y": 0.6435000000000001
+      },
+      "to": {
+        "x": 0.44,
+        "y": 0.7670000000000001
+      },
+      "limit": {
+        "min": 0,
+        "max": 2.356194490192345
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "footL",
+      "name": "foot L",
+      "parent": "lowerLegL",
+      "from": {
+        "x": 0.44,
+        "y": 0.7670000000000001
+      },
+      "to": {
+        "x": 0.385,
+        "y": 0.7820000000000001
+      },
+      "limit": {
+        "min": -0.7853981633974483,
+        "max": 1.0471975511965976
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "upperArmR",
+      "name": "upper Arm R",
+      "parent": "chest",
+      "from": {
+        "x": 0.63,
+        "y": 0.32
+      },
+      "to": {
+        "x": 0.71,
+        "y": 0.44
+      },
+      "limit": {
+        "min": -1.7453292519943295,
+        "max": 1.3962634015954636
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "lowerArmR",
+      "name": "lower Arm R",
+      "parent": "upperArmR",
+      "from": {
+        "x": 0.71,
+        "y": 0.44
+      },
+      "to": {
+        "x": 0.7849999999999999,
+        "y": 0.5700000000000001
+      },
+      "limit": {
+        "min": -2.356194490192345,
+        "max": 0
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "handR",
+      "name": "hand R",
+      "parent": "lowerArmR",
+      "from": {
+        "x": 0.7849999999999999,
+        "y": 0.5700000000000001
+      },
+      "to": {
+        "x": 0.8049999999999999,
+        "y": 0.61
+      },
+      "limit": {
+        "min": -1.2217304763960306,
+        "max": 1.2217304763960306
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "upperLegR",
+      "name": "upper Leg R",
+      "parent": "hip",
+      "from": {
+        "x": 0.56,
+        "y": 0.52
+      },
+      "to": {
+        "x": 0.56,
+        "y": 0.6435000000000001
+      },
+      "limit": {
+        "min": -1.3962634015954636,
+        "max": 1.3962634015954636
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "lowerLegR",
+      "name": "lower Leg R",
+      "parent": "upperLegR",
+      "from": {
+        "x": 0.56,
+        "y": 0.6435000000000001
+      },
+      "to": {
+        "x": 0.56,
+        "y": 0.7670000000000001
+      },
+      "limit": {
+        "min": -2.356194490192345,
+        "max": 0
+      },
+      "radius": 0.35
+    },
+    {
+      "id": "footR",
+      "name": "foot R",
+      "parent": "lowerLegR",
+      "from": {
+        "x": 0.56,
+        "y": 0.7670000000000001
+      },
+      "to": {
+        "x": 0.6150000000000001,
+        "y": 0.7820000000000001
+      },
+      "limit": {
+        "min": -0.7853981633974483,
+        "max": 1.0471975511965976
+      },
+      "radius": 0.35
+    }
+  ],
+  "semantics": {
+    "hip": "hip",
+    "body": "body",
+    "chest": "chest",
+    "neck": "neck",
+    "head": "head",
+    "upperArmL": "upperArmL",
+    "lowerArmL": "lowerArmL",
+    "handL": "handL",
+    "upperLegL": "upperLegL",
+    "lowerLegL": "lowerLegL",
+    "footL": "footL",
+    "upperArmR": "upperArmR",
+    "lowerArmR": "lowerArmR",
+    "handR": "handR",
+    "upperLegR": "upperLegR",
+    "lowerLegR": "lowerLegR",
+    "footR": "footR"
+  },
+  "sockets": [
+    {
+      "id": "handL",
+      "joint": "handL",
+      "orientation": "bone",
+      "point": {
+        "x": 0.04472135954999572,
+        "y": 0
+      },
+      "accepts": [
+        "hand",
+        "prop",
+        "secondary"
+      ]
+    },
+    {
+      "id": "footL",
+      "joint": "footL",
+      "orientation": "bone",
+      "point": {
+        "x": 0.057008771254956896,
+        "y": 0
+      },
+      "accepts": [
+        "foot"
+      ]
+    },
+    {
+      "id": "handR",
+      "joint": "handR",
+      "orientation": "bone",
+      "point": {
+        "x": 0.04472135954999573,
+        "y": 0
+      },
+      "accepts": [
+        "hand",
+        "prop",
+        "secondary"
+      ]
+    },
+    {
+      "id": "footR",
+      "joint": "footR",
+      "orientation": "bone",
+      "point": {
+        "x": 0.057008771254956944,
+        "y": 0
+      },
+      "accepts": [
+        "foot"
+      ]
+    },
+    {
+      "id": "face",
+      "joint": "head",
+      "orientation": "bone",
+      "point": {
+        "x": 0.16,
+        "y": 0
+      },
+      "accepts": [
+        "face"
+      ]
+    },
+    {
+      "id": "hair",
+      "joint": "head",
+      "orientation": "world",
+      "point": {
+        "x": 0.16,
+        "y": 0
+      },
+      "accepts": [
+        "secondary"
+      ]
+    },
+    {
+      "id": "clothing",
+      "joint": "chest",
+      "orientation": "bone",
+      "point": {
+        "x": 0.034999999999999976,
+        "y": 0
+      },
+      "accepts": [
+        "secondary",
+        "prop"
+      ]
+    }
+  ],
+  "capabilities": [
+    "manual.pose",
+    "body.gait",
+    "body.jump",
+    "body.reach",
+    "body.contact"
+  ]
+}

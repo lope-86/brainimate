@@ -69,6 +69,8 @@
       {#await import('./dialogs/EpisodeStudio.svelte')}
         <Dialog title="Opening Episode studio" onclose={close}><p role="status">Loading local scene and audio tools…</p></Dialog>
       {:then loaded}<loaded.default onclose={close}/>{:catch}<Dialog title="Episode studio could not open" onclose={close}><p role="alert">Episode tools could not load. Your project is retained.</p></Dialog>{/await}
+    {:else if $dialog.kind === 'rig-library'}
+      {#await import('./dialogs/RigLibrary.svelte')}<Dialog title="Opening rig library" onclose={close}><p>Loading local rig assets…</p></Dialog>{:then loaded}<loaded.default onclose={close}/>{:catch}<Dialog title="Rig library unavailable" onclose={close}><p role="alert">Your project is retained. Close and retry.</p></Dialog>{/await}
     {:else if $dialog.kind === 'character-preparation'}
       {#await import('./dialogs/CharacterPreparation.svelte')}<Dialog title="Opening character preparation" onclose={close}><p>Loading local tools…</p></Dialog>{:then loaded}<loaded.default onclose={close}/>{:catch}<Dialog title="Character preparation unavailable" onclose={close}><p role="alert">Your current project is retained. Close and try again.</p></Dialog>{/await}
     {:else if $dialog.kind === 'character-studio'}

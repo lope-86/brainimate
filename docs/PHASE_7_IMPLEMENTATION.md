@@ -16,7 +16,7 @@ code. Stop after implementation/validation for the owner's normal-speed review.
 | Milestone | Reusable deliverables and gates | Status |
 | --- | --- | --- |
 | 7A | Local solid-background isolation, preserved PNG sources, editable part masks/landmarks/pivots, layered image import, reviewable native cutouts and correction/replacement; explicit ambiguous/hidden anatomy diagnostics | WORKING CHECKPOINT; limits below |
-| 7B | Validated data-driven skeletal/component catalogs, genuine distinct topologies/body proportions, search/tags/favorites/previews, custom/import/export/versioning; native FK/IK/constraints/pins/attachments, role-compatible retarget/pose mirroring/library | PLANNED |
+| 7B | Validated data-driven skeletal/component catalogs, genuine distinct topologies/body proportions, search/tags/favorites/previews, custom/import/export/versioning; native FK/IK/constraints/pins/attachments, role-compatible retarget/pose mirroring/library | WORKING CHECKPOINT; limits below |
 | 7C | Editable motion/pose assets, paths separate from timing, anticipation/contact/compression/acceleration/recovery/follow-through; secondary channels and contact/pose quality diagnostics; inventory with demonstrated coverage | PLANNED |
 | 7D | Multi-actor contact/spacing/response choreography and editable shot/key tracks using Director; spatial/character/background continuity and synchronized impact markers | PLANNED |
 | 7E | Screenplay/structured parsing with source spans and explicit unsupported instructions, longer scripts/dialogue/motion, multiple camera cues, internal work segmentation and seamless state continuity | PLANNED |
@@ -108,3 +108,42 @@ source bytes and source alpha 128 survive roundtrip. Baseline motion measurement
 context. A 1,048,576-pixel isolation took271.9ms on this desktop run. These are actual
 measurements without a physical iPhone or a claimed before/after quality improvement.
 Evidence is in test-results/phase-7. Continue to 7B; Phase 7 remains IN PROGRESS.
+
+## 7B working checkpoint
+
+Thirteen distinct original MIT normalized rig/control topologies, editable humanoid
+proportions, joints/constraints/semantic roles, compatible components/attachment
+sockets and geometry, custom/import/export/duplication, search/category/favorites,
+versioned local asset storage and retained history are implemented. No source
+change is needed to add a validated rig JSON. Existing Bone/FK/IK/skin/profile APIs
+are reused. Rigid per-part binding retains/hides the original and uses native Undo.
+Target art/unmapped pose channels are retained during semantic pose/native-take
+transfer. Unsupported roles/limits are visible; incompatible mirror limits reject.
+Socket geometry follows profile fitting. Legacy skeleton budgets are preserved;
+validated universal metadata permits 128 joints. Rig data is not character artwork.
+
+741 tests/115 files PASS; types 0/0; production build PASS. Four affected browser
+suites pass (rig library, compiled library, compiled preparation and legacy character).
+Actual IndexedDB concurrency allows one of two same-revision saves, rejects the
+other, and retains revisions 1/2. JSON import/export/favorites/history/custom shapes,
+native Undo/Redo, unbound-part binding and cross-project reuse pass at phone/tablet
+widths. The initial production harness removed only one native file-picker API;
+correcting the Safari simulation to remove both allowed the intended download path.
+This was a harness assumption, not a skipped application failure.
+
+Inventory and schema: RIG_ASSET_FORMAT.md. No new packages/models/external art.
+The layouts cover body/face/hand/foot/creature/wing/flexible/attachment structures;
+they do not certify natural movement, all species anatomy or automatic artwork
+fitting. Semantic retargeting is not a foot-contact/view-reconstruction guarantee.
+Pose/motion asset authoring and natural motion sampling proceed in 7C. Physical and
+normal-speed artistic acceptance remain pending. Phase 7 is IN PROGRESS.
+
+### Proposed 7C design boundary (not implemented at this checkpoint)
+
+Extend native pose sampling with optional validated data motion tracks; keep every
+legacy layer unchanged when no track is present. Use physical seconds, independently
+editable path/speed, source-preserving role channels, length-preserving constrained
+contacts and deterministic secondary sampling. Avoid dense every-frame keys for
+long motion; native manual pose/hold overrides must remain authoritative and explicit.
+Imported rig/motion assets stay data-only. Reuse native rendering/export/history.
+Long-form checkpoints/remux/asset paging belong to 7F; no capacity is claimed yet.

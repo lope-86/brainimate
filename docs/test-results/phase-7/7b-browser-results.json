@@ -1,0 +1,28 @@
+[
+  {
+    "case": "rig-library-regression",
+    "exit": 0,
+    "seconds": 15.4,
+    "log": "/tmp/brainimate-7b-final-rig-library-regression.log"
+  },
+  {
+    "case": "production-rig-library-smoke",
+    "exit": 0,
+    "seconds": 33.7,
+    "log": "/tmp/brainimate-7b-final-production-rig-library-smoke.log",
+    "initialExit": 1,
+    "verifiedLog": "/tmp/brainimate-7b-production-rig-library-verified.log"
+  },
+  {
+    "case": "preparation-regression",
+    "exit": 0,
+    "seconds": 7.0,
+    "log": "/tmp/brainimate-7b-final-preparation-regression.log"
+  },
+  {
+    "case": "character-regression",
+    "exit": 0,
+    "seconds": 20.5,
+    "log": "/tmp/brainimate-7b-final-character-regression.log"
+  }
+]

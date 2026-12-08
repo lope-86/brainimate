@@ -60,6 +60,7 @@
  onMount(()=>pauseWhenHidden(()=>{playing=false;}));
 </script>
 <Dialog title="Character studio · Phase 4A" description="Reusable native rigs and editable cutout motion studies. Everything stays on this device." width={880} onclose={close}>
+ <button style="min-height:44px;padding:10px 14px;margin:8px 0" onclick={()=>dialog.set({kind:'rig-library'})}>Universal rig library…</button>
  <button style="min-height:44px;padding:10px 14px;margin:8px 0" onclick={()=>dialog.set({kind:'character-preparation'})}>Character preparation…</button>
  <div class="studio">
   <p class="note">Procedural 2D studies require artist review. They do not infer hidden anatomy, new facial views or fabric motion. Camera, audio and episode tools are later subphases; physical device acceptance is deferred to the consolidated pre-release.</p>
