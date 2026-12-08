@@ -4,7 +4,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync, statSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { unzipSync, zipSync } from 'fflate';
 import path from 'node:path';
-const automation = process.argv.includes('--phase-5');
+const releaseCandidate = process.argv.includes('--phase-6');
+const automation = releaseCandidate || process.argv.includes('--phase-5');
 const reliability = automation || process.argv.includes('--phase-4d');
 const episode = reliability || process.argv.includes('--phase-4c');
 const director = episode || process.argv.includes('--phase-4b');
@@ -71,10 +72,11 @@ if(director){for(const file of ['PHASE_4B_RESULTS.md','PRODUCTION_ROADMAP.md','p
 if(episode){for(const file of ['PHASE_4C_RESULTS.md','phase-4c-visual-review.png']){assert(existsSync(`docs/${file}`),`Missing episode record ${file}`);entries[file]=[new Uint8Array(readFileSync(`docs/${file}`)),{mtime:new Date('2026-01-01T00:00:00Z')}];}if(existsSync('docs/PHASE_4C_PREVIEW_VERIFICATION.json'))entries['PHASE_4C_PREVIEW_VERIFICATION.json']=[new Uint8Array(readFileSync('docs/PHASE_4C_PREVIEW_VERIFICATION.json')),{mtime:new Date('2026-01-01T00:00:00Z')}];}
 if(reliability){for(const file of ['PHASE_4D_RESULTS.md','phase-4d-visual-review.png']){assert(existsSync(`docs/${file}`),`Missing reliability record ${file}`);entries[file]=[new Uint8Array(readFileSync(`docs/${file}`)),{mtime:new Date('2026-01-01T00:00:00Z')}];}if(existsSync('docs/PHASE_4D_PREVIEW_VERIFICATION.json'))entries['PHASE_4D_PREVIEW_VERIFICATION.json']=[new Uint8Array(readFileSync('docs/PHASE_4D_PREVIEW_VERIFICATION.json')),{mtime:new Date('2026-01-01T00:00:00Z')}];}
 if(automation){for(const file of ['PHASE_5_RESULTS.md','PHASE_5_DESIGN.md','AUTOMATION_PROTOCOL.md','phase-5-visual-review.png']){assert(existsSync(`docs/${file}`),`Missing automation record ${file}`);entries[file]=[new Uint8Array(readFileSync(`docs/${file}`)),{mtime:new Date('2026-01-01T00:00:00Z')}];}if(existsSync('docs/PHASE_5_PREVIEW_VERIFICATION.json'))entries['PHASE_5_PREVIEW_VERIFICATION.json']=[new Uint8Array(readFileSync('docs/PHASE_5_PREVIEW_VERIFICATION.json')),{mtime:new Date('2026-01-01T00:00:00Z')}];}
+if(releaseCandidate)for(const file of ['PHASE_6_RESULTS.md','PHASE_6_IPHONE_CHECKLIST.md','PHASE_6_RC_PLAN.md']){assert(existsSync(`docs/${file}`),`Missing release candidate record ${file}`);entries[file]=[new Uint8Array(readFileSync(`docs/${file}`)),{mtime:new Date('2026-01-01T00:00:00Z')}];}
 entries['SHA256SUMS.txt'] = [new TextEncoder().encode(sums.join('\n') + '\n'), { mtime: new Date('2026-01-01T00:00:00Z') }];
 mkdirSync('artifacts', { recursive: true });
 const archive = zipSync(entries, { level: 6 });
-const basename = automation ? 'brainimate-phase-5-iphone-test.zip' : reliability ? 'brainimate-phase-4d-iphone-test.zip' : episode ? 'brainimate-phase-4c-iphone-test.zip' : director ? 'brainimate-phase-4b-iphone-test.zip' : pro ? 'brainimate-phase-4a-pro-iphone-test.zip' : phase4a ? 'brainimate-phase-4a-iphone-test.zip' : phase3c ? 'brainimate-phase-3c-iphone-test.zip' : phase3b ? 'brainimate-phase-3b-iphone-test.zip' : phase3 ? 'brainimate-phase-3-iphone-test.zip' : phase2b ? 'brainimate-phase-2b-iphone-test.zip' : phase2 ? 'brainimate-phase-2a-iphone-test.zip' : 'brainimate-phase-1.1-iphone-test.zip';
+const basename = releaseCandidate ? 'brainimate-phase-6-rc1-iphone-test.zip' : automation ? 'brainimate-phase-5-iphone-test.zip' : reliability ? 'brainimate-phase-4d-iphone-test.zip' : episode ? 'brainimate-phase-4c-iphone-test.zip' : director ? 'brainimate-phase-4b-iphone-test.zip' : pro ? 'brainimate-phase-4a-pro-iphone-test.zip' : phase4a ? 'brainimate-phase-4a-iphone-test.zip' : phase3c ? 'brainimate-phase-3c-iphone-test.zip' : phase3b ? 'brainimate-phase-3b-iphone-test.zip' : phase3 ? 'brainimate-phase-3-iphone-test.zip' : phase2b ? 'brainimate-phase-2b-iphone-test.zip' : phase2 ? 'brainimate-phase-2a-iphone-test.zip' : 'brainimate-phase-1.1-iphone-test.zip';
 const file = `artifacts/${basename}`;
 writeFileSync(file, archive);
 writeFileSync(`${file}.sha256`, `${createHash('sha256').update(archive).digest('hex')}  ${basename}\n`);

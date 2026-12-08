@@ -100,6 +100,9 @@ class Editor {
   posePreview: PoseOverride | null = null;
   contentDirty = true;
   overlayDirty = true;
+  private redrawListeners=new Set<()=>void>();
+  onInvalidate(listener:()=>void){this.redrawListeners.add(listener);listener();return()=>{this.redrawListeners.delete(listener);};}
+  private requestDraw(){for(const listener of this.redrawListeners)listener();}
   frame = 0;
   editStack: EditLevel[] = [];
   // the assets the document's fonts were last read from
@@ -116,6 +119,7 @@ class Editor {
       this.pruneSelection();
       this.contentDirty = true;
       if (this.overlayFollowsFrame()) this.overlayDirty = true;
+      this.requestDraw();
     });
     selection.subscribe(() => {
       this.pruneAnchors();
@@ -128,10 +132,12 @@ class Editor {
   markAll() {
     this.contentDirty = true;
     this.overlayDirty = true;
+    this.requestDraw();
   }
 
   markOverlay() {
     this.overlayDirty = true;
+    this.requestDraw();
   }
 
   // outlines, anchors and bones sit on the artwork and move with the frame, guides and rulers do not

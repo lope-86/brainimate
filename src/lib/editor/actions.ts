@@ -390,6 +390,7 @@ function build(): Command[] {
       run: () => dialog.set({ kind: 'getting-started' })
     },
     { id: 'help.about', label: 'About brainIMATE', group: 'Help', keys: [], run: () => dialog.set({ kind: 'about' }) },
+    { id: 'help.install', label: 'Install app / release-candidate status', group: 'Help', keys: [], run: () => dialog.set({kind:'app-setup'}) },
     { id: 'help.report', label: 'Report a problem', group: 'Help', keys: [], run: reportProblem }
   ];
   return list;

@@ -1,0 +1,52 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+stdout | src/lib/anim/anime-quality.test.ts > original shaded anime-style feasibility fixtures > measures walking midpoints against independently rendered truth and keeps unchanged facial pixels
+SHADED_MIDPOINT {"pair":0,"flowMSE":209.06362915039062,"dissolveMSE":262.72862243652344,"coverage":0.9891195179109474}
+SHADED_MIDPOINT {"pair":1,"flowMSE":218.25296020507812,"dissolveMSE":262.72862243652344,"coverage":0.9891195179109474}
+SHADED_MIDPOINT {"pair":2,"flowMSE":287.50209045410156,"dissolveMSE":208.4073028564453,"coverage":0.9708079930495221}
+SHADED_MIDPOINT {"pair":3,"flowMSE":273.1192321777344,"dissolveMSE":208.4073028564453,"coverage":0.9708079930495221}
+
+ ❯ src/lib/anim/anime-quality.test.ts (2 tests | 2 failed) 16734ms
+     × measures walking midpoints against independently rendered truth and keeps unchanged facial pixels 10188ms
+     × evaluates running and action stress poses without silently accepting unsupported anatomy 6541ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/lib/anim/anime-quality.test.ts > original shaded anime-style feasibility fixtures > measures walking midpoints against independently rendered truth and keeps unchanged facial pixels
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/anim/anime-quality.test.ts:7:2
+      5| const mse=(a:Pixels,b:Pixels)=>a.data.reduce((n,v,i)=>n+(v-b.data[i])*…
+      6| describe('original shaded anime-style feasibility fixtures',()=>{
+      7|  it('measures walking midpoints against independently rendered truth a…
+       |  ^
+      8|   for(let i=0;i<4;i++){
+      9|    const a=animePixels(i/4),b=animePixels((i+1)/4),truth=animePixels((…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  src/lib/anim/anime-quality.test.ts > original shaded anime-style feasibility fixtures > evaluates running and action stress poses without silently accepting unsupported anatomy
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ src/lib/anim/anime-quality.test.ts:18:2
+     16|   }
+     17|  });
+     18|  it('evaluates running and action stress poses without silently accept…
+       |  ^
+     19|   for(const motion of ['run','action'] as const){
+     20|    const pair=preparePair(animePixels(0,motion),animePixels(.25,motion…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed | 109 passed (110)
+      Tests  2 failed | 716 passed (718)
+   Start at  14:47:56
+   Duration  79.01s (transform 5.25s, setup 0ms, import 21.68s, tests 34.56s, environment 69ms)
+
+ ELIFECYCLE  Test failed. See above for more details.

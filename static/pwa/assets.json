@@ -1,0 +1,283 @@
+{
+  "artwork": "Original MIT app mark derived from repository orbital branding",
+  "font": "Bundled Inter, existing OFL notice",
+  "profiles": [
+    [
+      375,
+      667,
+      2
+    ],
+    [
+      375,
+      812,
+      3
+    ],
+    [
+      360,
+      780,
+      3
+    ],
+    [
+      390,
+      844,
+      3
+    ],
+    [
+      393,
+      852,
+      3
+    ],
+    [
+      402,
+      874,
+      3
+    ],
+    [
+      414,
+      896,
+      2
+    ],
+    [
+      414,
+      896,
+      3
+    ],
+    [
+      428,
+      926,
+      3
+    ],
+    [
+      430,
+      932,
+      3
+    ],
+    [
+      440,
+      956,
+      3
+    ],
+    [
+      768,
+      1024,
+      2
+    ],
+    [
+      810,
+      1080,
+      2
+    ],
+    [
+      820,
+      1180,
+      2
+    ],
+    [
+      834,
+      1194,
+      2
+    ],
+    [
+      1024,
+      1366,
+      2
+    ],
+    [
+      1032,
+      1376,
+      2
+    ]
+  ],
+  "files": [
+    {
+      "name": "icon-192.png",
+      "width": 192,
+      "height": 192
+    },
+    {
+      "name": "icon-512.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "name": "maskable-512.png",
+      "width": 512,
+      "height": 512
+    },
+    {
+      "name": "apple-touch-icon.png",
+      "width": 180,
+      "height": 180
+    },
+    {
+      "name": "startup-750x1334.png",
+      "width": 750,
+      "height": 1334
+    },
+    {
+      "name": "startup-1334x750.png",
+      "width": 1334,
+      "height": 750
+    },
+    {
+      "name": "startup-1125x2436.png",
+      "width": 1125,
+      "height": 2436
+    },
+    {
+      "name": "startup-2436x1125.png",
+      "width": 2436,
+      "height": 1125
+    },
+    {
+      "name": "startup-1080x2340.png",
+      "width": 1080,
+      "height": 2340
+    },
+    {
+      "name": "startup-2340x1080.png",
+      "width": 2340,
+      "height": 1080
+    },
+    {
+      "name": "startup-1170x2532.png",
+      "width": 1170,
+      "height": 2532
+    },
+    {
+      "name": "startup-2532x1170.png",
+      "width": 2532,
+      "height": 1170
+    },
+    {
+      "name": "startup-1179x2556.png",
+      "width": 1179,
+      "height": 2556
+    },
+    {
+      "name": "startup-2556x1179.png",
+      "width": 2556,
+      "height": 1179
+    },
+    {
+      "name": "startup-1206x2622.png",
+      "width": 1206,
+      "height": 2622
+    },
+    {
+      "name": "startup-2622x1206.png",
+      "width": 2622,
+      "height": 1206
+    },
+    {
+      "name": "startup-828x1792.png",
+      "width": 828,
+      "height": 1792
+    },
+    {
+      "name": "startup-1792x828.png",
+      "width": 1792,
+      "height": 828
+    },
+    {
+      "name": "startup-1242x2688.png",
+      "width": 1242,
+      "height": 2688
+    },
+    {
+      "name": "startup-2688x1242.png",
+      "width": 2688,
+      "height": 1242
+    },
+    {
+      "name": "startup-1284x2778.png",
+      "width": 1284,
+      "height": 2778
+    },
+    {
+      "name": "startup-2778x1284.png",
+      "width": 2778,
+      "height": 1284
+    },
+    {
+      "name": "startup-1290x2796.png",
+      "width": 1290,
+      "height": 2796
+    },
+    {
+      "name": "startup-2796x1290.png",
+      "width": 2796,
+      "height": 1290
+    },
+    {
+      "name": "startup-1320x2868.png",
+      "width": 1320,
+      "height": 2868
+    },
+    {
+      "name": "startup-2868x1320.png",
+      "width": 2868,
+      "height": 1320
+    },
+    {
+      "name": "startup-1536x2048.png",
+      "width": 1536,
+      "height": 2048
+    },
+    {
+      "name": "startup-2048x1536.png",
+      "width": 2048,
+      "height": 1536
+    },
+    {
+      "name": "startup-1620x2160.png",
+      "width": 1620,
+      "height": 2160
+    },
+    {
+      "name": "startup-2160x1620.png",
+      "width": 2160,
+      "height": 1620
+    },
+    {
+      "name": "startup-1640x2360.png",
+      "width": 1640,
+      "height": 2360
+    },
+    {
+      "name": "startup-2360x1640.png",
+      "width": 2360,
+      "height": 1640
+    },
+    {
+      "name": "startup-1668x2388.png",
+      "width": 1668,
+      "height": 2388
+    },
+    {
+      "name": "startup-2388x1668.png",
+      "width": 2388,
+      "height": 1668
+    },
+    {
+      "name": "startup-2048x2732.png",
+      "width": 2048,
+      "height": 2732
+    },
+    {
+      "name": "startup-2732x2048.png",
+      "width": 2732,
+      "height": 2048
+    },
+    {
+      "name": "startup-2064x2752.png",
+      "width": 2064,
+      "height": 2752
+    },
+    {
+      "name": "startup-2752x2064.png",
+      "width": 2752,
+      "height": 2064
+    }
+  ]
+}

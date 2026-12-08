@@ -1,0 +1,13 @@
+
+> brainimate@1.0.0 test /workspace/brainimate
+> vitest run src/lib/pwa src/lib/render/scheduler.test.ts src/lib/io/export-lifecycle.test.ts src/lib/io/recovery-backup.test.ts src/lib/io/video-pipeline.test.ts src/lib/episode/playback.test.ts src/lib/episode/record.test.ts
+
+
+ RUN  v4.1.11 /workspace/brainimate
+
+
+ Test Files  7 passed (7)
+      Tests  26 passed (26)
+   Start at  14:46:29
+   Duration  6.12s (transform 1.95s, setup 0ms, import 4.08s, tests 138ms, environment 4ms)
+

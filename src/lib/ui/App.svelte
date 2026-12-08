@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import {pauseWhenHidden} from '$lib/pwa/lifecycle';
+  import {pause} from '$lib/anim/playback';
   import TopBar from './TopBar.svelte';
   import MenuBar from './MenuBar.svelte';
   import Toolbar from './Toolbar.svelte';
@@ -73,6 +75,7 @@
     shortLandscape.addEventListener('change', updateLayout);
     setImportInput(importInput);
     const off = installShortcuts();
+    const offVisibility=pauseWhenHidden(pause);
     const offAutosave = installAutosave();
     const offGuard = installUnloadGuard();
     const offSettings = installSettings();
@@ -82,6 +85,7 @@
       narrow.removeEventListener('change', updateLayout);
       shortLandscape.removeEventListener('change', updateLayout);
       off();
+      offVisibility();
       offSettings();
       offTips();
       offAutosave();

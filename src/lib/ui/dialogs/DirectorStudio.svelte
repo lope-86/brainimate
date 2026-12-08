@@ -1,4 +1,5 @@
 <script lang="ts">
+ import {pauseWhenHidden} from '$lib/pwa/lifecycle';
   import { onDestroy, onMount, untrack } from 'svelte';
   import Dialog from '../Dialog.svelte';
   import { docLength, isLayerShown } from '$lib/anim/timeline';
@@ -304,6 +305,7 @@
   onMount(pause);
   onDestroy(() => { alive=false;sampleController?.abort();sampleJob++; });
 
+ onMount(()=>pauseWhenHidden(()=>{playing=false;}));
 </script>
 
 <Dialog title="Cinematic Director Mode" description="Frame the action, cut your shots and polish impacts without changing the character animation." width={1060} onclose={close}>

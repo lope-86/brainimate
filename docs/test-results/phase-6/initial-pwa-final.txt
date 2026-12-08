@@ -1,0 +1,45 @@
+PASS manifest/icons/startup metadata, mobile setup, idle requested frames, bounded demand cache, offline shell/native source, and 12-item local report {"status":{"type":"cache-status","build":"1796741740128","ready":true,"coreCached":106,"coreTotal":106,"runtimeBytes":0,"runtimeEntries":0,"runtimeLimit":25165824},"shell":{"bytes":3517147,"entries":106},"runtime":{"type":"cache-status","build":"1796741740128","ready":true,"coreCached":106,"coreTotal":106,"runtimeBytes":3106169,"runtimeEntries":1,"runtimeLimit":25165824},"idleFrames":0}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('button.filename')[22m
+[2m    - locator resolved to <button class="filename svelte-1hm81ai" title="Lantern Watch, document settings">Lantern Watch</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not visible[22m
+[2m    - retrying click action[22m
+[2m      - waiting 100ms[22m
+[2m    55 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is not visible[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m
+
+    at /workspace/brainimate/scripts/production-pwa-smoke.mjs:25:892 {
+  log: [
+    "  - waiting for locator('button.filename')",
+    '    - locator resolved to <button class="filename svelte-1hm81ai" title="Lantern Watch, document settings">Lantern Watch</button>',
+    '  - attempting click action',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '    - waiting 20ms',
+    '    2 × waiting for element to be visible, enabled and stable',
+    '      - element is not visible',
+    '    - retrying click action',
+    '      - waiting 100ms',
+    '    55 × waiting for element to be visible, enabled and stable',
+    '       - element is not visible',
+    '     - retrying click action',
+    '       - waiting 500ms'
+  ],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

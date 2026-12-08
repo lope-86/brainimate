@@ -1,5 +1,6 @@
 <script lang="ts">
- import {onDestroy} from 'svelte';
+ import {pauseWhenHidden} from '$lib/pwa/lifecycle';
+ import {onMount,onDestroy} from 'svelte';
  import Dialog from '../Dialog.svelte';
  import SelectField from '../SelectField.svelte';
  import NumberField from '../NumberField.svelte';
@@ -56,6 +57,7 @@
  async function download(){if(!selectedProfile||busy)return;busy=true;error='';try{await downloadCharacterProfile(selectedProfile.id);notice='Profile file handed to the save/download system. Confirm it completed in Files or Downloads.';}catch(e){error=e instanceof Error?e.message:'Profile download failed.';}finally{busy=false;}}
  function apply(){if(!preview||stale||!reviewed)return;act(()=>{target=applyCharacterPreview(preview!);preview=null;reviewed=false;notice='Applied an editable take; original character layers are kept and hidden. One Undo restores them. Wait for a current recovery copy or download the project.';});}
  function close(){controller?.abort();job++;playing=false;onclose();}onDestroy(()=>{controller?.abort();job++;});
+ onMount(()=>pauseWhenHidden(()=>{playing=false;}));
 </script>
 <Dialog title="Character studio · Phase 4A" description="Reusable native rigs and editable cutout motion studies. Everything stays on this device." width={880} onclose={close}>
  <div class="studio">

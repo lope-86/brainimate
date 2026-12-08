@@ -1,0 +1,13 @@
+PASS manifest/icons/startup metadata, mobile setup, idle requested frames, bounded demand cache, offline shell/native source, and 12-item local report {"status":{"type":"cache-status","build":"1796742270690","ready":true,"coreCached":106,"coreTotal":106,"runtimeBytes":0,"runtimeEntries":0,"runtimeLimit":25165824},"shell":{"bytes":3517228,"entries":106},"runtime":{"type":"cache-status","build":"1796742270690","ready":true,"coreCached":106,"coreTotal":106,"runtimeBytes":3106169,"runtimeEntries":1,"runtimeLimit":25165824},"idleFrames":0}
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+page.evaluate: Execution context was destroyed, most likely because of a navigation
+    at cacheStatus (/workspace/brainimate/scripts/production-pwa-smoke.mjs:15:46)
+    at /workspace/brainimate/scripts/production-pwa-smoke.mjs:25:2935 {
+  log: [],
+  name: 'Error'
+}
+
+Node.js v24.22.3

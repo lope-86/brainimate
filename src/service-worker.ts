@@ -2,142 +2,23 @@
 /// <reference no-default-lib="true"/>
 /// <reference lib="esnext" />
 /// <reference lib="webworker" />
-
-// keeps the app offline, a page always gets chunks of its own build
-
-import { build, files, prerendered, version } from '$service-worker';
-
-const sw = self as unknown as ServiceWorkerGlobalScope;
-
-const APP_PREFIX = 'brainimate-app-';
-const APP_CACHE = `${APP_PREFIX}${version}`;
-// these outlive builds: last good copies of everything else, and the fonts
-const CACHE_NAME = 'brainimate-v1';
-const FONT_CACHE = 'brainimate-fonts-v1';
-
-const PRECACHE = [
-  ...build,
-  ...prerendered,
-  ...files.filter((f) => /^\/(favicon\.svg|manifest\.json|robots\.txt|brainimate-logo-readme\.svg)$/.test(f)),
-  // the welcome dialog offers these, they are small
-  ...files.filter((f) => f.startsWith('/examples/'))
-];
-
-// caches can be missing (private windows in some browsers)
-async function openCache(name: string): Promise<Cache | null> {
-  try {
-    return await caches.open(name);
-  } catch {
-    return null;
-  }
+import {build,files,prerendered,version} from '$service-worker';
+import {canonicalPath,corePaths,runtimeEligible,RUNTIME_BYTES,RESOURCE_BYTES,RUNTIME_ENTRIES} from './lib/pwa/cache-policy';
+const sw=self as unknown as ServiceWorkerGlobalScope;
+const PREFIX='brainimate-app-',APP_CACHE=PREFIX+version,RUNTIME='brainimate-runtime-v2';
+const CORE=corePaths(build,files,prerendered),core=new Set(CORE),sizes=new Map<string,number>();let runtimeQueue:Promise<unknown>=Promise.resolve();
+async function open(name:string){try{return await caches.open(name);}catch{return null;}}
+sw.addEventListener('install',event=>{event.waitUntil((async()=>{const cache=await open(APP_CACHE);if(!cache)return;let index=0;const next=async()=>{for(;;){const at=index++;if(at>=CORE.length)return;const path=CORE[at];try{const response=await fetch(new Request(path,{cache:'reload'}));if(response.ok&&!response.redirected)await cache.put(path,response);}catch{/* online use remains available; status reports incomplete offline setup */}}};await Promise.all(Array.from({length:4},next));})());/* no automatic takeover of open work */});
+sw.addEventListener('activate',event=>{event.waitUntil((async()=>{try{const names=await caches.keys(),older=names.filter(n=>n.startsWith(PREFIX)&&n!==APP_CACHE),keep=new Set([APP_CACHE,...older.slice(-2)]);await Promise.all(older.filter(n=>!keep.has(n)).map(n=>caches.delete(n)));}catch{}await sw.clients.claim();})());});
+async function runtimeSize(cache:Cache,request:Request){if(!sizes.has(request.url)){const response=await cache.match(request);sizes.set(request.url,response?(await response.blob()).size:0);}return sizes.get(request.url)!;}
+async function trim(cache:Cache){const keys=await cache.keys();let total=0;for(const key of keys)total+=await runtimeSize(cache,key);let count=keys.length;for(const key of keys){if(total<=RUNTIME_BYTES&&count<=RUNTIME_ENTRIES)break;total-=await runtimeSize(cache,key);await cache.delete(key);sizes.delete(key.url);count--;}}
+function cleanHeaders(original:Headers,size:number){const headers=new Headers(original);headers.delete('content-encoding');headers.set('content-length',String(size));return headers;}
+function keepRuntime(request:Request,response:Response){const path=new URL(request.url).pathname,declared=Number(response.headers.get('content-length'));if(!runtimeEligible(path)||request.headers.has('range')||request.headers.has('authorization')||response.status!==200||response.redirected||declared>RESOURCE_BYTES||/no-store/i.test(response.headers.get('cache-control')??''))return Promise.resolve();const copy=response.clone();runtimeQueue=runtimeQueue.catch(()=>{}).then(async()=>{const blob=await copy.blob();if(blob.size>RESOURCE_BYTES)return;const cache=await open(RUNTIME);if(!cache)return;await cache.delete(request);await cache.put(request,new Response(blob,{status:200,headers:cleanHeaders(copy.headers,blob.size)}));sizes.set(request.url,blob.size);await trim(cache);}).catch(()=>{});return runtimeQueue;}
+async function status(){const app=await open(APP_CACHE);let cached=0;for(const path of CORE)if(await app?.match(path))cached++;const runtime=await open(RUNTIME),keys=await runtime?.keys()??[];let bytes=0;if(runtime)for(const key of keys)bytes+=await runtimeSize(runtime,key);return{type:'cache-status',build:version,ready:cached===CORE.length,coreCached:cached,coreTotal:CORE.length,runtimeBytes:bytes,runtimeEntries:keys.length,runtimeLimit:RUNTIME_BYTES};}
+sw.addEventListener('message',event=>{if(event.data?.type==='claim')event.waitUntil(sw.clients.claim());if(event.data?.type==='activate-update')event.waitUntil(sw.skipWaiting());if(event.data?.type==='cache-status')event.waitUntil(status().then(value=>event.ports[0]?.postMessage(value)).catch(()=>event.ports[0]?.postMessage({type:'cache-status',ready:false,error:'Cache storage unavailable'})));});
+async function handle(request:Request,defer:(work:Promise<unknown>)=>void){const url=new URL(request.url),path=canonicalPath(url.pathname),cache=await open(APP_CACHE);
+ if(core.has(path)||url.pathname.startsWith('/_app/immutable/')){const hit=await cache?.match(path)??await caches.match(request);if(hit)return hit;const response=await fetch(request);if(response.ok&&!response.redirected&&cache)defer(cache.put(path,response.clone()).catch(()=>{}));return response;}
+ if(request.headers.has('range')||!runtimeEligible(path))return fetch(request);
+ try{const response=await fetch(request);defer(keepRuntime(request,response));return response;}catch(error){const runtime=await open(RUNTIME),hit=await runtime?.match(request);if(hit)return hit;if(request.mode==='navigate'){const page=await cache?.match(path)??await cache?.match('/editor');if(page)return page;}throw error;}
 }
-
-sw.addEventListener('install', (event) => {
-  event.waitUntil(
-    (async () => {
-      const cache = await openCache(APP_CACHE);
-      if (!cache) return;
-      // one missing file must not stop the rest from being cached
-      await Promise.allSettled(PRECACHE.map((url) => cache.add(url).catch(() => {})));
-    })()
-  );
-  sw.skipWaiting();
-});
-
-sw.addEventListener('activate', (event) => {
-  event.waitUntil(
-    (async () => {
-      try {
-        const names = await caches.keys();
-        // the build before stays for tabs still on it, keys() lists oldest first
-        const older = names.filter((n) => n.startsWith(APP_PREFIX) && n !== APP_CACHE);
-        const keep = [APP_CACHE, CACHE_NAME, FONT_CACHE, older[older.length - 1]];
-        await Promise.all(names.filter((n) => !keep.includes(n)).map((n) => caches.delete(n)));
-      } catch {
-        // no cache storage, nothing to clean
-      }
-      await sw.clients.claim();
-    })()
-  );
-});
-
-// hard reloads bypass the worker, the app asks to be taken back
-sw.addEventListener('message', (event) => {
-  if (event.data?.type === 'claim') event.waitUntil(sw.clients.claim());
-});
-
-async function put(name: string, request: Request, response: Response) {
-  const cache = await openCache(name);
-  if (!cache) return;
-  try {
-    await cache.put(request, response);
-  } catch {
-    // storage full or unavailable
-  }
-}
-
-// an app file never changes under its name, the copy of its own build wins
-async function handleImmutable(request: Request): Promise<Response> {
-  const hit = await caches.match(request).catch(() => undefined);
-  if (hit) return hit;
-  const response = await fetch(request);
-  if (response.ok) await put(APP_CACHE, request, response.clone());
-  return response;
-}
-
-// a font file never changes under its address, the stylesheet may
-async function handleFont(request: Request, url: URL): Promise<Response> {
-  if (url.hostname === 'fonts.gstatic.com') {
-    const hit = await caches.match(request).catch(() => undefined);
-    if (hit) return hit;
-  }
-  try {
-    const response = await fetch(request);
-    if (response.ok || response.type === 'opaque') await put(FONT_CACHE, request, response.clone());
-    return response;
-  } catch (err) {
-    const cached = await caches.match(request).catch(() => undefined);
-    if (cached) return cached;
-    throw err;
-  }
-}
-
-// network first, then this build's page for a navigation or the last good copy
-async function handleDefault(request: Request, url: URL): Promise<Response> {
-  try {
-    const response = await fetch(request);
-    if (response.status === 200) await put(CACHE_NAME, request, response.clone());
-    return response;
-  } catch (err) {
-    // a page comes from this build, the kept older build must not win
-    if (request.mode === 'navigate') {
-      const app = await openCache(APP_CACHE);
-      const page = (await app?.match(url.pathname).catch(() => undefined)) || (await app?.match('/').catch(() => undefined));
-      if (page) return page;
-    }
-    const cached = await caches.match(request).catch(() => undefined);
-    if (cached) return cached;
-    throw err;
-  }
-}
-
-sw.addEventListener('fetch', (event) => {
-  const request = event.request;
-  if (request.method !== 'GET') return;
-  if (!request.url.startsWith('http')) return;
-
-  const url = new URL(request.url);
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    event.respondWith(handleFont(request, url).catch(() => fetch(request)));
-    return;
-  }
-  if (url.origin !== sw.location.origin) return;
-
-  if (url.pathname.startsWith('/_app/immutable/')) {
-    event.respondWith(handleImmutable(request).catch(() => fetch(request)));
-    return;
-  }
-
-  // the browser always gets a real answer, never a broken interception
-  event.respondWith(handleDefault(request, url).catch(() => fetch(request)));
-});
+sw.addEventListener('fetch',event=>{if(event.request.method!=='GET'||!event.request.url.startsWith('http')||new URL(event.request.url).origin!==sw.location.origin)return;const jobs:Promise<unknown>[]=[],response=handle(event.request,job=>jobs.push(job)).catch(()=>fetch(event.request));event.respondWith(response);event.waitUntil(response.then(()=>Promise.allSettled(jobs)).then(()=>{}).catch(()=>{}));});

@@ -1,5 +1,6 @@
 <script lang="ts">
- import {onDestroy,untrack} from 'svelte';
+ import {pauseWhenHidden} from '$lib/pwa/lifecycle';
+ import {onMount,onDestroy,untrack} from 'svelte';
  import Dialog from '../Dialog.svelte';
  import SelectField from '../SelectField.svelte';
  import PlaybackSpeed from '../PlaybackSpeed.svelte';
@@ -36,6 +37,7 @@
  async function generate(){if(busy)return;pause();playing=false;preview=null;reviewed=false;error='';notice='';const id=++job;controller=new AbortController();const signal=controller.signal;busy=true;try{const request=capturePro(options,source?.id);progress='Checkpointing committed work…';await checkpointCommitted();if(signal.aborted)return;const p=await generateProPreview(request,signal,(done,total,label)=>{if(id===job)progress=`${label} · ${done}/${total}`;});if(id===job&&!signal.aborted){preview=p;tick=0;}}catch(e){if(id===job&&!signal.aborted)error=e instanceof Error?e.message:'Pro preview failed.';}finally{if(id===job){busy=false;controller=null;progress='';}}}
  function cancel(){controller?.abort();job++;controller=null;busy=false;progress='';playing=false;notice='Cancelled. No generated work was applied.';}
  function close(){cancel();onclose();}onDestroy(()=>{controller?.abort();job++;});
+ onMount(()=>pauseWhenHidden(()=>{playing=false;}));
 </script>
 <Dialog title="Pro Mode · flexible character animation" description="Local deformation, contact-aware motion and editable action studies. Standard animation mode remains available." width={920} onclose={close}>
  <div class="pro">

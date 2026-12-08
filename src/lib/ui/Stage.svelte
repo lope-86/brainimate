@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import {createRenderScheduler} from '$lib/render/scheduler';
   import { get } from 'svelte/store';
   import {
     activeLayer,
@@ -636,9 +637,7 @@
       markDirty();
     });
 
-    let raf = 0;
-    const loop = () => {
-      raf = requestAnimationFrame(loop);
+    const scheduler=createRenderScheduler(() => {
       if (editor.contentDirty && contentCtx) {
         editor.contentDirty = false;
         drawContent(contentCtx);
@@ -647,11 +646,13 @@
         editor.overlayDirty = false;
         drawOverlay(overlayCtx);
       }
-    };
-    raf = requestAnimationFrame(loop);
+    });
+    const offDraw=editor.onInvalidate(scheduler.invalidate);
+    const visible=()=>{scheduler.visibilityChanged();if(!document.hidden)editor.markAll();};
+    document.addEventListener('visibilitychange',visible);
 
     return () => {
-      cancelAnimationFrame(raf);
+      scheduler.dispose();offDraw();document.removeEventListener('visibilitychange',visible);
       observer.disconnect();
       canvas.removeEventListener('wheel', onwheel);
       for (const off of unsubscribe) off();

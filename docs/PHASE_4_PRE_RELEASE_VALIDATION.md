@@ -22,7 +22,7 @@ Do not request device retesting after each subphase.
 - An 18-second multi-shot/action/camera/spoken-audio example is available.
   Consolidated physical and perceptual acceptance remains PENDING; automated
   success does not certify production quality. The owner approved 4D and Phase 5. Phase 5 local structured-script automation
-  is implemented separately; see PHASE_5_RESULTS.md. Phase 6 requires owner approval.
+  is implemented separately; see PHASE_5_RESULTS.md. The owner personally watched/approved the Phase 5 demonstration quality and authorized Phase 6.
 
 ## Retain for the consolidated session
 
@@ -84,3 +84,14 @@ action preview contact/occlusion, hair/coat response, detailed PNG/symbol backgr
 long-session memory/cancellation/recovery and the six-second editable demo with
 playable MP4/WebM. None of these has a physical iPhone/iPad PASS recorded.
 Pro visual review must cover every pose and cannot be replaced by unit tests.
+
+## Phase 6 RC1 consolidated handoff — 2026-12-08 UTC
+
+RC preparation is complete on `phase-6-release-candidate`; draft PR #13 targets
+Phase 5, not main. The owner explicitly approved Phase 5 demonstration visual
+quality. This is not a physical installation/microphone/export/device PASS.
+Use PHASE_6_IPHONE_CHECKLIST.md or the separate preview's `/pwa/checklist` for the
+single consolidated physical run, with exact device/OS/build and PASS/FAIL/NOT TESTED.
+All physical cases remain NOT TESTED until the owner submits results. Phase 6
+software/browser/license evidence and actual limitations are in PHASE_6_RESULTS.md.
+Stop ready for that test. Do not finalize the release or merge main without approval.

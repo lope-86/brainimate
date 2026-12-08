@@ -40,6 +40,7 @@
       <h3 class="section">New document</h3>
       <NewDocForm oncreate={create} />
       <button class="open" style="min-height:44px; text-align:left" onclick={() => dialog.set({ kind: 'image-animation' })}><Icon name="image" size={14} /> Animate image sequence…</button>
+      <button class="open" style="min-height:44px; text-align:left" onclick={()=>dialog.set({kind:'app-setup'})}>Install app / iPhone test setup</button>
     </section>
     <section class="col">
       {#if $autosaveOffer}

@@ -1,0 +1,1 @@
+PASS: 17 shipped packages, 19 font binaries/notices, complete matching Mediabunny 1.61.3 MPL-2.0 source and license verified; no new dependencies.
