@@ -1,5 +1,6 @@
 <script lang="ts">
- import {onDestroy} from 'svelte';
+ import {pauseWhenHidden} from '$lib/pwa/lifecycle';
+ import {onMount,onDestroy} from 'svelte';
  import Dialog from '../Dialog.svelte';
  import type {Doc} from '$lib/core/types';
  import {editor,docVersion,historyState} from '$lib/editor/editor';
@@ -42,13 +43,14 @@
  $effect(()=>{void digest;reviewed=false;});
  $effect(()=>{const doc=result?.doc;if(!doc)return;const c=new AbortController();let owned:FrameCanvas|null=null;stop();ready=false;renderer=null;void prepareEpisodeRenderer(doc,undefined,704,c.signal,()=>editor.doc.symbols).then(r=>{owned=r;if(c.signal.aborted){r.dispose?.();return;}renderer=r;ready=true;}).catch(e=>{if(!c.signal.aborted)error=(e as Error).message;});return()=>{c.abort();owned?.dispose?.();};});
  $effect(()=>{const r=renderer,c=monitor,t=tick;if(!r||!c)return;const id=++paint;void(async()=>{const pending=r.prepare?.(t),loading=r.ready&&!r.ready(t);if(loading)await player?.buffer(true);await pending;if(!alive||id!==paint)return;if(c.width!==r.width)c.width=r.width;if(c.height!==r.height)c.height=r.height;r.draw(t);c.getContext('2d')?.drawImage(r.canvas,0,0);if(loading)await player?.buffer(false);})().catch(e=>{if(alive&&id===paint){stop();error=(e as Error).message;}});return()=>{paint++;};});
- async function play(){if(!result||!ready)return;stop();const from=tick>=length-1?0:tick;tick=from;const p=new EpisodePlayback(result.doc,session,message=>progress=message,context??=new AudioContext({sampleRate:24000}));player=p;try{await p.play(from/result.doc.episode!.fps,false);if(player!==p)return;playing=true;const update=()=>{if(!playing||player!==p)return;tick=Math.min(length-1,Math.floor(p.time()*result!.doc.episode!.fps));if(tick>=length-1){stop();return;}raf=requestAnimationFrame(update);};raf=requestAnimationFrame(update);}catch(e){stop();error=(e as Error).message;}}
+ async function play(){if(!result||!ready)return;stop();const from=tick>=length-1?0:tick;tick=from;if(context?.state==='closed')context=null;const p=new EpisodePlayback(result.doc,session,message=>progress=message,context??=new AudioContext({sampleRate:24000}),message=>{error=message;stop();});player=p;try{await p.play(from/result.doc.episode!.fps,false);if(player!==p)return;playing=true;const update=()=>{if(!playing||player!==p)return;if(!p.active){stop();return;}tick=Math.min(length-1,Math.floor(p.time()*result!.doc.episode!.fps));if(tick>=length-1){stop();return;}raf=requestAnimationFrame(update);};raf=requestAnimationFrame(update);}catch(e){stop();error=(e as Error).message;}}
  function apply(){const approved=reviewed;run(()=>{if(!result||!fresh||!approved)throw Error('Generate and review the current plan first.');applyAutomation(result.doc,request);request=captureDirector();status='Applied editable episode as one native Undo step. Continue in Episode, Pro, Director or the normal studio.';});}
  function download(){if(result&&fresh)void task(async()=>{status=await saveEpisodeCopy(result!.doc);});}
  function video(){if(result&&fresh)void task(async signal=>{const blob=await exportEpisode(result!.doc,format,undefined,signal,p=>progress=`Encoding ${Math.round(p*100)}%`,()=>editor.doc.symbols,true,1280),r=await saveBlob(blob,result!.doc.name+'.'+format,{ext:'.'+format,mime:blob.type,description:'Automated editable episode video'});status=r?deliveryMessage(r.fileName,r.delivery):'Video download cancelled.';});}
  function json(contract=false){void task(async()=>{const value=contract?{...AUTOMATION_PROTOCOL,catalog:catalog.sources.map(s=>({id:s.id,name:s.name,rigs:catalog.cast.filter(c=>c.source===s.id)}))}:plan;if(!value)throw Error('Plan the script first.');const r=await saveBlob(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),contract?'brainimate-automation-v1.json':'brainimate-plan.json',{ext:'.json',mime:'application/json',description:'Reviewable local automation JSON'});status=r?deliveryMessage(r.fileName,r.delivery):'JSON download cancelled.';});}
  function close(){controller?.abort();stop();onclose();}
  onDestroy(()=>{alive=false;paint++;controller?.abort();stop();session.dispose();if(context)void context.close();});
+ onMount(()=>pauseWhenHidden(stop));
 </script>
 
 <Dialog title="Automation studio · Local prototype" description="Turn a structured script into editable native scenes. All planning and rendering stay on this device." width={1100} onclose={close}>

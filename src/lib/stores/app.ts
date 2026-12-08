@@ -36,6 +36,7 @@ export type Dialog =
   | { kind: 'image-animation' }
   | { kind: 'interpolation'; layerId?: string }
   | { kind: 'recovery' }
+  | { kind: 'app-setup' }
   | { kind: 'character-studio' }
   | { kind: 'pro-studio' }
   | { kind: 'director-studio' }

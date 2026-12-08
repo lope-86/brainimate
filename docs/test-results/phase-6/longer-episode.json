@@ -1,0 +1,12 @@
+{
+  "seconds": 126,
+  "frames": 1512,
+  "scenes": 21,
+  "clips": 30,
+  "peakDecodedSamples": 1340037,
+  "disposedSessions": 1,
+  "outputBytes": 9145262,
+  "resolution": 320,
+  "cancellation": true,
+  "physicalDevice": "NOT TESTED"
+}

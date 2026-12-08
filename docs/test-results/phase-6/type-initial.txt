@@ -1,0 +1,28 @@
+
+> brainimate@1.0.0 check /workspace/brainimate
+> svelte-kit sync && svelte-check --tsconfig ./tsconfig.json
+
+Loading svelte-check in workspace: /workspace/brainimate
+Getting Svelte diagnostics...
+
+/workspace/brainimate/src/lib/episode/playback.test.ts:10:185
+Error: Cannot assign to 'state' because it is a read-only property. 
+
+function fixture(){const doc=makeDoc(320,240,24);doc.episode=makeEpisode(doc);doc.episode.scenes[0].frames=24*24;const ctx={state:'suspended',currentTime:0,suspend:vi.fn(async()=>{ctx.state='suspended';}),resume:vi.fn(async()=>{ctx.state='running';})} as unknown as AudioContext;return{doc,ctx};}
+it('does not resume scene-buffered playback when pending local audio completes',async()=>{const {doc,ctx}=fixture();let finish!:(v:any)=>void;vi.mocked(episodeAudioWindow).mockResolvedValueOnce(null).mockImplementationOnce(()=>new Promise(r=>finish=r)).mockResolvedValue(null);const playback=new EpisodePlayback(doc,{} as any,()=>{},ctx);await playback.play(0,false);ctx.currentTime=7.95;playback.time(1000);await playback.buffer(true);finish(null);await Promise.resolve();await Promise.resolve();await Promise.resolve();expect(ctx.resume).toHaveBeenCalledOnce();expect(ctx.state).toBe('suspended');await playback.buffer(false);expect(ctx.resume).toHaveBeenCalledTimes(2);playback.dispose();expect(playback.active).toBe(false);});
+
+/workspace/brainimate/src/lib/episode/playback.test.ts:10:233
+Error: Cannot assign to 'state' because it is a read-only property. 
+
+function fixture(){const doc=makeDoc(320,240,24);doc.episode=makeEpisode(doc);doc.episode.scenes[0].frames=24*24;const ctx={state:'suspended',currentTime:0,suspend:vi.fn(async()=>{ctx.state='suspended';}),resume:vi.fn(async()=>{ctx.state='running';})} as unknown as AudioContext;return{doc,ctx};}
+it('does not resume scene-buffered playback when pending local audio completes',async()=>{const {doc,ctx}=fixture();let finish!:(v:any)=>void;vi.mocked(episodeAudioWindow).mockResolvedValueOnce(null).mockImplementationOnce(()=>new Promise(r=>finish=r)).mockResolvedValue(null);const playback=new EpisodePlayback(doc,{} as any,()=>{},ctx);await playback.play(0,false);ctx.currentTime=7.95;playback.time(1000);await playback.buffer(true);finish(null);await Promise.resolve();await Promise.resolve();await Promise.resolve();expect(ctx.resume).toHaveBeenCalledOnce();expect(ctx.state).toBe('suspended');await playback.buffer(false);expect(ctx.resume).toHaveBeenCalledTimes(2);playback.dispose();expect(playback.active).toBe(false);});
+
+/workspace/brainimate/src/lib/episode/playback.test.ts:11:372
+Error: Cannot assign to 'currentTime' because it is a read-only property. 
+function fixture(){const doc=makeDoc(320,240,24);doc.episode=makeEpisode(doc);doc.episode.scenes[0].frames=24*24;const ctx={state:'suspended',currentTime:0,suspend:vi.fn(async()=>{ctx.state='suspended';}),resume:vi.fn(async()=>{ctx.state='running';})} as unknown as AudioContext;return{doc,ctx};}
+it('does not resume scene-buffered playback when pending local audio completes',async()=>{const {doc,ctx}=fixture();let finish!:(v:any)=>void;vi.mocked(episodeAudioWindow).mockResolvedValueOnce(null).mockImplementationOnce(()=>new Promise(r=>finish=r)).mockResolvedValue(null);const playback=new EpisodePlayback(doc,{} as any,()=>{},ctx);await playback.play(0,false);ctx.currentTime=7.95;playback.time(1000);await playback.buffer(true);finish(null);await Promise.resolve();await Promise.resolve();await Promise.resolve();expect(ctx.resume).toHaveBeenCalledOnce();expect(ctx.state).toBe('suspended');await playback.buffer(false);expect(ctx.resume).toHaveBeenCalledTimes(2);playback.dispose();expect(playback.active).toBe(false);});
+it('stops a frozen audio clock after device interruption and reports a retryable error once',async()=>{const {doc,ctx}=fixture(),fault=vi.fn();vi.mocked(episodeAudioWindow).mockResolvedValue(null);const playback=new EpisodePlayback(doc,{} as any,()=>{},ctx,fault);await playback.play(0,false);(ctx as any).state='interrupted';playback.time();playback.time();expect(playback.active).toBe(false);expect(fault).toHaveBeenCalledOnce();expect(fault).toHaveBeenCalledWith(expect.stringMatching(/interrupted/));});
+
+====================================
+svelte-check found 3 errors and 0 warnings in 1 file
+ ELIFECYCLE  Command failed with exit code 1.

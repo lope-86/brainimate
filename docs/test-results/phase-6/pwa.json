@@ -1,0 +1,29 @@
+{
+  "status": {
+    "type": "cache-status",
+    "build": "1796742270690",
+    "ready": true,
+    "coreCached": 106,
+    "coreTotal": 106,
+    "runtimeBytes": 0,
+    "runtimeEntries": 0,
+    "runtimeLimit": 25165824
+  },
+  "shell": {
+    "bytes": 3517228,
+    "entries": 106
+  },
+  "runtime": {
+    "type": "cache-status",
+    "build": "1796742270690",
+    "ready": true,
+    "coreCached": 106,
+    "coreTotal": 106,
+    "runtimeBytes": 3106169,
+    "runtimeEntries": 1,
+    "runtimeLimit": 25165824
+  },
+  "idleFrames": 0,
+  "waitingUpdate": "PASS; dirty blocks reload, explicit activation preserves saved/recovered native work",
+  "physicalDevice": "NOT TESTED"
+}

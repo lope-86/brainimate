@@ -1,0 +1,26 @@
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "codec_name": "h264",
+            "codec_type": "video",
+            "width": 320,
+            "height": 180,
+            "duration": "126.000000"
+        },
+        {
+            "codec_name": "pcm_s16le",
+            "codec_type": "audio",
+            "duration": "126.000000"
+        }
+    ],
+    "format": {
+        "duration": "126.000000",
+        "size": "9145262"
+    }
+}

@@ -1,3 +1,12 @@
-import {it,expect} from 'vitest';
-import {audibleContextTime} from './playback';
+import {it,expect,vi,afterEach} from 'vitest';
+import {makeDoc} from '$lib/editor/editor';
+import {makeEpisode} from './model';
+import {episodeAudioWindow} from './audio';
+vi.mock('./audio',async original=>({...await original<typeof import('./audio')>(),episodeAudioWindow:vi.fn()}));
+afterEach(()=>vi.mocked(episodeAudioWindow).mockReset());
+import {EpisodePlayback,audibleContextTime} from './playback';
 it('uses the audio device timestamp for visual timing, bounds it during buffering, and falls back to output latency',()=>{const ctx={currentTime:5,outputLatency:.1,getOutputTimestamp:()=>({contextTime:4.8,performanceTime:1000})} as AudioContext;expect(audibleContextTime(ctx,1100)).toBeCloseTo(4.9);expect(audibleContextTime(ctx,1800)).toBe(5);expect(audibleContextTime({...ctx,getOutputTimestamp:()=>({})} as AudioContext,1000)).toBe(4.9);});
+
+function fixture(){const doc=makeDoc(320,240,24);doc.episode=makeEpisode(doc);doc.episode.scenes[0].frames=24*24;const ctx={state:'suspended',currentTime:0,suspend:vi.fn(async()=>{(ctx as any).state='suspended';}),resume:vi.fn(async()=>{(ctx as any).state='running';})} as unknown as AudioContext;return{doc,ctx};}
+it('does not resume scene-buffered playback when pending local audio completes',async()=>{const {doc,ctx}=fixture();let finish!:(v:any)=>void;vi.mocked(episodeAudioWindow).mockResolvedValueOnce(null).mockImplementationOnce(()=>new Promise(r=>finish=r)).mockResolvedValue(null);const playback=new EpisodePlayback(doc,{} as any,()=>{},ctx);await playback.play(0,false);(ctx as any).currentTime=7.95;playback.time(1000);await playback.buffer(true);finish(null);await Promise.resolve();await Promise.resolve();await Promise.resolve();expect(ctx.resume).toHaveBeenCalledOnce();expect(ctx.state).toBe('suspended');await playback.buffer(false);expect(ctx.resume).toHaveBeenCalledTimes(2);playback.dispose();expect(playback.active).toBe(false);});
+it('stops a frozen audio clock after device interruption and reports a retryable error once',async()=>{const {doc,ctx}=fixture(),fault=vi.fn();vi.mocked(episodeAudioWindow).mockResolvedValue(null);const playback=new EpisodePlayback(doc,{} as any,()=>{},ctx,fault);await playback.play(0,false);(ctx as any).state='interrupted';playback.time();playback.time();expect(playback.active).toBe(false);expect(fault).toHaveBeenCalledOnce();expect(fault).toHaveBeenCalledWith(expect.stringMatching(/interrupted/));});

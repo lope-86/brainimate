@@ -22,7 +22,9 @@
     "package:director": "node scripts/iphone-build.js --phase-4b",
     "package:episode": "node scripts/iphone-build.js --phase-4c",
     "package:reliability": "node scripts/iphone-build.js --phase-4d",
-    "package:automation": "node scripts/iphone-build.js --phase-5"
+    "package:automation": "node scripts/iphone-build.js --phase-5",
+    "assets:pwa": "node scripts/pwa-assets.mjs",
+    "package:release-candidate": "node scripts/iphone-build.js --phase-6"
   },
   "engines": {
     "node": ">=20"

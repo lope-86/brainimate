@@ -77,6 +77,8 @@
       {:catch}
         <Dialog title="Character studio could not open" onclose={close}><p role="alert">The character tools could not load. Your project is retained; close and try again.</p></Dialog>
       {/await}
+    {:else if $dialog.kind === 'app-setup'}
+      {#await import('./dialogs/AppSetup.svelte')}<Dialog title="Opening app setup" onclose={close}><p>Loading installation guidance…</p></Dialog>{:then loaded}<loaded.default onclose={close}/>{:catch}<Dialog title="App setup unavailable" onclose={close}><p role="alert">Your project remains open. Try again when online.</p></Dialog>{/await}
     {:else if $dialog.kind === 'recovery'}
       <Recovery onclose={close} />
     {:else if $dialog.kind === 'export'}

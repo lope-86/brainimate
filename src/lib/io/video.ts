@@ -1,6 +1,6 @@
 import { AudioBufferSource, BufferTarget, CanvasSource, Mp4OutputFormat, Output, Quality, WebMOutputFormat, canEncodeAudio } from 'mediabunny';
 import { canEncodeVideo } from 'mediabunny';
-import {abortable} from './interpolation';
+import {encodingStep,boundedCleanup,keepExportAwake} from './export-lifecycle';
 import type { Doc } from '$lib/core/types';
 import { abortError, breath, checkAbort, frameCanvas, prepareExport, scaledSize } from './render';
 import type { ExportRange, Progress, FrameCanvas } from './render';
@@ -55,7 +55,7 @@ export async function exportVideo(doc: Doc, o: VideoOptions, signal?: AbortSigna
 // Existing encoder loop, shared by single-scene and episode output.
 export async function exportRenderedVideo(out:FrameCanvas,fps:number,count:number,o:VideoOptions,audio?:AudioBuffer|AudioFeed,signal?:AbortSignal,progress?:Progress,from=0,destination?:VideoDestination):Promise<Blob>{
   checkAbort(signal);
-  const wait=<T>(work:Promise<T>)=>signal?abortable(work,signal):work;
+  const wait=<T>(work:Promise<T>,label='Video encoding')=>encodingStep(work,signal,label);
   const {width,height}=out,alpha=o.format==='webm'&&o.transparent;
   const audioCodec=audio?await wait(audioCodecFor(o.format,audio.numberOfChannels,audio.sampleRate)):null;
   const target = destination?.target??new BufferTarget();
@@ -70,27 +70,29 @@ export async function exportRenderedVideo(out:FrameCanvas,fps:number,count:numbe
   output.addVideoTrack(source, { frameRate: fps });
   const sound=audioCodec?new AudioBufferSource({codec:audioCodec,...(audioCodec==='pcm-s16'?{}:{bitrate:96000})}):null;
   if(sound)output.addAudioTrack(sound);
+  const releaseScreen=keepExportAwake(signal);
   try {
-    await wait(output.start());
+    await wait(output.start(),'Starting export');
     let audioError:unknown;
-    const audioTask=sound&&audio?(async()=>{if('chunks' in audio){for await(const chunk of audio.chunks()){checkAbort(signal);await wait(sound.add(chunk));}}else await wait(sound.add(audio));sound.close();})().catch(e=>{audioError=e;}):Promise.resolve();
+    const audioTask=sound&&audio?(async()=>{if('chunks' in audio){for await(const chunk of audio.chunks()){checkAbort(signal);await wait(sound.add(chunk),'Audio encoding');}}else await wait(sound.add(audio),'Audio encoding');sound.close();})().catch(e=>{audioError=e;}):Promise.resolve();
     for (let i = 0; i < count; i++) {
       checkAbort(signal);
       if(audioError)throw audioError;
-      if(out.prepare)await wait(out.prepare(from+i));
+      if(out.prepare)await wait(out.prepare(from+i),'Loading scene');
       out.draw(from + i);
       await wait(source.add(i / fps, 1 / fps));
-      progress?.((i + 1) / count);
+      progress?.(.99 * (i + 1) / count);
       if (i % 2 === 1) await breath();
     }
     source.close();
-    await wait(audioTask);if(audioError)throw audioError;checkAbort(signal);
-    await wait(output.finalize());
+    await wait(audioTask,'Finishing audio');if(audioError)throw audioError;checkAbort(signal);
+    await wait(output.finalize(),'Finalizing video');
+    progress?.(1);
   } catch (e) {
-    await output.cancel().catch(() => {});
-    await destination?.abort();
+    await boundedCleanup(()=>output.cancel());
+    if(destination)await boundedCleanup(()=>destination.abort());
     throw signal?.aborted ? abortError() : e;
-  }
+  }finally{releaseScreen();}
   if(destination)return destination.finish(format.mimeType);
   if (!('buffer' in target)||!target.buffer) throw new Error('The video came out empty');
   return new Blob([target.buffer as ArrayBuffer], { type: format.mimeType });

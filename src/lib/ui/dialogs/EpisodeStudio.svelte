@@ -1,5 +1,6 @@
 <script lang="ts">
- import {onDestroy,untrack} from 'svelte';
+ import {pauseWhenHidden} from '$lib/pwa/lifecycle';
+ import {onMount,onDestroy,untrack} from 'svelte';
  import Dialog from '../Dialog.svelte';
  import {pruneAssets} from '$lib/core/assets';
  import {editor,docVersion,historyState} from '$lib/editor/editor';
@@ -44,8 +45,8 @@
   void prepareEpisodeRenderer(snapshot,undefined,704,c.signal,()=>editor.doc.symbols,()=>pruneAssets({...editor.doc,episode:undefined,automation:undefined}).assets,at).then(r=>{owned=r;if(c.signal.aborted){r.dispose?.();return;}renderer=r;ready=true;}).catch(e=>{if(!c.signal.aborted)error=e instanceof Error?e.message:'Preview could not load.';});return()=>{c.abort();owned?.dispose?.();};
  });
  $effect(()=>{const r=renderer,c=monitor,t=tick,id=++paintJob;if(!r||!c)return;cancelAnimationFrame(paintRaf);paintRaf=requestAnimationFrame(()=>{void(async()=>{const pending=r.prepare?.(t),loading=r.ready&&!r.ready(t);if(loading)await playback?.buffer(true);await pending;if(id!==paintJob||!alive)return;if(c.width!==r.width)c.width=r.width;if(c.height!==r.height)c.height=r.height;r.draw(t);c.getContext('2d')?.drawImage(r.canvas,0,0);if(loading)await playback?.buffer(false);})().catch(e=>{if(id===paintJob&&alive){error=e instanceof Error?e.message:'Preview frame failed.';stop();}});});return()=>{paintJob++;cancelAnimationFrame(paintRaf);};});
- async function play(){if(!ready||!renderer)return;stop();error='';const from=tick>=length-1?0:tick;tick=from;const player=new EpisodePlayback(monitorDoc,audioSession,message=>{if(alive)progress=message;},playbackContext??=new AudioContext({sampleRate:24000}));playback=player;
-  try{await player.play(from/fps,loop);if(playback!==player)return;playing=true;const frameLoop=()=>{if(!playing||playback!==player)return;const seconds=player.time(),next=Math.floor(seconds*fps);if(!loop&&seconds>=length/fps){tick=length-1;stop();return;}tick=Math.min(length-1,next);raf=requestAnimationFrame(frameLoop);};raf=requestAnimationFrame(frameLoop);}catch(e){stop();error=e instanceof Error?e.message:'Audio playback is unavailable. Try pressing Play again.';}
+ async function play(){if(!ready||!renderer)return;stop();error='';const from=tick>=length-1?0:tick;tick=from;if(playbackContext?.state==='closed')playbackContext=null;const player=new EpisodePlayback(monitorDoc,audioSession,message=>{if(alive)progress=message;},playbackContext??=new AudioContext({sampleRate:24000}),message=>{error=message;stop();});playback=player;
+  try{await player.play(from/fps,loop);if(playback!==player)return;playing=true;const frameLoop=()=>{if(!playing||playback!==player)return;if(!player.active){stop();return;}const seconds=player.time(),next=Math.floor(seconds*fps);if(!loop&&seconds>=length/fps){tick=length-1;stop();return;}tick=Math.min(length-1,next);raf=requestAnimationFrame(frameLoop);};raf=requestAnimationFrame(frameLoop);}catch(e){stop();error=e instanceof Error?e.message:'Audio playback is unavailable. Try pressing Play again.';}
  }
 
  async function task(action:(signal:AbortSignal)=>Promise<void>){if(busy)return;stop();busy=true;error='';status='';progress='Preparing locally…';const c=new AbortController(),id=++job;controller=c;try{await action(c.signal);}catch(e){if(alive&&id===job){if(isAbort(e))status='Cancelled. Your editable project is retained.';else error=e instanceof Error?e.message:String(e);}}finally{if(alive&&id===job){busy=false;progress='';controller=null;}}}
@@ -66,6 +67,7 @@
  async function soundtrack(){const snapshot=doc;void task(async signal=>{const audio=await episodeAudio(snapshot,scope==='scene'?active?.id:undefined,signal);if(!audio)throw new Error('No audible clips in this range.');const bytes=wavBytes(audio),r=await saveBlob(new Blob([bytes as Uint8Array<ArrayBuffer>],{type:'audio/wav'}),snapshot.name+'.wav',{ext:'.wav',mime:'audio/wav',description:'Uncompressed episode soundtrack'});status=r?deliveryMessage(r.fileName,r.delivery):'Soundtrack download cancelled.';});}
  function close(){controller?.abort();monitorController?.abort();stop();onclose();}
  onDestroy(()=>{audioSession.dispose();paintJob++;cancelAnimationFrame(paintRaf);alive=false;job++;controller?.abort();monitorController?.abort();stop();if(playbackContext)void playbackContext.close();pause();});
+ onMount(()=>pauseWhenHidden(stop));
 </script>
 
 <Dialog title="Episode studio" description="Compose native scenes, reusable artwork, audio and editable lip-sync. Files and rendering stay in your browser." width={1040} onclose={close}>

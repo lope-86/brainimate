@@ -301,6 +301,7 @@ export function buildMenus(p: Preferences, outline: boolean, workspace: string, 
       items: [
         c('help.shortcuts'),
         c('help.start', { label: 'Getting started' }),
+        c('help.install', { label: 'Install / app status' }),
         SEP,
         c('help.about'),
         c('help.report', { label: 'Report a problem...' })

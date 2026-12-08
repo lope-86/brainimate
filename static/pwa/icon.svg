@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>brainIMATE app icon</title>
+  <defs><linearGradient id="night" x2="1" y2="1"><stop stop-color="#11151e"/><stop offset="1" stop-color="#27212c"/></linearGradient><linearGradient id="gold" x2=".8" y2="1"><stop stop-color="#f0c58d"/><stop offset="1" stop-color="#c28a59"/></linearGradient></defs>
+  <path fill="url(#night)" d="M0 0h512v512H0z"/>
+  <circle cx="142" cy="270" r="52" fill="#d19a66" opacity=".38"/>
+  <circle cx="222" cy="167" r="84" fill="url(#gold)" opacity=".64"/>
+  <circle cx="318" cy="326" r="108" fill="url(#gold)"/>
+  <path d="M294 278Q289 275 289 283v86q0 8 7 4l69-43q7-4 0-8z" fill="#171820"/>
+  <path d="M274 231a97 97 0 0 1 115 48" fill="none" stroke="#fff0d5" stroke-opacity=".35" stroke-linecap="round" stroke-width="5"/>
+</svg>

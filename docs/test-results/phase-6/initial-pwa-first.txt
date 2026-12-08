@@ -1,0 +1,15 @@
+PASS manifest/icons/startup metadata, mobile setup, idle requested frames, bounded demand cache, offline shell/native source, and 12-item local report {"status":{"type":"cache-status","build":"1796741740128","ready":true,"coreCached":106,"coreTotal":106,"runtimeBytes":0,"runtimeEntries":0,"runtimeLimit":25165824},"shell":{"bytes":3517147,"entries":106},"runtime":{"type":"cache-status","build":"1796741740128","ready":true,"coreCached":106,"coreTotal":106,"runtimeBytes":3106169,"runtimeEntries":1,"runtimeLimit":25165824},"idleFrames":0}
+node:internal/process/promises:394
+    triggerUncaughtException(err, true /* fromPromise */);
+    ^
+
+page.waitForEvent: Timeout 30000ms exceeded while waiting for event "filechooser"
+=========================== logs ===========================
+waiting for event "filechooser"
+============================================================
+    at /workspace/brainimate/scripts/production-pwa-smoke.mjs:25:360 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.22.3

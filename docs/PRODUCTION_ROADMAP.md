@@ -40,7 +40,7 @@ Defer the following physical checks until consolidated pre-release: perform one 
 PASS/FAIL/NOT TESTED per case, heat/memory, Files/Downloads, codec/audio and OS-kill
 recovery evidence. Physical passes cannot be inferred from Chromium emulation.
 
-## Milestone 5 — Local automation prototype (approved; stop before Phase 6)
+## Milestone 5 — Local automation prototype (completed; owner approved quality and Phase 6)
 
 The owner accepted 4D and approved the documented local/free design and prototype
 on 2026-12-03. Follow PHASE_5_DESIGN.md and AUTOMATION_PROTOCOL.md: structured
@@ -56,12 +56,17 @@ required account, large model download, GPU rental, hosted inference, or major c
 run without explicit approval. Preserve deterministic/manual workflows and originals.
 Approval precedes implementation of this major phase and any expensive operation.
 
-## Milestone 6 — Final release (explicit approval required)
+## Milestone 6 — Release candidate (owner authorized; final release pending)
 
-Resolve acceptance failures, verify the complete license/source/font distribution,
-repeat required release checks, consolidate device/perceptual/audio evidence, and
-prepare versioned native examples, backups, release notes and reproducible build.
-Request approval for release publication and any main merge; neither is automatic.
+The owner personally watched and approved the Phase 5 demonstration quality and
+authorized this phase. Continue from `82017ae` on `phase-6-release-candidate`.
+Prepare installable iPhone/iPad PWA metadata/assets, local installation/status/checklist,
+bounded offline/demand caching, safe updates, idle/background rendering, recording,
+export and recovery safeguards. Preserve native artwork/motion and earlier builds.
+Use PHASE_6_RESULTS.md and PHASE_6_IPHONE_CHECKLIST.md for evidence and limits.
+Publish a separate login-free RC; stop ready for consolidated physical iPhone/iPad
+validation. All physical results begin NOT TESTED. Address actual reported failures,
+then request explicit final release and main merge approval; neither is automatic.
 
 ## Efficiency and spending
 
@@ -74,7 +79,11 @@ paid operations, substantial model downloads/training or other unusually costly 
 
 Phase 4C owner approval was received on 2026-12-02. Sole developer Codex continues
 from completed 4B `cea31a2` on `phase-4c-scene-episode-production`. 4C is complete (see PHASE_4C_RESULTS.md). The owner approved 4D on 2026-12-03,
-continuing from `b7606af` on `phase-4d-production-reliability`. 4D is accepted. Phase 5 now continues from `c78e0b3` on
-`phase-5-local-automation`. Stop at Phase 5 software completion for review and request
-Phase 6 approval. Physical iPhone/iPad tests are deferred until Phase 6; no main
-merge, final release, paid service or expensive model operation is implied.
+continuing from `b7606af` on `phase-4d-production-reliability`. 4D and Phase 5 are accepted. Phase 5 completed on `phase-5-local-automation`
+at `82017ae`; its visual quality was personally approved by the owner. Phase 6
+continues on `phase-6-release-candidate`, stopping at physical testing readiness.
+No main merge, final release, paid service or expensive model operation is implied.
+
+Phase 6 RC1 continues under the owner's explicit approval. Phase 5 visual acceptance
+is recorded without inferring iOS installation/recording/export/device test passes.
+Stop at the RC handoff. No final release, main merge or new milestone is authorized.

@@ -1,0 +1,11 @@
+import {it,expect,vi,afterEach} from 'vitest';
+import {get} from 'svelte/store';
+import {editor} from '$lib/editor/editor';
+import {dirty} from '$lib/stores/app';
+import {saving} from './files';
+import {saveBlob} from './save';
+import {downloadRecoveryBackup} from './recovery-backup';
+vi.mock('./save',async importOriginal=>({...await importOriginal<typeof import('./save')>(),saveBlob:vi.fn()}));
+afterEach(()=>{saving.set(false);vi.mocked(saveBlob).mockReset();});
+it('downloads exact checkpoint bytes without replacing or marking newer work saved; rejects overlapping saves',async()=>{const blob=new Blob(['original checkpoint bytes']),doc=editor.doc;dirty.set(true);let finish!:(v:any)=>void;vi.mocked(saveBlob).mockImplementationOnce(()=>new Promise(r=>finish=r));const copy={blob,name:'Earlier artwork',time:1000},pending=downloadRecoveryBackup(copy);expect(get(saving)).toBe(true);await expect(downloadRecoveryBackup(copy)).rejects.toThrow(/already in progress/);expect(vi.mocked(saveBlob).mock.calls[0][0]).toBe(blob);expect(vi.mocked(saveBlob).mock.calls[0][1]).toMatch(/Earlier artwork.*backup.*brainimate$/);finish({delivery:'download',fileName:'Earlier.brainimate'});expect(await pending).toMatch(/Check Downloads or Files/);expect(editor.doc).toBe(doc);expect(get(dirty)).toBe(true);expect(get(saving)).toBe(false);});
+it('retains browser copies and unlocks after cancelled or failed backup delivery',async()=>{const copy={blob:new Blob(['retained']),name:'Artwork',time:1000};vi.mocked(saveBlob).mockResolvedValueOnce(null);expect(await downloadRecoveryBackup(copy)).toMatch(/retained/);vi.mocked(saveBlob).mockRejectedValueOnce(Error('Disk unavailable'));await expect(downloadRecoveryBackup(copy)).rejects.toThrow('Disk unavailable');expect(get(saving)).toBe(false);expect(await copy.blob.text()).toBe('retained');});

@@ -1,0 +1,11 @@
+PASS two-finger pan/pinch cancels in-progress pencil; remaining finger cannot draw
+PASS fresh single-finger stroke after navigation
+PASS navigation with Pen creates no item
+PASS navigation with Bone creates no item
+PASS navigation with Paint bucket creates no item
+PASS timeline touch scroll,44px aligned rows, no keyframe mutations
+PASS explicit frame-edit mode
+PASS cancelled frame drag does not move keyframes
+PASS20realIndexedDB cleanup/snapshot races preserve latest payload
+PASS cross-tab cleanup preserves another session
+PASS no browser errors

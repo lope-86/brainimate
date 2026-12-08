@@ -1,0 +1,2 @@
+PASS: 17 shipped packages covered, all 19 fonts verified, complete matching Mediabunny source verified.
+Prepared artifacts/brainimate-phase-6-rc1-iphone-test.zip (48846144 bytes), with per-file SHA256SUMS.txt. No upload or deployment performed.
