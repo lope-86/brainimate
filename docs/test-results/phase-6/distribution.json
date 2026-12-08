@@ -1,0 +1,8 @@
+{
+  "file": "artifacts/brainimate-phase-6-rc1-iphone-test.zip",
+  "bytes": 48847360,
+  "sha256": "81d6cce671c04494a9927ec16fcfd779730dc2e907c75b56b2de56dea934209b",
+  "priorArchivesUnchanged": 12,
+  "validatedImplementation": "30bd3fa728001fc315a93827dfa33cbfd0c13dc7",
+  "licenseAudit": "PASS; 17 runtime packages, 19 fonts, matching Mediabunny source"
+}

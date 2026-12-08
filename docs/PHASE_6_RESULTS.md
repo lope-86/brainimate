@@ -104,3 +104,29 @@ See PHASE_6_IPHONE_CHECKLIST.md, `/pwa/checklist` and
 PHASE_6_PREVIEW_VERIFICATION.json for handoff and anonymous publication evidence.
 Stop here for the owner's physical test; fix actual reports before requesting final
 release/main approval.
+
+## Published review candidate — 2026-12-08 UTC
+
+- Studio: https://brainimate-phase-6-rc1.gwolajuh863.chatgpt.site/editor
+- Physical checklist: https://brainimate-phase-6-rc1.gwolajuh863.chatgpt.site/pwa/checklist
+- Approved demonstration: https://brainimate-phase-6-rc1.gwolajuh863.chatgpt.site/examples/automation/
+- Draft review PR: https://github.com/lope-86/brainimate/pull/13 (base Phase 5;
+  no main merge). Validated implementation commit `30bd3fa728001fc315a93827dfa33cbfd0c13dc7`.
+- Anonymous verification: **233/233** files/routes HTTP 200 with exact build bytes,
+  no redirect, credentials or cookies. A fresh TLS-validated Chromium mobile
+  context opened the compiled editor/install/offline status, generated/played
+  the 42-second/seven-scene automation and opened the 12-item checklist; no page
+  errors. This does not establish physical Safari or device installation success.
+- Sites version 2 `appgprj_6b181942526481918b15114697683577~appgver_29134016dd04819184ef71f3510c7f37`,
+  static source `2d01c7ddc75c7117991f07260c091ade93d5e0a1`, succeeded deployment
+  `appgdep_6b181d7a5a248191850564fe5374f3a4`. Earlier unpublished version 1 remains
+  saved. The five prior Pro/4B/4C/4D/5 previews' editor bytes were verified unchanged.
+- Hosting limitation: movie Range requests return full HTTP 200, not 206 partial
+  responses. Initial movie load/seeking can require the complete download. Native
+  app export/download remains local. The old host had the same limitation.
+- A short-lived Sites source credential expired during upload; it was renewed and
+  synchronization succeeded without changing accounts, losing progress or altering
+  GitHub permissions. There is no remaining publication/permission blocker.
+
+RC software preparation is complete. **STOPPED: awaiting the owner's consolidated
+physical iPhone/iPad results. Final release and main merge remain unapproved.**

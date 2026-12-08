@@ -87,3 +87,8 @@ No main merge, final release, paid service or expensive model operation is impli
 Phase 6 RC1 continues under the owner's explicit approval. Phase 5 visual acceptance
 is recorded without inferring iOS installation/recording/export/device test passes.
 Stop at the RC handoff. No final release, main merge or new milestone is authorized.
+
+RC1 readiness recorded on 2026-12-08: 719 automated checks/110 files, 25 browser
+suites, types/build/license checks pass. Separate preview and draft PR #13 are
+published; see PHASE_6_RESULTS.md. Software preparation stopped for the owner's
+consolidated physical test. Final release and main merge remain unapproved.
