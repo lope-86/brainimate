@@ -1,0 +1,6 @@
+PASS Director dialog opens and monitor advances on real animation frames
+PASS cancel, shot reordering/draft Undo/Redo and reversible original-wide comparison
+PASS framing presets and reversible add/duplicate/delete storyboard operations
+PASS actual monitor playback/scrub, cut and dissolve, tracking, five touch/desktop layouts, native sandbox download, original open project unchanged
+PASS real local MP4 export/decode, 640×360 / 6 seconds, movement across shots and different framing from Phase 4A {"width":640,"height":360,"seconds":6,"captureChanged":65979,"settleChanged":64088,"cameraChanged":70128}
+PASS editable pans/zooms/roll/linear keys, dip, adjusted depth, animated impact, Apply/Undo/Redo, native ZIP reopen with untouched scene layers

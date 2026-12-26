@@ -1,0 +1,17 @@
+{
+  "compiledNativePreview": true,
+  "offlineCelPlanAudioPreview": true,
+  "independentCels": 120,
+  "rigs": 0,
+  "nativeDownload": true,
+  "mobileLayouts": 3,
+  "normalSpeedMovie": {
+    "duration": 10,
+    "current": 0.489584,
+    "rate": 1,
+    "width": 640,
+    "height": 360,
+    "error": null
+  },
+  "physicalDevice": "NOT TESTED"
+}

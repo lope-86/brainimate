@@ -1,0 +1,71 @@
+{
+  "timeline_vs_export": [
+    {
+      "frame": 0,
+      "mean_absolute_rgb_error": 2.295558449074074,
+      "psnr_db": 36.942028694884975
+    },
+    {
+      "frame": 52,
+      "mean_absolute_rgb_error": 1.8808637152777778,
+      "psnr_db": 38.55062401076864
+    },
+    {
+      "frame": 78,
+      "mean_absolute_rgb_error": 1.840162037037037,
+      "psnr_db": 38.77840103584022
+    },
+    {
+      "frame": 106,
+      "mean_absolute_rgb_error": 1.788025173611111,
+      "psnr_db": 38.97110068716187
+    },
+    {
+      "frame": 154,
+      "mean_absolute_rgb_error": 1.7555497685185186,
+      "psnr_db": 39.22911228112478
+    },
+    {
+      "frame": 210,
+      "mean_absolute_rgb_error": 2.1573697916666665,
+      "psnr_db": 36.84590219721127
+    },
+    {
+      "frame": 239,
+      "mean_absolute_rgb_error": 2.029576099537037,
+      "psnr_db": 37.43464662760497
+    }
+  ],
+  "video": {
+    "programs": [],
+    "stream_groups": [],
+    "streams": [
+      {
+        "codec_name": "h264",
+        "codec_type": "video",
+        "width": 640,
+        "height": 360,
+        "r_frame_rate": "24/1",
+        "duration": "10.000000",
+        "nb_read_frames": "240"
+      },
+      {
+        "codec_name": "aac",
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "10.000000",
+        "nb_read_frames": "235"
+      }
+    ],
+    "format": {
+      "duration": "10.000000",
+      "size": "772083"
+    }
+  },
+  "native_audio_samples": 240000,
+  "native_mean_absolute_pcm_error": 1.1923751831054453e-06,
+  "aac_decoded_samples": 240640,
+  "dialogue_energy_onset_offset_ms": 0.0,
+  "quality_scope": "Codec/timestamp/geometry checks and sampled visual frames; owner normal-speed artistic acceptance pending",
+  "physical_device": "NOT TESTED"
+}

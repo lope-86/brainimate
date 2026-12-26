@@ -1,0 +1,98 @@
+[
+  {
+    "suite": "preparation-regression.mjs",
+    "exit": 0,
+    "seconds": 7.43,
+    "log": "/workspace/letter-validation/suites/preparation-regression.log"
+  },
+  {
+    "suite": "production-advanced-smoke.mjs",
+    "exit": 0,
+    "seconds": 5.1,
+    "log": "/workspace/letter-validation/suites/production-advanced-smoke.log"
+  },
+  {
+    "suite": "production-automation-player-smoke.mjs",
+    "exit": 0,
+    "seconds": 3.16,
+    "log": "/workspace/letter-validation/suites/production-automation-player-smoke.log"
+  },
+  {
+    "suite": "production-automation-smoke.mjs",
+    "exit": 0,
+    "seconds": 22.79,
+    "log": "/workspace/letter-validation/suites/production-automation-smoke.log"
+  },
+  {
+    "suite": "production-character-smoke.mjs",
+    "exit": 0,
+    "seconds": 7.29,
+    "log": "/workspace/letter-validation/suites/production-character-smoke.log"
+  },
+  {
+    "suite": "production-director-smoke.mjs",
+    "exit": 0,
+    "seconds": 15.64,
+    "log": "/workspace/letter-validation/suites/production-director-smoke.log"
+  },
+  {
+    "suite": "production-drawing-smoke.mjs",
+    "exit": 0,
+    "seconds": 13.06,
+    "log": "/workspace/letter-validation/suites/production-drawing-smoke.log"
+  },
+  {
+    "suite": "production-episode-smoke.mjs",
+    "exit": 0,
+    "seconds": 41.13,
+    "log": "/workspace/letter-validation/suites/production-episode-smoke.log"
+  },
+  {
+    "suite": "production-interpolation-smoke.mjs",
+    "exit": 0,
+    "seconds": 6.97,
+    "log": "/workspace/letter-validation/suites/production-interpolation-smoke.log"
+  },
+  {
+    "suite": "production-pro-smoke.mjs",
+    "exit": 0,
+    "seconds": 6.6,
+    "log": "/workspace/letter-validation/suites/production-pro-smoke.log"
+  },
+  {
+    "suite": "production-pwa-smoke.mjs",
+    "exit": 0,
+    "seconds": 16.91,
+    "log": "/workspace/letter-validation/suites/production-pwa-smoke.log"
+  },
+  {
+    "suite": "production-reliability-player-smoke.mjs",
+    "exit": 0,
+    "seconds": 4.55,
+    "log": "/workspace/letter-validation/suites/production-reliability-player-smoke.log"
+  },
+  {
+    "suite": "production-reliability-smoke.mjs",
+    "exit": 0,
+    "seconds": 19.69,
+    "log": "/workspace/letter-validation/suites/production-reliability-smoke.log"
+  },
+  {
+    "suite": "production-rig-library-smoke.mjs",
+    "exit": 0,
+    "seconds": 5.3,
+    "log": "/workspace/letter-validation/suites/production-rig-library-smoke.log"
+  },
+  {
+    "suite": "production-scene-smoke.mjs",
+    "exit": 0,
+    "seconds": 10.8,
+    "log": "/workspace/letter-validation/suites/production-scene-smoke.log"
+  },
+  {
+    "suite": "production-sequence-smoke.mjs",
+    "exit": 0,
+    "seconds": 8.94,
+    "log": "/workspace/letter-validation/suites/production-sequence-smoke.log"
+  }
+]
