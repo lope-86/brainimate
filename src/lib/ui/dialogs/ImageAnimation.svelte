@@ -114,6 +114,7 @@
 <Dialog title="Image sequence animation" description="Import PNG/JPEG artwork, arrange it, and animate it locally. Your files stay in this browser." width={760} onclose={close}>
  <button style="min-height:44px;padding:10px 14px;margin:8px 0" onclick={()=>dialog.set({kind:'rig-library'})}>Universal rig library…</button>
  <button style="min-height:44px;padding:10px 14px;margin:8px 0" onclick={()=>dialog.set({kind:'character-preparation'})}>Character preparation…</button>
+  <button style="min-height:44px;padding:10px 14px;margin:8px 0" onclick={()=>dialog.set({kind:'drawing-studio'})}>Drawn animation studio…</button>
   <div class="sequence">
     <div class="actions">
       <button class="btn primary" onclick={choose} disabled={busy}>Choose images</button>

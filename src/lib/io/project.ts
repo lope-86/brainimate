@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, unzipSync, zipSync, zip, type Zippable } from 'fflate';
 import type { Asset, Doc } from '$lib/core/types';
+import {validateDrawingRecord,validateCelRecord} from '$lib/drawing/record';
 import {validateRecord} from '$lib/automation/model';
 import { pruneAssets } from '$lib/core/assets';
 import { migrateDoc } from '$lib/core/migrate';
@@ -144,6 +145,8 @@ function toDoc(raw: Record<string, unknown>): Parsed {
     if (!isObject(asset) || typeof asset.data !== 'string' || !asset.data.startsWith('data:')) delete doc.assets[id];
   }
   const migrated = migrateDoc(doc);
+  if(migrated.drawingProduction!==undefined)validateDrawingRecord(migrated.drawingProduction,migrated);
+  for(const layers of [migrated.layers,...Object.values(migrated.symbols).map(s=>s.layers)])for(const l of layers)for(const k of l.keyframes)if(k.drawing)validateCelRecord(k.drawing);
   if (migrated.episode !== undefined) migrated.episode = sanitizeEpisode(migrated.episode, migrated);
   if (migrated.automation !== undefined) migrated.automation = validateRecord(migrated.automation,migrated);
   if (migrated.director !== undefined) {

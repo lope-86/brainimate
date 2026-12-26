@@ -1,0 +1,28 @@
+{
+  "mobilePlay": true,
+  "nativeRoundtrip": true,
+  "independentNewCels": 120,
+  "rigs": 0,
+  "videoExport": true,
+  "nativeUndoRedo": true,
+  "manualCorrection": true,
+  "staleApplyRejected": true,
+  "cancellation": true,
+  "layouts": 3,
+  "externalRequests": [],
+  "benchmark": {
+    "compileMs": 1023.3999999999069,
+    "projectBytes": 1515161,
+    "nativeJsonBytes": 12978987,
+    "renderFrames": 240,
+    "renderMedianMs": 0.5,
+    "renderP95Ms": 2.2999999998137355,
+    "maximumRenderMs": 33.10000000009313,
+    "physicalDevice": "NOT TESTED",
+    "modelInference": false,
+    "heap": {
+      "used": 217097896,
+      "total": 282479600
+    }
+  }
+}

@@ -92,3 +92,21 @@ RC1 readiness recorded on 2026-12-08: 719 automated checks/110 files, 25 browser
 suites, types/build/license checks pass. Separate preview and draft PR #13 are
 published; see PHASE_6_RESULTS.md. Software preparation stopped for the owner's
 consolidated physical test. Final release and main merge remain unapproved.
+
+## Approved drawing-first proof — current direction
+
+The owner approved the drawing-first architecture and10-second “The Letter” proof,
+superseding rig-primary continuation of Phase7C–7G. User workflow is exclusively
+on iPhone/iPad; rigs stay optional, original artwork is authored by the assistant,
+no mandatory desktop, paid service/subscription or extra account. Reuse native
+frame-by-frame drawing, timeline, cameras/audio/export/recovery and optional rigs.
+Run automated tests and deliver an actual editable project/movie/separate preview
+before consolidated owner visual review. Do not merge main. Sole owner Codex.
+
+Implementation branch `phase-7-drawing-first-letter` starts at preserved7B `8e7d86b`.
+The old uncommitted7C draft was inaccessible after the workspace change and was not
+reset/overwritten or used as baseline. A verified full-history7B bundle protects the
+published work. See DRAWING_FIRST_PROTOCOL.md and the eventual proof results for
+actual supported data operations, original-art provenance and quality/model limits.
+General story-to-original-artwork inference remains distinct from playing an
+assistant-authored cel plan; do not claim it from the included film alone.

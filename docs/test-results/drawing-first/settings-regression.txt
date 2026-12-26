@@ -1,0 +1,1 @@
+PASS retained source-scoped settings across dialog, same ZIP reopen and same-tab reload; Strict/padding-off defaults for different source context; immediate timing explanation and Extend action without document changes; five mobile/desktop layouts and reachable 44px advanced controls. No physical iPhone result claimed.

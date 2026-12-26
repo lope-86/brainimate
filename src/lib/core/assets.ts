@@ -35,6 +35,7 @@ export function usedAssets(doc: Doc): Set<string> {
     else if (item.type === 'text') families.add(item.font);
   };
   const collect=(layers:Doc['layers'])=>{eachItem(layers,visit);for(const layer of layers)for(const id of layer.character?.sourceAssets??[])used.add(id);};
+  for(const reference of doc.drawingProduction?.references??[])for(const id of reference.assets)used.add(id);
   collect(doc.layers);
   for (const symbol of Object.values(doc.symbols)) collect(symbol.layers);
   for (const entry of [...(doc.episode?.scenes ?? []), ...(doc.episode?.library ?? [])]) {

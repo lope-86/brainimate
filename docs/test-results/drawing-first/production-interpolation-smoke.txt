@@ -1,0 +1,1 @@
+PASS static production: animation studio and compiled local worker; generated/reviewed/applied result; atomic Undo/Redo; downloaded project has originals, generated PNG, timing/FPS and layers; direct ZIP reopen, mobile overflow/Onion Skin, existing export formats and license/demo endpoints; no browser errors or external requests. Not a physical iPhone/Safari acceptance result.

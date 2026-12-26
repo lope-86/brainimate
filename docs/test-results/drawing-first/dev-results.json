@@ -1,0 +1,86 @@
+[
+  {
+    "suite": "advanced-motion-regression.mjs",
+    "exit": 0,
+    "seconds": 21.09,
+    "log": "/workspace/letter-validation/suites/advanced-motion-regression.log"
+  },
+  {
+    "suite": "border-regression.mjs",
+    "exit": 0,
+    "seconds": 9.48,
+    "log": "/workspace/letter-validation/suites/border-regression.log"
+  },
+  {
+    "suite": "character-regression.mjs",
+    "exit": 0,
+    "seconds": 22.05,
+    "log": "/workspace/letter-validation/suites/character-regression.log"
+  },
+  {
+    "suite": "director-regression.mjs",
+    "exit": 0,
+    "seconds": 7.81,
+    "log": "/workspace/letter-validation/suites/director-regression.log"
+  },
+  {
+    "suite": "drawing-regression.mjs",
+    "exit": 0,
+    "seconds": 38.13,
+    "log": "/workspace/letter-validation/suites/drawing-regression.log"
+  },
+  {
+    "suite": "image-sequence-regression.mjs",
+    "exit": 0,
+    "seconds": 9.75,
+    "log": "/workspace/letter-validation/suites/image-sequence-regression.log"
+  },
+  {
+    "suite": "interpolation-regression.mjs",
+    "exit": 0,
+    "seconds": 15.06,
+    "log": "/workspace/letter-validation/suites/interpolation-regression.log"
+  },
+  {
+    "suite": "mobile-files-regression.mjs",
+    "exit": 0,
+    "seconds": 8.6,
+    "log": "/workspace/letter-validation/suites/mobile-files-regression.log"
+  },
+  {
+    "suite": "mobile-regression.mjs",
+    "exit": 0,
+    "seconds": 6.94,
+    "log": "/workspace/letter-validation/suites/mobile-regression.log"
+  },
+  {
+    "suite": "pro-regression.mjs",
+    "exit": 0,
+    "seconds": 11.05,
+    "log": "/workspace/letter-validation/suites/pro-regression.log"
+  },
+  {
+    "suite": "recovery-regression.mjs",
+    "exit": 0,
+    "seconds": 14.46,
+    "log": "/workspace/letter-validation/suites/recovery-regression.log"
+  },
+  {
+    "suite": "rig-library-regression.mjs",
+    "exit": 0,
+    "seconds": 8.97,
+    "log": "/workspace/letter-validation/suites/rig-library-regression.log"
+  },
+  {
+    "suite": "scene-regression.mjs",
+    "exit": 0,
+    "seconds": 19.93,
+    "log": "/workspace/letter-validation/suites/scene-regression.log"
+  },
+  {
+    "suite": "settings-regression.mjs",
+    "exit": 0,
+    "seconds": 10.46,
+    "log": "/workspace/letter-validation/suites/settings-regression.log"
+  }
+]

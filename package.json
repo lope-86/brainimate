@@ -24,7 +24,8 @@
     "package:reliability": "node scripts/iphone-build.js --phase-4d",
     "package:automation": "node scripts/iphone-build.js --phase-5",
     "assets:pwa": "node scripts/pwa-assets.mjs",
-    "package:release-candidate": "node scripts/iphone-build.js --phase-6"
+    "package:release-candidate": "node scripts/iphone-build.js --phase-6",
+    "package:drawings": "node scripts/iphone-build.js --drawing-first"
   },
   "engines": {
     "node": ">=20"

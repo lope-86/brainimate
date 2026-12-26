@@ -1,0 +1,7 @@
+PASS reproduced square opaque art / non-square scene rejection, explanatory UI, opt-in verified border extension generates a reviewed preview without changing source/document
+PASS transparent: generation, source pixels/assets retained
+PASS hole: generation, source pixels/assets retained
+PASS plain with affine transform: generation, source pixels/assets retained
+PASS detailed: Artwork 1: The source image has a detailed or mixed border. Padding cannot infer its background; use a prepared copy with a matching flat or transparent border.
+PASS clipped: Artwork is clipped or has mixed colors at the scene edge after its transform. Fit it inside the scene or prepare a padded copy; no pixels were applied.
+PASS border regression in Chromium. Native iPhone Safari normalization remains NOT TESTED.
