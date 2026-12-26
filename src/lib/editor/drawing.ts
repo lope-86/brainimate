@@ -1,0 +1,20 @@
+import {get} from 'svelte/store';
+import type {Doc} from '$lib/core/types';
+import {docVersion,editor} from './editor';
+import {activeLayer,frame,selection} from '$lib/stores/app';
+import {documentSessionToken} from '$lib/io/files';
+import {checkpointCommitted} from '$lib/io/autosave';
+import {compileDrawingPlan,type DrawingPlan} from '$lib/drawing/plan';
+import {isLayerLocked,isLayerShown} from '$lib/anim/timeline';
+import {exposures,writeExposures} from '$lib/anim/image-sequence';
+import {newId} from '$lib/core/ids';
+import {validateDrawingRecord,type CelStage} from '$lib/drawing/record';
+export interface DrawingRequest {doc:Doc;revision:number;session:number}
+export function captureDrawing():DrawingRequest {if(editor.editStack.length)throw Error('Return to the main timeline before staging a drawing production.');return{doc:editor.doc,revision:get(docVersion),session:documentSessionToken()};}
+export function currentDrawing(r:DrawingRequest){return !editor.editStack.length&&r.doc===editor.doc&&r.revision===get(docVersion)&&r.session===documentSessionToken();}
+export interface DrawingPreview {request:DrawingRequest;doc:Doc;plan:DrawingPlan}
+export async function stageDrawing(r:DrawingRequest,plan:DrawingPlan,signal:AbortSignal,onprogress?:(n:number,total:number)=>void):Promise<DrawingPreview>{const snapshot=JSON.parse(JSON.stringify(plan)) as DrawingPlan;return{request:r,plan:snapshot,doc:await compileDrawingPlan(snapshot,signal,onprogress)};}
+export function applyDrawing(p:DrawingPreview){if(!currentDrawing(p.request))throw Error('Newer project edits were kept. Stage a fresh drawing preview before applying.');if(!p.doc.drawingProduction)throw Error('The drawing production is incomplete.');validateDrawingRecord(p.doc.drawingProduction,p.doc);const snapshot=JSON.parse(JSON.stringify(p.doc)) as Doc;editor.commit('Apply reviewed drawing production',d=>{for(const key of Object.keys(d))if(!(key in snapshot))delete(d as unknown as Record<string,unknown>)[key];Object.assign(d,snapshot);});activeLayer.set(snapshot.layers.find(l=>l.drawingRole==='character')?.id??snapshot.layers[0].id);selection.set(new Set());frame.set(0);void checkpointCommitted();}
+function target(layerId:string,index:number){const layer=editor.doc.layers.find(l=>l.id===layerId);if(!layer||isLayerLocked(editor.doc.layers,layer)||!isLayerShown(editor.doc.layers,layer)||!Number.isInteger(index)||!layer.keyframes[index]?.drawing)throw Error('Choose an unlocked native drawing cel.');return layer;}
+export function editDrawingCel(layerId:string,index:number,edit:{kind:'stage';stage:CelStage}|{kind:'hold';ticks:number}|{kind:'duplicate'}){const layer=target(layerId,index);if(edit.kind==='stage'&&!['key','breakdown','inbetween','cleanup','hold'].includes(edit.stage)||edit.kind==='hold'&&(!Number.isInteger(edit.ticks)||edit.ticks<1))throw Error('Use a valid cel stage or a positive whole-frame exposure.');editor.commit('Edit drawing cel '+edit.kind,d=>{const l=d.layers.find(l=>l.id===layerId)!;if(edit.kind==='stage'){l.keyframes[index].drawing!.stage=edit.stage;return;}const list=exposures(l);if(edit.kind==='hold')list[index].ticks=edit.ticks;else{const c=JSON.parse(JSON.stringify(list[index]));c.key.drawing.id='copy.'+newId();c.key.drawing.approved=false;list.splice(index+1,0,c);}writeExposures(l,list);if(d.episode){const active=d.episode.scenes.find(s=>s.id===d.episode!.active)!;active.frames=Math.max(active.frames,Math.round(l.length*d.episode.fps/d.fps));}});activeLayer.set(layerId);frame.set(editor.doc.layers.find(l=>l.id===layerId)!.keyframes[index+(edit.kind==='duplicate'?1:0)].frame);void checkpointCommitted();}
+export function inspectDrawings(doc:Doc){const layers=doc.layers.filter(l=>l.keyframes.some(k=>k.drawing)),cels=layers.flatMap(l=>l.keyframes.filter(k=>k.drawing));return{layers:layers.length,cels:cels.length,characterCels:layers.filter(l=>l.drawingRole==='character').reduce((n,l)=>n+l.keyframes.filter(k=>k.drawing).length,0),rigs:doc.layers.filter(l=>l.type==='rig').length,stages:Object.fromEntries(['key','breakdown','inbetween','cleanup','hold'].map(s=>[s,cels.filter(k=>k.drawing?.stage===s).length]))};}

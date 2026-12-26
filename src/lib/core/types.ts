@@ -152,6 +152,7 @@ export interface BonePose {
 }
 
 export interface Keyframe {
+  drawing?: import('$lib/drawing/record').CelRecord;
   frame: number;
   // snapshot for normal layers
   items: Item[];
@@ -179,6 +180,7 @@ export interface CharacterDefinition {
 export interface CharacterProfile { version:1;rigLayer:string;canvas?:{width:number;height:number} }
 
 export interface Layer {
+  drawingRole?: 'character'|'background'|'foreground'|'effects'|'prop'|'rough'|'colour';
   character?:CharacterDefinition;
   // optional UI metadata; image artwork remains ordinary keyframes and assets in v1 projects
   imageSequence?: { version: 1; artworkFps: number };
@@ -216,6 +218,7 @@ export interface Asset {
 }
 
 export interface Doc {
+  drawingProduction?: import('$lib/drawing/record').DrawingProduction;
   version: 1;
   name: string;
   width: number;

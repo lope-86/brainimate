@@ -1,0 +1,27 @@
+{
+  "kind": "Authored construction-guide contact intervals; does not certify visual anatomy/physics",
+  "maximum_planted_target_drift_px": 0,
+  "intervals": {
+    "right:0-2.75": {
+      "samples": 34,
+      "target_drift_px": 0.0
+    },
+    "right:3.8-9.99": {
+      "samples": 74,
+      "target_drift_px": 0.0
+    },
+    "left:0-3.2": {
+      "samples": 39,
+      "target_drift_px": 0.0
+    },
+    "left:4.9-6.4": {
+      "samples": 18,
+      "target_drift_px": 0.0
+    },
+    "left:7.1-9.99": {
+      "samples": 34,
+      "target_drift_px": 0.0
+    }
+  },
+  "physical_device": "NOT TESTED"
+}

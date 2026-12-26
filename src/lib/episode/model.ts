@@ -1,5 +1,6 @@
 // Episode metadata wraps native scenes; no parallel animation engine.
 import type {Doc, Item, Layer} from '$lib/core/types';
+import {validateCelRecord} from '$lib/drawing/record';
 import {newId} from '$lib/core/ids';
 import {migrateDoc} from '$lib/core/migrate';
 import {eachItem} from '$lib/core/library';
@@ -40,6 +41,7 @@ function validContent(v:unknown,root:Doc):SceneContent {
  const check=(layers:unknown)=>{if(!Array.isArray(layers)||layers.length>256)throw new Error('Invalid scene layers.');for(const l of layers){if(!object(l)||!Array.isArray(l.keyframes)||!finite(l.length,1,36000)||!Array.isArray(l.bones)||l.bones.length>256)throw new Error('Invalid scene timing or skeleton.');for(const k of l.keyframes){if(!object(k)||!Array.isArray(k.items)||++keys>20000)throw new Error('Invalid scene keyframes.');const walk=(list:unknown[],depth=0)=>{if(depth>16)throw new Error('Scene groups are too deep.');for(const item of list){if(!object(item)||++items>100000||!['path','group','image','text','instance'].includes(String(item.type)))throw new Error('Invalid or oversized scene artwork.');if(item.type==='group'){if(!Array.isArray(item.children))throw new Error('Invalid scene group.');walk(item.children,depth+1);}}};walk(k.items);}}};
  check(v.layers);for(const s of Object.values(v.symbols)){if(!object(s))throw new Error('Invalid scene symbol.');check(s.layers);}
  const d=migrateDoc({...root,...v,director:v.director,episode:undefined,automation:undefined} as Doc),director=d.director?sanitizeDirectorTrack(d.director,d):undefined;
+ for(const layers of [d.layers,...Object.values(d.symbols).map(s=>s.layers)])for(const l of layers)for(const k of l.keyframes)if(k.drawing)validateCelRecord(k.drawing);
  return {...contentOf(d),director};
 }
 // Reject broken episode metadata rather than quietly dropping stored scenes/audio.

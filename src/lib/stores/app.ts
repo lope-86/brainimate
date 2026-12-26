@@ -38,6 +38,7 @@ export type Dialog =
   | { kind: 'recovery' }
   | { kind: 'app-setup' }
   | { kind: 'rig-library' }
+  | { kind: 'drawing-studio' }
   | { kind: 'character-preparation' }
   | { kind: 'character-studio' }
   | { kind: 'pro-studio' }
